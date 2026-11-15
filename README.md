@@ -1,0 +1,53 @@
+# Taskboard
+
+A small team task tracker: a Flask JSON API over SQLite, and a one-page web UI. Teams create projects, add tasks, assign them to members and track them from to do to done.
+
+This repository is a sandbox for Devin University demos. It is not a production service, and it holds no real data.
+
+## Run it
+
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements-dev.txt
+flask --app app seed        # creates taskboard.db with sample data
+flask --app app run --debug # http://127.0.0.1:5000
+```
+
+Or with Docker:
+
+```bash
+docker build -t taskboard .
+docker run -p 8000:8000 taskboard
+```
+
+## Test it
+
+```bash
+pytest -q
+```
+
+## Layout
+
+| Path | What it holds |
+| --- | --- |
+| `app/__init__.py` | the app factory and the `init-db` and `seed` commands |
+| `app/models.py` | request validation (pydantic) |
+| `app/routes/` | the HTTP endpoints: tasks, projects, members, stats |
+| `app/services/` | queries and writes, one module per area, plus CSV export |
+| `app/static/` | the web UI (plain HTML, CSS and JavaScript) |
+| `tests/` | pytest suite, one file per area |
+| `docs/` | architecture notes and the team backlog |
+
+## API
+
+| Method | Path | Does |
+| --- | --- | --- |
+| GET | `/api/tasks` | list tasks; filters `project_id`, `status`, `assignee_id`; `limit`, `offset`, `sort` |
+| POST | `/api/tasks` | create a task |
+| GET | `/api/tasks/<id>` | one task |
+| POST | `/api/tasks/<id>/start` | move a task to in progress |
+| GET | `/api/tasks/export.csv` | CSV export; filters `project_id`, `status` |
+| GET, POST | `/api/projects` | list or create projects |
+| GET | `/api/projects/<id>` | one project with its summary |
+| GET, POST | `/api/members` | list or add members |
+| GET | `/api/stats` | board totals and workload per member |
