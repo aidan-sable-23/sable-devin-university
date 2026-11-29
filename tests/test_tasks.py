@@ -1,3 +1,10 @@
+import sqlite3
+
+import pytest
+
+from app.db import get_db
+
+
 def test_create_task(client, project):
     res = client.post("/api/tasks", json={"project_id": project["id"], "title": "  Write the runbook  "})
     assert res.status_code == 201
@@ -73,7 +80,9 @@ def test_create_task_with_due_date(make_task):
 
 
 def test_create_task_rejects_bad_due_date(client, project):
-    for bad in ("2030-02-30", "next week", 1700000000):
+    datetimes = ("2030-06-01T10:00:00", "2030-06-01 10:00", "2030-06-01T00:00:00Z")
+    other_iso_forms = ("20300601", "2030-W22-6", " 2030-06-01")
+    for bad in ("2030-02-30", "next week", 1700000000, *datetimes, *other_iso_forms):
         res = client.post("/api/tasks", json={"project_id": project["id"], "title": "x", "due_date": bad})
         assert res.status_code == 400, bad
 
@@ -192,3 +201,13 @@ def test_tasks_report_overdue(client, make_task):
     assert make_task("no date")["overdue"] is False
     done = client.patch(f"/api/tasks/{late['id']}", json={"status": "done"}).get_json()
     assert done["overdue"] is False
+
+
+def test_database_only_stores_plain_dates(app):
+    with app.app_context():
+        db = get_db()
+        db.execute("INSERT INTO projects (name) VALUES ('p')")
+        for bad in ("2030-06-01 10:00:00", "2030-06-01T10:00", "tomorrow"):
+            with pytest.raises(sqlite3.IntegrityError):
+                db.execute("INSERT INTO tasks (project_id, title, due_date) VALUES (1, 'x', ?)", (bad,))
+        db.execute("INSERT INTO tasks (project_id, title, due_date) VALUES (1, 'x', '2030-06-01')")

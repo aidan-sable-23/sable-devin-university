@@ -25,7 +25,7 @@ CREATE TABLE tasks (
     status TEXT NOT NULL DEFAULT 'todo' CHECK (status IN ('todo', 'in_progress', 'done')),
     priority TEXT NOT NULL DEFAULT 'medium' CHECK (priority IN ('low', 'medium', 'high')),
     assignee_id INTEGER REFERENCES members (id) ON DELETE SET NULL,
-    due_date TEXT,
+    due_date TEXT CHECK (due_date IS date(due_date)),
     created_at TEXT NOT NULL DEFAULT (datetime('now')),
     completed_at TEXT
 );

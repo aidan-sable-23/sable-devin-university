@@ -2,6 +2,7 @@
 
 These models validate incoming JSON before it reaches the services layer.
 """
+import re
 from datetime import date
 from typing import List, Optional
 
@@ -11,6 +12,7 @@ STATUSES = ("todo", "in_progress", "done")
 PRIORITIES = ("low", "medium", "high")
 MAX_TAGS = 10
 MAX_TAG_LENGTH = 30
+ISO_DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
 
 
 def _normalize_tags(tags):
@@ -30,11 +32,11 @@ def _normalize_tags(tags):
 
 
 def _iso_date(value):
-    """Accept only YYYY-MM-DD strings for dates."""
+    """Accept only calendar dates written as YYYY-MM-DD; no times, no other ISO forms."""
     if value is None:
         return None
-    if not isinstance(value, str):
-        raise ValueError("due_date must be a YYYY-MM-DD string")
+    if not isinstance(value, str) or not ISO_DATE.fullmatch(value):
+        raise ValueError("due_date must be a date in YYYY-MM-DD form, without a time")
     try:
         return date.fromisoformat(value).isoformat()
     except ValueError:
