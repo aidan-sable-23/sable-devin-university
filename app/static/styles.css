@@ -10,6 +10,7 @@
   --low: #4d7c0f;
   --chip: #f1f1ee;
   --overdue: #b91c1c;
+  --on-accent: #ffffff;
   color-scheme: light;
 }
 
@@ -80,13 +81,20 @@ body {
 .new-task { flex-wrap: wrap; }
 .new-task #task-title { flex: 2 1 180px; }
 .new-task #task-tags { flex: 1 1 140px; }
-.new-task input, .new-task select, .filters select, .filters input[type="search"] {
+input:not([type="checkbox"]), select {
   padding: 8px 10px;
   border: 1px solid var(--line);
   border-radius: 6px;
   background: var(--panel);
   color: var(--text);
   font: inherit;
+}
+input::placeholder { color: var(--muted); opacity: 1; }
+option { background: var(--panel); color: var(--text); }
+input[type="checkbox"] { accent-color: var(--accent); }
+input:focus-visible, select:focus-visible, button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
 }
 
 button {
@@ -98,7 +106,7 @@ button {
   font: inherit;
   cursor: pointer;
 }
-.new-task button { background: var(--accent); border-color: var(--accent); color: #fff; }
+.new-task button { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 
 .filters { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 16px 0 8px; color: var(--muted); }
 .filters input[type="search"] { flex: 1 1 200px; }
