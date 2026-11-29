@@ -4,7 +4,7 @@ import io
 
 from app.db import get_db
 
-COLUMNS = ["id", "project", "title", "status", "priority", "assignee", "created_at", "completed_at"]
+COLUMNS = ["id", "project", "title", "status", "priority", "assignee", "due_date", "created_at", "completed_at"]
 
 
 def export_rows(project_id=None, status=None):
@@ -19,7 +19,7 @@ def export_rows(project_id=None, status=None):
     return get_db().execute(
         f"""
         SELECT t.id, p.name AS project, t.title, t.status, t.priority,
-               m.name AS assignee, t.created_at, t.completed_at
+               m.name AS assignee, t.due_date, t.created_at, t.completed_at
         FROM tasks t
         JOIN projects p ON p.id = t.project_id
         LEFT JOIN members m ON m.id = t.assignee_id

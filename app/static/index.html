@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
   <title>Taskboard</title>
   <link rel="stylesheet" href="/static/styles.css">
 </head>
@@ -26,10 +27,13 @@
           <option value="medium" selected>Medium</option>
           <option value="high">High</option>
         </select>
+        <input id="task-due" name="due_date" type="date" aria-label="Due date">
+        <input id="task-tags" name="tags" placeholder="Tags, comma separated" aria-label="Tags" autocomplete="off">
         <button type="submit">Add</button>
       </form>
 
       <div class="filters">
+        <input id="filter-search" type="search" placeholder="Search tasks…" aria-label="Search titles and descriptions" maxlength="200">
         <label>Status
           <select id="filter-status">
             <option value="">All</option>
@@ -38,6 +42,12 @@
             <option value="done">Done</option>
           </select>
         </label>
+        <label>Tag
+          <select id="filter-tag">
+            <option value="">All</option>
+          </select>
+        </label>
+        <label class="checkbox"><input id="filter-overdue" type="checkbox"> Overdue only</label>
       </div>
 
       <ul id="tasks" class="tasks"></ul>

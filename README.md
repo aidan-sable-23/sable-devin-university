@@ -20,6 +20,10 @@ docker build -t taskboard .
 docker run -p 8000:8000 taskboard
 ```
 
+A task is overdue when it has a due date before today (UTC) and is not done. Tags are trimmed and lowercased; a task has at most 10.
+
+The schema changed for due dates and tags: run `flask --app app init-db` (or `seed`) to recreate an existing `taskboard.db`.
+
 ## Test it
 
 ```bash
@@ -42,12 +46,14 @@ pytest -q
 
 | Method | Path | Does |
 | --- | --- | --- |
-| GET | `/api/tasks` | list tasks; filters `project_id`, `status`, `assignee_id`; `limit`, `offset`, `sort` |
-| POST | `/api/tasks` | create a task |
+| GET | `/api/tasks` | list tasks; filters `project_id`, `status`, `assignee_id`, `overdue` (`true`/`false`), `tag`, `q` (searches title and description); `limit`, `offset`, `sort` |
+| POST | `/api/tasks` | create a task; optional `due_date` (`YYYY-MM-DD`) and `tags` (list of strings) |
 | GET | `/api/tasks/<id>` | one task |
+| PATCH | `/api/tasks/<id>` | edit a task, including `due_date` and `tags` (replaces the list) |
 | POST | `/api/tasks/<id>/start` | move a task to in progress |
-| GET | `/api/tasks/export.csv` | CSV export; filters `project_id`, `status` |
+| GET | `/api/tasks/export.csv` | CSV export, including `due_date`; filters `project_id`, `status` |
 | GET, POST | `/api/projects` | list or create projects |
 | GET | `/api/projects/<id>` | one project with its summary |
 | GET, POST | `/api/members` | list or add members |
 | GET | `/api/stats` | board totals and workload per member |
+| GET | `/api/tags` | tags in use with task counts; filter `project_id` |

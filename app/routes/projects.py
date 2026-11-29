@@ -1,7 +1,7 @@
 from flask import Blueprint, jsonify, request
 
 from app.models import MemberIn, ProjectIn, validate
-from app.services import projects, stats
+from app.services import projects, stats, tasks
 
 bp = Blueprint("projects", __name__, url_prefix="/api")
 
@@ -51,3 +51,9 @@ def create_member():
 def board_stats():
     project_id = request.args.get("project_id", type=int)
     return jsonify({"board": stats.board_summary(project_id), "workload": stats.workload_by_member()})
+
+
+@bp.get("/tags")
+def list_tags():
+    project_id = request.args.get("project_id", type=int)
+    return jsonify(tasks.list_tags(project_id))
