@@ -12,4 +12,8 @@ Taskboard has three layers, and each request goes through them in order.
 - Task status moves `todo` → `in_progress` → `done`. `completed_at` is set when a task reaches `done` and cleared when it leaves it.
 - List endpoints return `{"items": [...], "total": n, "offset": n, "limit": n}`.
 - Tests go through the HTTP API in `tests/`, using a fresh database per test (`tests/conftest.py`).
+- End-to-end tests in `e2e/` drive the board with Playwright against a live server on a random port, re-seeded before every test (`e2e/conftest.py`). Each test runs with the browser in light and in dark mode.
+- Task filters (`project_id`, `status`, `assignee_id`, `overdue`, `tag`, `q`) are built once in `services.tasks.where_clause` and shared by the list, its count and the CSV export.
+- Tags live in `tags` and `task_tags`. Names are normalized (trimmed, lowercased) by `models.normalize_tag`; tags no task uses are deleted.
+- The UI theme is CSS custom properties in `styles.css`: the dark palette applies under `prefers-color-scheme: dark` unless `<html data-theme="light">`, or always with `data-theme="dark"`. The choice is stored in `localStorage` under `taskboard-theme`.
 - The web UI talks only to the JSON API; it has no build step.

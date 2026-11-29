@@ -1,0 +1,77 @@
+from datetime import date
+
+import pytest
+
+from app.services import tasks as task_service
+
+TODAY = date(2026, 3, 10)
+
+
+@pytest.fixture(autouse=True)
+def fixed_today(monkeypatch):
+    monkeypatch.setattr(task_service, "today", lambda: TODAY)
+
+
+def test_create_task_with_due_date(make_task):
+    task = make_task(due_date="2026-03-20")
+    assert task["due_date"] == "2026-03-20"
+    assert task["overdue"] is False
+    assert task["due_soon"] is False
+
+
+def test_due_date_defaults_to_none(make_task):
+    task = make_task()
+    assert task["due_date"] is None
+    assert task["overdue"] is False and task["due_soon"] is False
+
+
+def test_due_date_is_validated(client, project):
+    res = client.post("/api/tasks", json={"project_id": project["id"], "title": "x", "due_date": "next week"})
+    assert res.status_code == 400
+
+
+@pytest.mark.parametrize(
+    "due, overdue, due_soon",
+    [
+        ("2026-03-09", True, False),
+        ("2026-03-10", False, True),
+        ("2026-03-13", False, True),
+        ("2026-03-14", False, False),
+    ],
+)
+def test_due_flags(make_task, due, overdue, due_soon):
+    task = make_task(due_date=due)
+    assert (task["overdue"], task["due_soon"]) == (overdue, due_soon)
+
+
+def test_done_tasks_are_never_overdue(client, make_task):
+    task = make_task(due_date="2026-03-01")
+    done = client.patch(f"/api/tasks/{task['id']}", json={"status": "done"}).get_json()
+    assert done["overdue"] is False
+
+
+def test_overdue_filter(client, make_task):
+    make_task("late", due_date="2026-03-01")
+    make_task("soon", due_date="2026-03-11")
+    make_task("undated")
+    finished = make_task("late but done", due_date="2026-03-02")
+    client.patch(f"/api/tasks/{finished['id']}", json={"status": "done"})
+    page = client.get("/api/tasks?overdue=true").get_json()
+    assert [t["title"] for t in page["items"]] == ["late"]
+    assert page["total"] == 1
+
+
+def test_patch_due_date_and_clear_it(client, make_task):
+    task = make_task()
+    assert client.patch(f"/api/tasks/{task['id']}", json={"due_date": "2026-04-01"}).get_json()["due_date"] == "2026-04-01"
+    assert client.patch(f"/api/tasks/{task['id']}", json={"due_date": None}).get_json()["due_date"] is None
+
+
+def test_sort_by_due_date_puts_undated_last(client, make_task):
+    make_task("undated")
+    make_task("later", due_date="2026-05-01")
+    make_task("sooner", due_date="2026-04-01")
+    ascending = [t["title"] for t in client.get("/api/tasks?sort=due_date").get_json()["items"]]
+    descending = [t["title"] for t in client.get("/api/tasks?sort=-due_date").get_json()["items"]]
+    assert ascending == ["sooner", "later", "undated"]
+    assert descending == ["later", "sooner", "undated"]

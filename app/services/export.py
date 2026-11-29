@@ -3,28 +3,23 @@ import csv
 import io
 
 from app.db import get_db
+from app.services import tasks
 
-COLUMNS = ["id", "project", "title", "status", "priority", "assignee", "created_at", "completed_at"]
+COLUMNS = ["id", "project", "title", "status", "priority", "due_date", "assignee", "created_at", "completed_at"]
 
 
-def export_rows(project_id=None, status=None):
-    clauses, params = [], []
-    if project_id is not None:
-        clauses.append("t.project_id = ?")
-        params.append(project_id)
-    if status is not None:
-        clauses.append("t.status = ?")
-        params.append(status)
-    where = f"WHERE {' AND '.join(clauses)}" if clauses else ""
+def export_rows(**filters):
+    """Rows for the export; takes the same filters as ``tasks.list_tasks``."""
+    where, params = tasks.where_clause(**filters)
     return get_db().execute(
         f"""
-        SELECT t.id, p.name AS project, t.title, t.status, t.priority,
-               m.name AS assignee, t.created_at, t.completed_at
-        FROM tasks t
-        JOIN projects p ON p.id = t.project_id
-        LEFT JOIN members m ON m.id = t.assignee_id
+        SELECT tasks.id, p.name AS project, tasks.title, tasks.status, tasks.priority, tasks.due_date,
+               m.name AS assignee, tasks.created_at, tasks.completed_at
+        FROM tasks
+        JOIN projects p ON p.id = tasks.project_id
+        LEFT JOIN members m ON m.id = tasks.assignee_id
         {where}
-        ORDER BY t.id
+        ORDER BY tasks.id
         """,
         params,
     ).fetchall()

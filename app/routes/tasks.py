@@ -12,7 +12,7 @@ def list_tasks():
     if errors:
         return jsonify({"errors": errors}), 400
     items = tasks.list_tasks(**query.dict())
-    total = tasks.count_tasks(project_id=query.project_id, status=query.status, assignee_id=query.assignee_id)
+    total = tasks.count_tasks(**query.filters())
     return jsonify({"items": items, "total": total, "offset": query.offset, "limit": query.limit})
 
 
@@ -55,9 +55,10 @@ def start_task(task_id):
 
 @bp.get("/export.csv")
 def export_csv():
-    project_id = request.args.get("project_id", type=int)
-    status = request.args.get("status")
-    body = export.to_csv(export.export_rows(project_id=project_id, status=status))
+    query, errors = validate(TaskQuery, request.args.to_dict())
+    if errors:
+        return jsonify({"errors": errors}), 400
+    body = export.to_csv(export.export_rows(**query.filters()))
     return Response(
         body,
         mimetype="text/csv",

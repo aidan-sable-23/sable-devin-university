@@ -11,11 +11,12 @@ def create_app(config=None):
         app.config.update(config)
 
     from app import db
-    from app.routes import projects, tasks
+    from app.routes import projects, tags, tasks
 
     app.teardown_appcontext(db.close_db)
     app.register_blueprint(tasks.bp)
     app.register_blueprint(projects.bp)
+    app.register_blueprint(tags.bp)
 
     @app.get("/")
     def index():
