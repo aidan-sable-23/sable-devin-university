@@ -8,6 +8,8 @@ from pathlib import Path
 
 from flask import current_app, g
 
+from app.text import fold
+
 SCHEMA_PATH = Path(__file__).with_name("schema.sql")
 
 
@@ -16,6 +18,7 @@ def get_db() -> sqlite3.Connection:
         conn = sqlite3.connect(current_app.config["DATABASE"])
         conn.row_factory = sqlite3.Row
         conn.execute("PRAGMA foreign_keys = ON")
+        conn.create_function("fold", 1, fold, deterministic=True)
         g.db = conn
     return g.db
 
