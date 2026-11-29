@@ -42,7 +42,7 @@ pytest -q
 
 | Method | Path | Does |
 | --- | --- | --- |
-| GET | `/api/tasks` | list tasks; filters `project_id`, `status`, `assignee_id`; `limit`, `offset`, `sort` |
+| GET | `/api/tasks` | list tasks; filters `project_id`, `status`, `assignee_id`; `q` searches title and description (case-insensitive substring); `limit`, `offset`, `sort` |
 | POST | `/api/tasks` | create a task |
 | GET | `/api/tasks/<id>` | one task |
 | POST | `/api/tasks/<id>/start` | move a task to in progress |

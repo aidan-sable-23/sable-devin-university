@@ -65,3 +65,40 @@ def test_list_tasks_offset(client, make_task):
         make_task(f"task {i}")
     page = client.get("/api/tasks?offset=2").get_json()
     assert [t["title"] for t in page["items"]] == ["task 2"]
+
+
+def test_search_matches_title_and_description(client, make_task):
+    make_task("Fix login bug")
+    make_task("Write docs", description="Explain the LOGIN flow")
+    make_task("Unrelated")
+    page = client.get("/api/tasks?q=login").get_json()
+    assert sorted(t["title"] for t in page["items"]) == ["Fix login bug", "Write docs"]
+    assert page["total"] == 2
+
+
+def test_search_combines_with_filters(client, make_task):
+    a = make_task("deploy api")
+    make_task("deploy ui")
+    client.post(f"/api/tasks/{a['id']}/start")
+    page = client.get("/api/tasks?q=deploy&status=in_progress").get_json()
+    assert [t["title"] for t in page["items"]] == ["deploy api"]
+    assert page["total"] == 1
+
+
+def test_search_treats_wildcards_literally(client, make_task):
+    make_task("100% done")
+    make_task("1000 rows")
+    make_task("snake_case")
+    make_task("snakeXcase")
+    assert [t["title"] for t in client.get("/api/tasks?q=100%25").get_json()["items"]] == ["100% done"]
+    assert [t["title"] for t in client.get("/api/tasks?q=_case").get_json()["items"]] == ["snake_case"]
+
+
+def test_search_blank_query_returns_all(client, make_task):
+    make_task("a")
+    make_task("b")
+    assert client.get("/api/tasks?q=%20").get_json()["total"] == 2
+
+
+def test_search_rejects_overlong_query(client):
+    assert client.get("/api/tasks?q=" + "x" * 201).status_code == 400

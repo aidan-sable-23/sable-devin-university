@@ -65,6 +65,7 @@ class TaskQuery(BaseModel):
     limit: Optional[int] = Field(None, ge=1, le=200)
     offset: int = Field(0, ge=0)
     sort: constr(regex=r"^-?(created_at|priority|title)$") = "created_at"
+    q: Optional[constr(strip_whitespace=True, max_length=200)] = None
 
     @validator("status")
     def status_is_known(cls, value):
