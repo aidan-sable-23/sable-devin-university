@@ -65,3 +65,14 @@ def test_list_tasks_offset(client, make_task):
         make_task(f"task {i}")
     page = client.get("/api/tasks?offset=2").get_json()
     assert [t["title"] for t in page["items"]] == ["task 2"]
+
+
+def test_list_tasks_rejects_sort_with_trailing_newline(client):
+    assert client.get("/api/tasks?sort=priority%0A").status_code == 400
+
+
+def test_validation_errors_are_json(client, project):
+    res = client.post("/api/tasks", json={"project_id": project["id"], "title": "x", "priority": "urgent"})
+    error = res.get_json()["errors"][0]
+    assert error["loc"] == ["priority"]
+    assert "priority must be one of low, medium, high" in error["msg"]
