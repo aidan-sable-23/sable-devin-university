@@ -1,3 +1,5 @@
+DROP TABLE IF EXISTS task_tags;
+DROP TABLE IF EXISTS tags;
 DROP TABLE IF EXISTS tasks;
 DROP TABLE IF EXISTS projects;
 DROP TABLE IF EXISTS members;
@@ -25,8 +27,23 @@ CREATE TABLE tasks (
     priority TEXT NOT NULL DEFAULT 'medium' CHECK (priority IN ('low', 'medium', 'high')),
     assignee_id INTEGER REFERENCES members (id) ON DELETE SET NULL,
     created_at TEXT NOT NULL DEFAULT (datetime('now')),
-    completed_at TEXT
+    completed_at TEXT,
+    due_date TEXT CHECK (due_date IS NULL OR due_date GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]')
+);
+
+CREATE TABLE tags (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    key TEXT NOT NULL UNIQUE
+);
+
+CREATE TABLE task_tags (
+    task_id INTEGER NOT NULL REFERENCES tasks (id) ON DELETE CASCADE,
+    tag_id INTEGER NOT NULL REFERENCES tags (id) ON DELETE CASCADE,
+    PRIMARY KEY (task_id, tag_id)
 );
 
 CREATE INDEX idx_tasks_project ON tasks (project_id);
 CREATE INDEX idx_tasks_status ON tasks (status);
+CREATE INDEX idx_tasks_due_date ON tasks (due_date);
+CREATE INDEX idx_task_tags_tag ON task_tags (tag_id);

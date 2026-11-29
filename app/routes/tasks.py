@@ -11,8 +11,9 @@ def list_tasks():
     query, errors = validate(TaskQuery, request.args.to_dict())
     if errors:
         return jsonify({"errors": errors}), 400
-    items = tasks.list_tasks(**query.dict())
-    total = tasks.count_tasks(project_id=query.project_id, status=query.status, assignee_id=query.assignee_id)
+    filters = query.dict(exclude={"limit", "offset", "sort"})
+    items = tasks.list_tasks(limit=query.limit, offset=query.offset, sort=query.sort, **filters)
+    total = tasks.count_tasks(**filters)
     return jsonify({"items": items, "total": total, "offset": query.offset, "limit": query.limit})
 
 
