@@ -62,18 +62,20 @@ function renderTasks(tasks) {
       actions.appendChild(start);
     }
 
-    const remove = document.createElement("button");
-    remove.className = "delete";
-    remove.textContent = "Delete";
-    remove.setAttribute("aria-label", `Delete ${t.title}`);
-    remove.addEventListener("click", async () => {
-      if (!confirm(`Delete "${t.title}"?`)) return;
-      await api(`/api/tasks/${t.id}`, { method: "DELETE" });
-      state.projects = await api("/api/projects");
-      renderProjects();
-      await refresh();
-    });
-    actions.appendChild(remove);
+    if (t.status !== "done") {
+      const remove = document.createElement("button");
+      remove.className = "delete";
+      remove.textContent = "Delete";
+      remove.setAttribute("aria-label", `Delete ${t.title}`);
+      remove.addEventListener("click", async () => {
+        if (!confirm(`Delete "${t.title}"?`)) return;
+        await api(`/api/tasks/${t.id}`, { method: "DELETE" });
+        state.projects = await api("/api/projects");
+        renderProjects();
+        await refresh();
+      });
+      actions.appendChild(remove);
+    }
 
     li.append(title, badge, status, actions);
     list.appendChild(li);

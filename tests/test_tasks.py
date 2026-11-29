@@ -34,6 +34,14 @@ def test_delete_task(client, make_task):
     assert client.get("/api/tasks").get_json()["total"] == 0
 
 
+def test_delete_task_rejects_done_task(client, make_task):
+    task = make_task()
+    client.patch(f"/api/tasks/{task['id']}", json={"status": "done"})
+    res = client.delete(f"/api/tasks/{task['id']}")
+    assert res.status_code == 409
+    assert client.get(f"/api/tasks/{task['id']}").status_code == 200
+
+
 def test_delete_task_not_found(client):
     assert client.delete("/api/tasks/42").status_code == 404
 
