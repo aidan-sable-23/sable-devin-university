@@ -1,3 +1,9 @@
+import csv
+import io
+
+import pytest
+
+
 def test_create_task_with_tags_normalizes_them(make_task):
     task = make_task(tags=["  Backend ", "backend", "API", "release  notes"])
     assert task["tags"] == ["api", "backend", "release notes"]
@@ -20,6 +26,21 @@ def test_filter_by_tag(client, make_task):
     page = client.get("/api/tasks?tag=Backend").get_json()
     assert [t["title"] for t in page["items"]] == ["a", "c"]
     assert page["total"] == 2
+
+
+@pytest.mark.parametrize("tag", ["backend", "BACKEND", "BackEnd", "  backend  "])
+def test_tag_filter_is_case_insensitive(client, make_task, tag):
+    make_task("a", tags=["Backend"])
+    make_task("b", tags=["frontend"])
+    assert [t["title"] for t in client.get("/api/tasks", query_string={"tag": tag}).get_json()["items"]] == ["a"]
+    exported = csv.DictReader(io.StringIO(client.get("/api/tasks/export.csv", query_string={"tag": tag}).get_data(as_text=True)))
+    assert [r["title"] for r in exported] == ["a"]
+
+
+def test_tags_differing_only_in_case_are_the_same_tag(client, make_task):
+    make_task("a", tags=["API"])
+    make_task("b", tags=["api"])
+    assert [(t["name"], t["task_count"]) for t in client.get("/api/tags").get_json()] == [("api", 2)]
 
 
 def test_patch_replaces_tags(client, make_task):

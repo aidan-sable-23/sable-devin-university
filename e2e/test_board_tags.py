@@ -76,3 +76,13 @@ def test_rename_tag_to_existing_name_shows_error(board):
     expect(board.locator("#error")).to_contain_text("already exists")
     board.click("#rename-tag-cancel")
     expect(cloud_tag(board, "api")).to_be_visible()
+
+
+def test_mixed_case_tags_share_one_filter(board):
+    board.fill("#task-title", "Load-test the API")
+    board.fill("#task-tags", "API, Reliability")
+    board.click("#new-task button[type=submit]")
+    expect(board.locator("#tag-cloud .cloud-tag[data-tag='API']")).to_have_count(0)
+    expect(cloud_tag(board, "api").locator(".count")).to_have_text("2")
+    cloud_tag(board, "api").click()
+    expect(titles(board)).to_have_text(["Add idempotency keys to POST /charges", "Load-test the API"])

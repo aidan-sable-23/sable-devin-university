@@ -37,7 +37,7 @@ CREATE INDEX idx_tasks_due_date ON tasks (due_date);
 
 CREATE TABLE tags (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    name TEXT NOT NULL UNIQUE
+    name TEXT NOT NULL UNIQUE COLLATE NOCASE
 );
 
 CREATE TABLE task_tags (
