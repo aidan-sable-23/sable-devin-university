@@ -38,3 +38,14 @@ def row_to_dict(row: sqlite3.Row | None) -> dict | None:
 
 def rows_to_dicts(rows) -> list[dict]:
     return [dict(r) for r in rows]
+
+
+def where_clause(alias: str = "", **filters) -> tuple[str, list]:
+    """Build ``WHERE col = ? AND ...`` from the filters that are not None."""
+    prefix = f"{alias}." if alias else ""
+    clauses, params = [], []
+    for column, value in filters.items():
+        if value is not None:
+            clauses.append(f"{prefix}{column} = ?")
+            params.append(value)
+    return (f"WHERE {' AND '.join(clauses)}" if clauses else ""), params

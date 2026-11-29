@@ -6,7 +6,8 @@ from flask import Flask, send_from_directory
 
 def create_app(config=None):
     app = Flask(__name__, static_folder="static", static_url_path="/static")
-    app.config.update(DATABASE=os.environ.get("TASKBOARD_DB", "taskboard.db"), JSON_SORT_KEYS=False)
+    app.config.update(DATABASE=os.environ.get("TASKBOARD_DB", "taskboard.db"))
+    app.json.sort_keys = False
     if config:
         app.config.update(config)
 

@@ -65,3 +65,38 @@ def test_list_tasks_offset(client, make_task):
         make_task(f"task {i}")
     page = client.get("/api/tasks?offset=2").get_json()
     assert [t["title"] for t in page["items"]] == ["task 2"]
+
+
+def test_patch_task_fields(client, make_task, member):
+    task = make_task()
+    res = client.patch(f"/api/tasks/{task['id']}", json={"title": " Renamed ", "assignee_id": member["id"]})
+    assert res.status_code == 200
+    assert res.get_json()["title"] == "Renamed"
+    assert res.get_json()["assignee_id"] == member["id"]
+
+
+def test_patch_done_sets_completed_at(client, make_task):
+    task = make_task()
+    done = client.patch(f"/api/tasks/{task['id']}", json={"status": "done"}).get_json()
+    assert done["completed_at"] is not None
+    reopened = client.patch(f"/api/tasks/{task['id']}", json={"status": "todo"}).get_json()
+    assert reopened["completed_at"] is None
+
+
+def test_patch_rejects_unknown_status(client, make_task):
+    task = make_task()
+    assert client.patch(f"/api/tasks/{task['id']}", json={"status": "bogus"}).status_code == 400
+
+
+def test_patch_rejects_null_title(client, make_task):
+    task = make_task()
+    assert client.patch(f"/api/tasks/{task['id']}", json={"title": None}).status_code == 400
+
+
+def test_patch_unknown_assignee(client, make_task):
+    task = make_task()
+    assert client.patch(f"/api/tasks/{task['id']}", json={"assignee_id": 999}).status_code == 404
+
+
+def test_patch_task_not_found(client):
+    assert client.patch("/api/tasks/42", json={"title": "x"}).status_code == 404

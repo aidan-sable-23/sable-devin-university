@@ -23,6 +23,7 @@ docker run -p 8000:8000 taskboard
 ## Test it
 
 ```bash
+ruff check .
 pytest -q
 ```
 
@@ -45,6 +46,7 @@ pytest -q
 | GET | `/api/tasks` | list tasks; filters `project_id`, `status`, `assignee_id`; `limit`, `offset`, `sort` |
 | POST | `/api/tasks` | create a task |
 | GET | `/api/tasks/<id>` | one task |
+| PATCH | `/api/tasks/<id>` | edit a task: `title`, `description`, `status`, `priority`, `assignee_id` |
 | POST | `/api/tasks/<id>/start` | move a task to in progress |
 | GET | `/api/tasks/export.csv` | CSV export; filters `project_id`, `status` |
 | GET, POST | `/api/projects` | list or create projects |

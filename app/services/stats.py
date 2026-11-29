@@ -1,9 +1,9 @@
 """Board-level numbers for the dashboard header."""
-from app.db import get_db
+from app.db import get_db, where_clause
 
 
 def board_summary(project_id=None):
-    where, params = ("WHERE project_id = ?", (project_id,)) if project_id is not None else ("", ())
+    where, params = where_clause(project_id=project_id)
     row = get_db().execute(
         f"""
         SELECT COUNT(*) AS total,

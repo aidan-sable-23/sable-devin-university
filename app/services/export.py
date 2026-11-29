@@ -2,20 +2,13 @@
 import csv
 import io
 
-from app.db import get_db
+from app.db import get_db, where_clause
 
 COLUMNS = ["id", "project", "title", "status", "priority", "assignee", "created_at", "completed_at"]
 
 
 def export_rows(project_id=None, status=None):
-    clauses, params = [], []
-    if project_id is not None:
-        clauses.append("t.project_id = ?")
-        params.append(project_id)
-    if status is not None:
-        clauses.append("t.status = ?")
-        params.append(status)
-    where = f"WHERE {' AND '.join(clauses)}" if clauses else ""
+    where, params = where_clause("t", project_id=project_id, status=status)
     return get_db().execute(
         f"""
         SELECT t.id, p.name AS project, t.title, t.status, t.priority,
