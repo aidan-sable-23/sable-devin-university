@@ -74,3 +74,13 @@ def set_status(task_id, status):
     )
     db.commit()
     return get_task(task_id)
+
+
+def update_task(task_id, fields):
+    if not fields:
+        return get_task(task_id)
+    assignments = ", ".join(f"{name} = ?" for name in fields)
+    db = get_db()
+    db.execute(f"UPDATE tasks SET {assignments} WHERE id = ?", (*fields.values(), task_id))
+    db.commit()
+    return get_task(task_id)
