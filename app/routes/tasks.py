@@ -43,6 +43,8 @@ def update_task(task_id):
     body, errors = validate(TaskPatch, request.get_json(silent=True))
     if errors:
         return jsonify({"errors": errors}), 400
+    if body.assignee_id is not None and projects.get_member(body.assignee_id) is None:
+        return jsonify({"error": f"member {body.assignee_id} not found"}), 404
     return jsonify(tasks.update_task(task_id, body.dict(exclude_unset=True)))
 
 

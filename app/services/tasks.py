@@ -1,5 +1,6 @@
 """Task queries and writes."""
-from app.db import get_db, row_to_dict, rows_to_dicts
+
+from app.db import get_db, row_to_dict, rows_to_dicts, where_clause
 
 PRIORITY_ORDER = "CASE priority WHEN 'high' THEN 0 WHEN 'medium' THEN 1 ELSE 2 END"
 
@@ -11,42 +12,19 @@ SORT_COLUMNS = {
 
 
 def list_tasks(project_id=None, status=None, assignee_id=None, limit=None, offset=0, sort="created_at"):
-    clauses, params = [], []
-    if project_id is not None:
-        clauses.append("project_id = ?")
-        params.append(project_id)
-    if status is not None:
-        clauses.append("status = ?")
-        params.append(status)
-    if assignee_id is not None:
-        clauses.append("assignee_id = ?")
-        params.append(assignee_id)
-
-    where = f"WHERE {' AND '.join(clauses)}" if clauses else ""
+    where, params = where_clause(project_id=project_id, status=status, assignee_id=assignee_id)
     descending = sort.startswith("-")
     column = SORT_COLUMNS[sort.lstrip("-")]
     order = f"ORDER BY {column} {'DESC' if descending else 'ASC'}, id ASC"
-
-    rows = get_db().execute(f"SELECT * FROM tasks {where} {order}", params).fetchall()
-    tasks = rows_to_dicts(rows)
-
-    if limit is None:
-        return tasks[offset:]
-    return tasks[offset : offset + limit]
+    rows = get_db().execute(
+        f"SELECT * FROM tasks {where} {order} LIMIT ? OFFSET ?",
+        (*params, -1 if limit is None else limit, offset),
+    )
+    return rows_to_dicts(rows.fetchall())
 
 
 def count_tasks(project_id=None, status=None, assignee_id=None):
-    clauses, params = [], []
-    if project_id is not None:
-        clauses.append("project_id = ?")
-        params.append(project_id)
-    if status is not None:
-        clauses.append("status = ?")
-        params.append(status)
-    if assignee_id is not None:
-        clauses.append("assignee_id = ?")
-        params.append(assignee_id)
-    where = f"WHERE {' AND '.join(clauses)}" if clauses else ""
+    where, params = where_clause(project_id=project_id, status=status, assignee_id=assignee_id)
     return get_db().execute(f"SELECT COUNT(*) FROM tasks {where}", params).fetchone()[0]
 
 
@@ -66,21 +44,19 @@ def create_task(project_id, title, description="", priority="medium", assignee_i
 
 
 def set_status(task_id, status):
-    db = get_db()
-    completed = "datetime('now')" if status == "done" else "NULL"
-    db.execute(
-        f"UPDATE tasks SET status = ?, completed_at = {completed} WHERE id = ?",
-        (status, task_id),
-    )
-    db.commit()
-    return get_task(task_id)
+    return update_task(task_id, {"status": status})
 
 
 def update_task(task_id, fields):
     if not fields:
         return get_task(task_id)
-    assignments = ", ".join(f"{name} = ?" for name in fields)
+    assignments = [f"{name} = ?" for name in fields]
+    params = list(fields.values())
+    if "status" in fields:
+        # Keep the first completion time when a done task is set to done again.
+        assignments.append("completed_at = CASE WHEN ? = 'done' THEN COALESCE(completed_at, datetime('now')) END")
+        params.append(fields["status"])
     db = get_db()
-    db.execute(f"UPDATE tasks SET {assignments} WHERE id = ?", (*fields.values(), task_id))
+    db.execute(f"UPDATE tasks SET {', '.join(assignments)} WHERE id = ?", (*params, task_id))
     db.commit()
     return get_task(task_id)
