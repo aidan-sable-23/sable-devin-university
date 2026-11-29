@@ -1,5 +1,5 @@
 """Task queries and writes."""
-from app.db import get_db, row_to_dict, rows_to_dicts
+from app.db import fold, get_db, row_to_dict, rows_to_dicts
 
 PRIORITY_ORDER = "CASE priority WHEN 'high' THEN 0 WHEN 'medium' THEN 1 ELSE 2 END"
 
@@ -11,10 +11,6 @@ SORT_COLUMNS = {
 
 # A task is overdue when it is not done and its due date is before today (UTC).
 OVERDUE = "(due_date IS NOT NULL AND due_date < date('now') AND status != 'done')"
-
-
-def _escape_like(text):
-    return text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
 
 
 def _where(project_id=None, status=None, assignee_id=None, overdue=None, tag=None, q=None):
@@ -34,9 +30,9 @@ def _where(project_id=None, status=None, assignee_id=None, overdue=None, tag=Non
         clauses.append("EXISTS (SELECT 1 FROM task_tags tt WHERE tt.task_id = tasks.id AND tt.tag = ?)")
         params.append(tag)
     if q is not None:
-        pattern = f"%{_escape_like(q)}%"
-        clauses.append("(title LIKE ? ESCAPE '\\' OR description LIKE ? ESCAPE '\\')")
-        params.extend([pattern, pattern])
+        needle = fold(q)
+        clauses.append("(instr(fold(title), ?) > 0 OR instr(fold(description), ?) > 0)")
+        params.extend([needle, needle])
     where = f"WHERE {' AND '.join(clauses)}" if clauses else ""
     return where, params
 

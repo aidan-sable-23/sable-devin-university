@@ -182,6 +182,24 @@ def test_search_titles_and_descriptions(client, make_task):
     assert page["total"] == 2
 
 
+def test_search_ignores_case(client, make_task):
+    make_task("Café menu")
+    make_task("Signage", description="Update the STRASSE signs")
+    make_task("ÉLAN launch")
+    make_task("Cafe\u0301 hours")  # "e" + combining accent
+    cases = {
+        "CAFÉ": ["Café menu", "Cafe\u0301 hours"],
+        "café": ["Café menu", "Cafe\u0301 hours"],
+        "straße": ["Signage"],
+        "élan": ["ÉLAN launch"],
+        "MENU": ["Café menu"],
+    }
+    for query, titles in cases.items():
+        page = client.get("/api/tasks", query_string={"q": query}).get_json()
+        assert [t["title"] for t in page["items"]] == titles, query
+        assert page["total"] == len(titles), query
+
+
 def test_search_treats_wildcards_literally(client, make_task):
     make_task("100% done")
     make_task("1000 rows")

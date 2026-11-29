@@ -46,7 +46,7 @@ pytest -q
 
 | Method | Path | Does |
 | --- | --- | --- |
-| GET | `/api/tasks` | list tasks; filters `project_id`, `status`, `assignee_id`, `overdue` (`true`/`false`), `tag`, `q` (searches title and description); `limit`, `offset`, `sort` |
+| GET | `/api/tasks` | list tasks; filters `project_id`, `status`, `assignee_id`, `overdue` (`true`/`false`), `tag`, `q` (case-insensitive search of title and description); `limit`, `offset`, `sort` |
 | POST | `/api/tasks` | create a task; optional `due_date` (`YYYY-MM-DD`) and `tags` (list of strings) |
 | GET | `/api/tasks/<id>` | one task |
 | PATCH | `/api/tasks/<id>` | edit a task, including `due_date` and `tags` (replaces the list) |
