@@ -147,6 +147,18 @@ def test_list_tasks_filters_by_tag(client, make_task):
     assert page["total"] == 2
 
 
+def test_tag_filter_is_case_insensitive(client, make_task):
+    make_task("a", tags=["Backend"])
+    make_task("b", tags=["BACKEND"])
+    make_task("c", tags=["Café"])
+    make_task("d", tags=["Cafe\u0301"])  # "e" + combining accent
+    for query in ("backend", "BACKEND", "BaCkEnD", " Backend "):
+        assert client.get("/api/tasks", query_string={"tag": query}).get_json()["total"] == 2, query
+    for query in ("café", "CAFÉ", "Cafe\u0301"):
+        assert client.get("/api/tasks", query_string={"tag": query}).get_json()["total"] == 2, query
+    assert [t["tag"] for t in client.get("/api/tags").get_json()] == ["backend", "café"]
+
+
 def test_list_tags(client, make_task):
     make_task("a", tags=["backend", "urgent"])
     make_task("b", tags=["backend"])

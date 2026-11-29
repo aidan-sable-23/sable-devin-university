@@ -3,6 +3,7 @@
 These models validate incoming JSON before it reaches the services layer.
 """
 import re
+import unicodedata
 from datetime import date
 from typing import List, Optional
 
@@ -16,10 +17,14 @@ ISO_DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
 
 
 def _normalize_tags(tags):
-    """Trim, lowercase and de-duplicate tags, keeping their order."""
+    """Trim, lowercase and de-duplicate tags, keeping their order.
+
+    Tags are stored in this form and the ``tag`` filter is normalized the same
+    way, which makes tag matching case-insensitive.
+    """
     cleaned = []
     for tag in tags:
-        tag = " ".join(tag.split()).lower()
+        tag = unicodedata.normalize("NFC", " ".join(tag.split())).lower()
         if not tag:
             raise ValueError("tags must not be empty")
         if len(tag) > MAX_TAG_LENGTH:

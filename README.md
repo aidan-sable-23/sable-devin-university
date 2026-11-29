@@ -20,7 +20,7 @@ docker build -t taskboard .
 docker run -p 8000:8000 taskboard
 ```
 
-A task is overdue when it has a due date before today (UTC) and is not done. Tags are trimmed and lowercased; a task has at most 10.
+A task is overdue when it has a due date before today (UTC) and is not done. Tags are trimmed and lowercased, so the `tag` filter ignores case; a task has at most 10.
 
 The schema changed for due dates and tags: run `flask --app app init-db` (or `seed`) to recreate an existing `taskboard.db`.
 
