@@ -55,7 +55,7 @@ pytest -q e2e --headed --browser firefox   # watch them, or pick another browser
 | Method | Path | Does |
 | --- | --- | --- |
 | GET | `/api/tasks` | list tasks; filters `project_id`, `status`, `assignee_id`, `overdue=true`, `tag`, `q` (search); `limit`, `offset`, `sort` (`created_at`, `priority`, `title`, `due_date`; prefix `-` for descending) |
-| POST | `/api/tasks` | create a task; optional `due_date` (`YYYY-MM-DD`) and `tags` (list of strings) |
+| POST | `/api/tasks` | create a task; optional `due_date` (a calendar date, `YYYY-MM-DD`; datetimes and timestamps are rejected) and `tags` (list of strings) |
 | GET | `/api/tasks/<id>` | one task |
 | PATCH | `/api/tasks/<id>` | edit a task, including `due_date` and `tags` (replaces the list) |
 | POST | `/api/tasks/<id>/start` | move a task to in progress |

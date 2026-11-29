@@ -25,9 +25,27 @@ def test_due_date_defaults_to_none(make_task):
     assert task["overdue"] is False and task["due_soon"] is False
 
 
-def test_due_date_is_validated(client, project):
-    res = client.post("/api/tasks", json={"project_id": project["id"], "title": "x", "due_date": "next week"})
-    assert res.status_code == 400
+@pytest.mark.parametrize(
+    "value",
+    ["next week", "2026-03-10T12:00:00", "2026-03-10 09:30", "2026-03-10T00:00:00Z", 1773100800, "1773100800", "2026-3-1", "2026-02-30"],
+)
+def test_due_date_must_be_a_plain_date(client, project, make_task, value):
+    res = client.post("/api/tasks", json={"project_id": project["id"], "title": "x", "due_date": value})
+    assert res.status_code == 400, value
+    task = make_task()
+    assert client.patch(f"/api/tasks/{task['id']}", json={"due_date": value}).status_code == 400
+
+
+def test_database_only_stores_plain_dates(app):
+    import sqlite3
+
+    from app.db import get_db
+
+    with app.app_context():
+        db = get_db()
+        db.execute("INSERT INTO projects (name) VALUES ('p')")
+        with pytest.raises(sqlite3.IntegrityError):
+            db.execute("INSERT INTO tasks (project_id, title, due_date) VALUES (1, 't', '2026-03-10 12:00:00')")
 
 
 @pytest.mark.parametrize(

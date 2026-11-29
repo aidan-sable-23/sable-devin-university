@@ -13,6 +13,16 @@ PRIORITIES = ("low", "medium", "high")
 TAG_MAX_LENGTH = 30
 MAX_TAGS = 10
 TAG_PATTERN = re.compile(r"^[a-z0-9][a-z0-9 _.-]*$")
+DATE_PATTERN = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+
+def calendar_date(value):
+    """Due dates are calendar dates: only ``YYYY-MM-DD`` strings, never datetimes or timestamps."""
+    if value is None:
+        return None
+    if not isinstance(value, str) or not DATE_PATTERN.match(value):
+        raise ValueError("must be a date in YYYY-MM-DD format, without a time")
+    return value
 
 
 def normalize_tag(value):
@@ -67,6 +77,7 @@ class TaskIn(BaseModel):
         extra = "forbid"
 
     _tags = validator("tags", allow_reuse=True)(normalize_tags)
+    _due_date = validator("due_date", pre=True, allow_reuse=True)(calendar_date)
 
     @validator("priority")
     def priority_is_known(cls, value):
@@ -86,6 +97,8 @@ class TaskPatch(BaseModel):
 
     class Config:
         extra = "forbid"
+
+    _due_date = validator("due_date", pre=True, allow_reuse=True)(calendar_date)
 
     @validator("tags")
     def tags_are_valid(cls, value):
