@@ -17,7 +17,7 @@ def create_project():
     if errors:
         return jsonify({"errors": errors}), 400
     try:
-        return jsonify(projects.create_project(**body.dict())), 201
+        return jsonify(projects.create_project(**body.model_dump())), 201
     except projects.Conflict as exc:
         return jsonify({"error": str(exc)}), 409
 
@@ -42,7 +42,7 @@ def create_member():
     if errors:
         return jsonify({"errors": errors}), 400
     try:
-        return jsonify(projects.create_member(**body.dict())), 201
+        return jsonify(projects.create_member(**body.model_dump())), 201
     except projects.Conflict as exc:
         return jsonify({"error": str(exc)}), 409
 

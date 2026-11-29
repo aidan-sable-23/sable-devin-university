@@ -11,7 +11,7 @@ def list_tasks():
     query, errors = validate(TaskQuery, request.args.to_dict())
     if errors:
         return jsonify({"errors": errors}), 400
-    items = tasks.list_tasks(**query.dict())
+    items = tasks.list_tasks(**query.model_dump())
     total = tasks.count_tasks(project_id=query.project_id, status=query.status, assignee_id=query.assignee_id)
     return jsonify({"items": items, "total": total, "offset": query.offset, "limit": query.limit})
 
@@ -25,7 +25,7 @@ def create_task():
         return jsonify({"error": f"project {body.project_id} not found"}), 404
     if body.assignee_id is not None and projects.get_member(body.assignee_id) is None:
         return jsonify({"error": f"member {body.assignee_id} not found"}), 404
-    return jsonify(tasks.create_task(**body.dict())), 201
+    return jsonify(tasks.create_task(**body.model_dump())), 201
 
 
 @bp.get("/<int:task_id>")
@@ -43,7 +43,7 @@ def update_task(task_id):
     body, errors = validate(TaskPatch, request.get_json(silent=True))
     if errors:
         return jsonify({"errors": errors}), 400
-    return jsonify(tasks.update_task(task_id, body.dict(exclude_unset=True)))
+    return jsonify(tasks.update_task(task_id, body.model_dump(exclude_unset=True)))
 
 
 @bp.post("/<int:task_id>/start")
