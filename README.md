@@ -42,8 +42,8 @@ pytest -q
 
 | Method | Path | Does |
 | --- | --- | --- |
-| GET | `/api/tasks` | list tasks; filters `project_id`, `status`, `assignee_id`; `limit`, `offset`, `sort` |
-| POST | `/api/tasks` | create a task |
+| GET | `/api/tasks` | list tasks; filters `project_id`, `status`, `assignee_id`, `tag`; `limit`, `offset`, `sort` |
+| POST | `/api/tasks` | create a task; optional `tags` list |
 | GET | `/api/tasks/<id>` | one task |
 | POST | `/api/tasks/<id>/start` | move a task to in progress |
 | GET | `/api/tasks/export.csv` | CSV export; filters `project_id`, `status` |
