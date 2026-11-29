@@ -42,11 +42,12 @@ pytest -q
 
 | Method | Path | Does |
 | --- | --- | --- |
-| GET | `/api/tasks` | list tasks; filters `project_id`, `status`, `assignee_id`; `limit`, `offset`, `sort` |
-| POST | `/api/tasks` | create a task |
+| GET | `/api/tasks` | list tasks; filters `project_id`, `status`, `assignee_id`, `overdue` (`true`/`false`); `limit`, `offset`, `sort` |
+| POST | `/api/tasks` | create a task; optional `due_date` (`YYYY-MM-DD`) |
 | GET | `/api/tasks/<id>` | one task |
+| PATCH | `/api/tasks/<id>` | update `title`, `description`, `status`, `priority`, `assignee_id`, `due_date` (`null` clears it) |
 | POST | `/api/tasks/<id>/start` | move a task to in progress |
-| GET | `/api/tasks/export.csv` | CSV export; filters `project_id`, `status` |
+| GET | `/api/tasks/export.csv` | CSV export (includes `due_date`); filters `project_id`, `status` |
 | GET, POST | `/api/projects` | list or create projects |
 | GET | `/api/projects/<id>` | one project with its summary |
 | GET, POST | `/api/members` | list or add members |

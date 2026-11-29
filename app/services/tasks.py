@@ -9,8 +9,10 @@ SORT_COLUMNS = {
     "priority": PRIORITY_ORDER,
 }
 
+OVERDUE = "(due_date IS NOT NULL AND due_date < date('now') AND status != 'done')"
 
-def list_tasks(project_id=None, status=None, assignee_id=None, limit=None, offset=0, sort="created_at"):
+
+def list_tasks(project_id=None, status=None, assignee_id=None, overdue=None, limit=None, offset=0, sort="created_at"):
     clauses, params = [], []
     if project_id is not None:
         clauses.append("project_id = ?")
@@ -21,6 +23,8 @@ def list_tasks(project_id=None, status=None, assignee_id=None, limit=None, offse
     if assignee_id is not None:
         clauses.append("assignee_id = ?")
         params.append(assignee_id)
+    if overdue is not None:
+        clauses.append(OVERDUE if overdue else f"NOT {OVERDUE}")
 
     where = f"WHERE {' AND '.join(clauses)}" if clauses else ""
     descending = sort.startswith("-")
@@ -35,7 +39,7 @@ def list_tasks(project_id=None, status=None, assignee_id=None, limit=None, offse
     return tasks[offset : offset + limit]
 
 
-def count_tasks(project_id=None, status=None, assignee_id=None):
+def count_tasks(project_id=None, status=None, assignee_id=None, overdue=None):
     clauses, params = [], []
     if project_id is not None:
         clauses.append("project_id = ?")
@@ -46,6 +50,8 @@ def count_tasks(project_id=None, status=None, assignee_id=None):
     if assignee_id is not None:
         clauses.append("assignee_id = ?")
         params.append(assignee_id)
+    if overdue is not None:
+        clauses.append(OVERDUE if overdue else f"NOT {OVERDUE}")
     where = f"WHERE {' AND '.join(clauses)}" if clauses else ""
     return get_db().execute(f"SELECT COUNT(*) FROM tasks {where}", params).fetchone()[0]
 
@@ -55,11 +61,12 @@ def get_task(task_id):
     return row_to_dict(row)
 
 
-def create_task(project_id, title, description="", priority="medium", assignee_id=None):
+def create_task(project_id, title, description="", priority="medium", assignee_id=None, due_date=None):
     db = get_db()
     cur = db.execute(
-        "INSERT INTO tasks (project_id, title, description, priority, assignee_id) VALUES (?, ?, ?, ?, ?)",
-        (project_id, title, description, priority, assignee_id),
+        "INSERT INTO tasks (project_id, title, description, priority, assignee_id, due_date)"
+        " VALUES (?, ?, ?, ?, ?, ?)",
+        (project_id, title, description, priority, assignee_id, due_date),
     )
     db.commit()
     return get_task(cur.lastrowid)

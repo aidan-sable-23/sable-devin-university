@@ -25,7 +25,8 @@ CREATE TABLE tasks (
     priority TEXT NOT NULL DEFAULT 'medium' CHECK (priority IN ('low', 'medium', 'high')),
     assignee_id INTEGER REFERENCES members (id) ON DELETE SET NULL,
     created_at TEXT NOT NULL DEFAULT (datetime('now')),
-    completed_at TEXT
+    completed_at TEXT,
+    due_date TEXT
 );
 
 CREATE INDEX idx_tasks_project ON tasks (project_id);
