@@ -11,6 +11,7 @@ async function api(path, options = {}) {
     const body = await res.json().catch(() => ({}));
     throw new Error(body.error || `Request failed (${res.status})`);
   }
+  if (res.status === 204) return null;
   return res.json();
 }
 
@@ -48,7 +49,8 @@ function renderTasks(tasks) {
     status.className = "status";
     status.textContent = t.status.replace("_", " ");
 
-    li.append(title, badge, status);
+    const actions = document.createElement("span");
+    actions.className = "actions";
 
     if (t.status === "todo") {
       const start = document.createElement("button");
@@ -57,9 +59,25 @@ function renderTasks(tasks) {
         await api(`/api/tasks/${t.id}/start`, { method: "POST" });
         await refresh();
       });
-      li.appendChild(start);
+      actions.appendChild(start);
     }
 
+    if (t.status !== "done") {
+      const remove = document.createElement("button");
+      remove.className = "delete";
+      remove.textContent = "Delete";
+      remove.setAttribute("aria-label", `Delete ${t.title}`);
+      remove.addEventListener("click", async () => {
+        if (!confirm(`Delete "${t.title}"?`)) return;
+        await api(`/api/tasks/${t.id}`, { method: "DELETE" });
+        state.projects = await api("/api/projects");
+        renderProjects();
+        await refresh();
+      });
+      actions.appendChild(remove);
+    }
+
+    li.append(title, badge, status, actions);
     list.appendChild(li);
   }
 }

@@ -46,6 +46,17 @@ def update_task(task_id):
     return jsonify(tasks.update_task(task_id, body.dict(exclude_unset=True)))
 
 
+@bp.delete("/<int:task_id>")
+def delete_task(task_id):
+    task = tasks.get_task(task_id)
+    if task is None:
+        return jsonify({"error": "not found"}), 404
+    if task["status"] == "done":
+        return jsonify({"error": "done tasks cannot be deleted"}), 409
+    tasks.delete_task(task_id)
+    return "", 204
+
+
 @bp.post("/<int:task_id>/start")
 def start_task(task_id):
     if tasks.get_task(task_id) is None:
