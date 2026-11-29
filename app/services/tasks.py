@@ -84,3 +84,10 @@ def update_task(task_id, fields):
     db.execute(f"UPDATE tasks SET {assignments} WHERE id = ?", (*fields.values(), task_id))
     db.commit()
     return get_task(task_id)
+
+
+def delete_task(task_id):
+    db = get_db()
+    cur = db.execute("DELETE FROM tasks WHERE id = ?", (task_id,))
+    db.commit()
+    return cur.rowcount > 0
