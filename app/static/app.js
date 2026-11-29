@@ -60,6 +60,16 @@ function renderTasks(tasks) {
       li.appendChild(start);
     }
 
+    if (t.status === "todo" || t.status === "in_progress") {
+      const done = document.createElement("button");
+      done.textContent = "Done";
+      done.addEventListener("click", async () => {
+        await api(`/api/tasks/${t.id}/done`, { method: "POST" });
+        await refresh();
+      });
+      li.appendChild(done);
+    }
+
     list.appendChild(li);
   }
 }

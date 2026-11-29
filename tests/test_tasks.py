@@ -32,6 +32,19 @@ def test_start_task(client, make_task):
     assert res.get_json()["status"] == "in_progress"
 
 
+def test_complete_task(client, make_task):
+    task = make_task()
+    res = client.post(f"/api/tasks/{task['id']}/done")
+    assert res.status_code == 200
+    body = res.get_json()
+    assert body["status"] == "done"
+    assert body["completed_at"] is not None
+
+
+def test_complete_task_not_found(client):
+    assert client.post("/api/tasks/42/done").status_code == 404
+
+
 def test_list_tasks_filters_by_status(client, make_task):
     a = make_task("a")
     make_task("b")
