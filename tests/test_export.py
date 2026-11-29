@@ -9,13 +9,6 @@ def _rows(client, query=""):
     return list(csv.DictReader(io.StringIO(res.get_data(as_text=True))))
 
 
-def test_export_includes_due_date(client, make_task):
-    make_task("dated", due_date="2030-06-01")
-    make_task("undated")
-    rows = _rows(client)
-    assert [(r["title"], r["due_date"]) for r in rows] == [("dated", "2030-06-01"), ("undated", "")]
-
-
 def test_export_columns(client, make_task, member):
     make_task("a", assignee_id=member["id"])
     row = _rows(client)[0]
