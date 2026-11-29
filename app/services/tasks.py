@@ -10,7 +10,7 @@ SORT_COLUMNS = {
 }
 
 
-def list_tasks(project_id=None, status=None, assignee_id=None, limit=None, offset=0, sort="created_at"):
+def list_tasks(project_id=None, status=None, assignee_id=None, tag=None, limit=None, offset=0, sort="created_at"):
     clauses, params = [], []
     if project_id is not None:
         clauses.append("project_id = ?")
@@ -21,6 +21,9 @@ def list_tasks(project_id=None, status=None, assignee_id=None, limit=None, offse
     if assignee_id is not None:
         clauses.append("assignee_id = ?")
         params.append(assignee_id)
+    if tag is not None:
+        clauses.append("id IN (SELECT task_id FROM task_tags WHERE tag = ?)")
+        params.append(tag)
 
     where = f"WHERE {' AND '.join(clauses)}" if clauses else ""
     descending = sort.startswith("-")
@@ -28,14 +31,14 @@ def list_tasks(project_id=None, status=None, assignee_id=None, limit=None, offse
     order = f"ORDER BY {column} {'DESC' if descending else 'ASC'}, id ASC"
 
     rows = get_db().execute(f"SELECT * FROM tasks {where} {order}", params).fetchall()
-    tasks = rows_to_dicts(rows)
+    tasks = _with_tags(rows_to_dicts(rows))
 
     if limit is None:
         return tasks[offset:]
     return tasks[offset : offset + limit]
 
 
-def count_tasks(project_id=None, status=None, assignee_id=None):
+def count_tasks(project_id=None, status=None, assignee_id=None, tag=None):
     clauses, params = [], []
     if project_id is not None:
         clauses.append("project_id = ?")
@@ -46,21 +49,50 @@ def count_tasks(project_id=None, status=None, assignee_id=None):
     if assignee_id is not None:
         clauses.append("assignee_id = ?")
         params.append(assignee_id)
+    if tag is not None:
+        clauses.append("id IN (SELECT task_id FROM task_tags WHERE tag = ?)")
+        params.append(tag)
     where = f"WHERE {' AND '.join(clauses)}" if clauses else ""
     return get_db().execute(f"SELECT COUNT(*) FROM tasks {where}", params).fetchone()[0]
 
 
 def get_task(task_id):
     row = get_db().execute("SELECT * FROM tasks WHERE id = ?", (task_id,)).fetchone()
-    return row_to_dict(row)
+    task = row_to_dict(row)
+    return _with_tags([task])[0] if task else None
 
 
-def create_task(project_id, title, description="", priority="medium", assignee_id=None):
+def _with_tags(tasks):
+    if not tasks:
+        return tasks
+    ids = [t["id"] for t in tasks]
+    marks = ", ".join("?" for _ in ids)
+    rows = get_db().execute(
+        f"SELECT task_id, tag FROM task_tags WHERE task_id IN ({marks}) ORDER BY tag", ids
+    ).fetchall()
+    by_task = {}
+    for row in rows:
+        by_task.setdefault(row["task_id"], []).append(row["tag"])
+    for t in tasks:
+        t["tags"] = by_task.get(t["id"], [])
+    return tasks
+
+
+def _set_tags(db, task_id, tags):
+    db.execute("DELETE FROM task_tags WHERE task_id = ?", (task_id,))
+    db.executemany(
+        "INSERT OR IGNORE INTO task_tags (task_id, tag) VALUES (?, ?)",
+        [(task_id, tag) for tag in tags],
+    )
+
+
+def create_task(project_id, title, description="", priority="medium", assignee_id=None, tags=()):
     db = get_db()
     cur = db.execute(
         "INSERT INTO tasks (project_id, title, description, priority, assignee_id) VALUES (?, ?, ?, ?, ?)",
         (project_id, title, description, priority, assignee_id),
     )
+    _set_tags(db, cur.lastrowid, tags)
     db.commit()
     return get_task(cur.lastrowid)
 
@@ -77,10 +109,15 @@ def set_status(task_id, status):
 
 
 def update_task(task_id, fields):
-    if not fields:
+    fields = dict(fields)
+    tags = fields.pop("tags", None)
+    if not fields and tags is None:
         return get_task(task_id)
-    assignments = ", ".join(f"{name} = ?" for name in fields)
     db = get_db()
-    db.execute(f"UPDATE tasks SET {assignments} WHERE id = ?", (*fields.values(), task_id))
+    if fields:
+        assignments = ", ".join(f"{name} = ?" for name in fields)
+        db.execute(f"UPDATE tasks SET {assignments} WHERE id = ?", (*fields.values(), task_id))
+    if tags is not None:
+        _set_tags(db, task_id, tags)
     db.commit()
     return get_task(task_id)

@@ -2,12 +2,14 @@
 
 These models validate incoming JSON before it reaches the services layer.
 """
-from typing import Optional
+from typing import List, Optional
 
 from pydantic import BaseModel, EmailStr, Field, constr, validator
 
 STATUSES = ("todo", "in_progress", "done")
 PRIORITIES = ("low", "medium", "high")
+
+Tag = constr(strip_whitespace=True, to_lower=True, min_length=1, max_length=40)
 
 
 class ProjectIn(BaseModel):
@@ -33,6 +35,7 @@ class TaskIn(BaseModel):
     description: str = ""
     priority: str = "medium"
     assignee_id: Optional[int] = None
+    tags: List[Tag] = Field(default_factory=list, max_items=20)
 
     class Config:
         anystr_strip_whitespace = True
@@ -51,6 +54,7 @@ class TaskPatch(BaseModel):
     status: Optional[str] = None
     priority: Optional[str] = None
     assignee_id: Optional[int] = None
+    tags: Optional[List[Tag]] = Field(None, max_items=20)
 
     class Config:
         extra = "forbid"
@@ -62,6 +66,7 @@ class TaskQuery(BaseModel):
     project_id: Optional[int] = None
     status: Optional[str] = None
     assignee_id: Optional[int] = None
+    tag: Optional[Tag] = None
     limit: Optional[int] = Field(None, ge=1, le=200)
     offset: int = Field(0, ge=0)
     sort: constr(regex=r"^-?(created_at|priority|title)$") = "created_at"
