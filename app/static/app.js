@@ -1,5 +1,6 @@
 const state = { projects: [], tags: [], projectId: null, status: "", overdue: false, tag: null, q: "" };
 let refreshSeq = 0;
+let refreshFailed = false;
 
 const $ = (sel) => document.querySelector(sel);
 const el = (tag, className, text) => {
@@ -219,12 +220,25 @@ async function refresh() {
   if (state.tag) params.set("tag", state.tag);
   if (state.q) params.set("q", state.q);
   const projectQuery = state.projectId ? `?project_id=${state.projectId}` : "";
-  const [taskPage, stats, tags] = await Promise.all([
-    api(`/api/tasks?${params}`),
-    api(`/api/stats${projectQuery}`),
-    api(`/api/tags${projectQuery}`),
-  ]);
+  let taskPage, stats, tags;
+  try {
+    [taskPage, stats, tags] = await Promise.all([
+      api(`/api/tasks?${params}`),
+      api(`/api/stats${projectQuery}`),
+      api(`/api/tags${projectQuery}`),
+    ]);
+  } catch (err) {
+    if (seq !== refreshSeq) return;
+    refreshFailed = true;
+    showError(err.message);
+    renderTasks([]);
+    return;
+  }
   if (seq !== refreshSeq) return;
+  if (refreshFailed) {
+    refreshFailed = false;
+    showError("");
+  }
   $("#export-csv").href = `/api/tasks/export.csv?${params}`;
   state.tags = tags;
   renderTasks(taskPage.items);
@@ -283,6 +297,7 @@ $("#search").addEventListener("input", (event) => {
 $("#clear-tag").addEventListener("click", () => setTagFilter(null));
 
 function closeRename() {
+  if (!$("#rename-tag-form").hidden) showError("");
   $("#rename-tag-form").hidden = true;
   $("#active-tag").hidden = !state.tag;
 }

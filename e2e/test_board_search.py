@@ -46,3 +46,33 @@ def test_search_text_is_not_treated_as_html(board):
     row = board.locator(".task", has_text="<b>bold</b> claim")
     expect(row.locator(".title mark")).to_have_text("bold")
     expect(row.locator(".title b")).to_have_count(0)
+
+
+def test_overlong_search_is_capped_and_never_shows_stale_results(board):
+    board.fill("#search", "refunds")
+    expect(board.locator(".task")).to_have_count(1)
+    board.fill("#search", "z" * 150)
+    expect(board.locator("#search")).to_have_value("z" * 100)
+    expect(board.locator(".task")).to_have_count(0)
+    expect(board.locator("mark")).to_have_count(0)
+
+
+def test_failed_search_request_clears_results_and_shows_error(board):
+    board.fill("#search", "timeouts")
+    expect(board.locator(".task")).to_have_count(1)
+    board.route("**/api/tasks?*", lambda route: route.fulfill(status=400, json={"error": "search is too long"}))
+    board.fill("#search", "retries")
+    expect(board.locator("#error")).to_have_text("search is too long")
+    expect(board.locator(".task")).to_have_count(0)
+    board.unroute("**/api/tasks?*")
+    board.fill("#search", "refunds")
+    expect(board.locator(".task")).to_have_count(1)
+    expect(board.locator("#error")).to_be_hidden()
+
+
+def test_search_ignores_case_for_accented_text(board):
+    board.fill("#task-title", "Translate the Café checkout")
+    board.click("#new-task button[type=submit]")
+    board.fill("#search", "CAFÉ")
+    expect(board.locator(".task")).to_have_count(1)
+    expect(board.locator(".task mark")).to_have_text(["Café"])

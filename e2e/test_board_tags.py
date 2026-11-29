@@ -76,6 +76,7 @@ def test_rename_tag_to_existing_name_shows_error(board):
     expect(board.locator("#error")).to_contain_text("already exists")
     board.click("#rename-tag-cancel")
     expect(cloud_tag(board, "api")).to_be_visible()
+    expect(board.locator("#error")).to_be_hidden()
 
 
 def test_mixed_case_tags_share_one_filter(board):

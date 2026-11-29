@@ -1,3 +1,6 @@
+import pytest
+
+
 def test_search_titles_and_descriptions(client, make_task):
     make_task("Fix login redirect")
     make_task("Write docs", description="Explain the LOGIN flow")
@@ -26,3 +29,27 @@ def test_search_combines_with_other_filters(client, make_task):
     make_task("deploy web", tags=["frontend"])
     page = client.get("/api/tasks?q=deploy&tag=frontend").get_json()
     assert [t["title"] for t in page["items"]] == ["deploy web"]
+
+
+@pytest.mark.parametrize(
+    "stored, query",
+    [
+        ("Retry webhooks", "rEtRy"),
+        ("Café menu", "CAFÉ"),
+        ("ÉCLAIR recipe", "éclair"),
+        ("Σοφία onboarding", "ΣΟΦΊΑ"),
+        ("Straße names", "STRASSE"),
+    ],
+)
+def test_search_ignores_case_including_non_ascii(client, make_task, stored, query):
+    make_task(stored)
+    make_task("unrelated", description="nothing here")
+    titles = [t["title"] for t in client.get("/api/tasks", query_string={"q": query}).get_json()["items"]]
+    assert titles == [stored]
+
+
+def test_search_ignores_case_in_descriptions(client, make_task):
+    make_task("a", description="Ship the CRÈME brûlée")
+    make_task("b", description="nothing")
+    titles = [t["title"] for t in client.get("/api/tasks", query_string={"q": "crème BRÛLÉE"}).get_json()["items"]]
+    assert titles == ["a"]

@@ -33,7 +33,7 @@ pytest -q e2e --headed --browser firefox   # watch them, or pick another browser
 
 - **Due dates.** Tasks take an optional due date. The board shows it on each task with an *Overdue* badge (past due, not done) or a *Due soon* badge (due within the next 3 days). Tick *Overdue only* to see just the late ones.
 - **Tags.** Add comma-separated tags when creating a task. The tag cloud above the list shows the project's tags sized by how many tasks carry them; click a tag (in the cloud or on a task) to filter by it, then *Rename tag* to rename it everywhere. Tags are case-insensitive and stored lowercase.
-- **Search.** The search box matches task titles and descriptions (case-insensitive) and highlights the matches. It combines with the other filters.
+- **Search.** The search box matches task titles and descriptions ignoring case, including accented and other non-ASCII letters (`CAFÉ` finds "Café"), and highlights the matches. It combines with the other filters.
 - **CSV export.** *Export CSV* downloads the tasks currently shown on the board, including the due date.
 - **Dark mode.** The UI follows the system light/dark setting. The toggle in the header overrides it and is remembered in the browser; *Use system theme* goes back to following the system.
 

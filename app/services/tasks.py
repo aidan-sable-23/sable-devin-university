@@ -53,8 +53,10 @@ def where_clause(project_id=None, status=None, assignee_id=None, overdue=False, 
         )
         params.append(tag)
     if q:
-        clauses.append("(tasks.title LIKE ? ESCAPE '\\' OR tasks.description LIKE ? ESCAPE '\\')")
-        params.extend([_like_pattern(q)] * 2)
+        clauses.append(
+            "(casefold(tasks.title) LIKE ? ESCAPE '\\' OR casefold(tasks.description) LIKE ? ESCAPE '\\')"
+        )
+        params.extend([_like_pattern(q.casefold())] * 2)
     where = f"WHERE {' AND '.join(clauses)}" if clauses else ""
     return where, params
 

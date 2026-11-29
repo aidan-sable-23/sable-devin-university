@@ -11,11 +11,17 @@ from flask import current_app, g
 SCHEMA_PATH = Path(__file__).with_name("schema.sql")
 
 
+def _casefold(value):
+    """Full Unicode case folding; SQLite's own LIKE and lower() only fold ASCII."""
+    return value.casefold() if isinstance(value, str) else value
+
+
 def get_db() -> sqlite3.Connection:
     if "db" not in g:
         conn = sqlite3.connect(current_app.config["DATABASE"])
         conn.row_factory = sqlite3.Row
         conn.execute("PRAGMA foreign_keys = ON")
+        conn.create_function("casefold", 1, _casefold, deterministic=True)
         g.db = conn
     return g.db
 
