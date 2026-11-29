@@ -119,7 +119,7 @@ body {
 .new-task .wide { grid-column: 1 / -1; }
 .new-task .field { display: flex; align-items: center; gap: 6px; color: var(--muted); }
 .new-task #task-tags { grid-column: 2 / -1; }
-.new-task input, .new-task select, .filters select, .filters input[type="search"], .rename-tag input {
+input:not([type="checkbox"]), select, textarea {
   padding: 8px 10px;
   border: 1px solid var(--line);
   border-radius: 6px;
@@ -127,6 +127,15 @@ body {
   color: var(--text);
   font: inherit;
 }
+input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
+option { background: var(--panel); color: var(--text); }
+input[type="checkbox"] { accent-color: var(--accent); }
+input:-webkit-autofill {
+  -webkit-text-fill-color: var(--text);
+  box-shadow: 0 0 0 100px var(--panel) inset;
+  caret-color: var(--text);
+}
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 
 button {
   padding: 8px 12px;
@@ -173,7 +182,7 @@ button {
 
 mark { background: var(--mark); color: var(--mark-text); border-radius: 2px; padding: 0 1px; }
 
-.badge, .due-badge, .tag-chip { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--chip); }
+.badge, .due-badge, .tag-chip { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--chip); color: var(--text); }
 .tag-chip { border: 1px solid var(--line); color: var(--text); line-height: 1.4; }
 .tag-chip.active { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
 .due-badge { font-weight: 600; }
