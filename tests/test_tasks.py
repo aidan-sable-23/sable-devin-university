@@ -39,7 +39,22 @@ def test_delete_task_rejects_done_task(client, make_task):
     client.patch(f"/api/tasks/{task['id']}", json={"status": "done"})
     res = client.delete(f"/api/tasks/{task['id']}")
     assert res.status_code == 409
+    assert res.get_json() == {"error": "done tasks cannot be deleted"}
     assert client.get(f"/api/tasks/{task['id']}").status_code == 200
+
+
+def test_delete_task_allows_in_progress_task(client, make_task):
+    task = make_task()
+    client.post(f"/api/tasks/{task['id']}/start")
+    assert client.delete(f"/api/tasks/{task['id']}").status_code == 204
+    assert client.get(f"/api/tasks/{task['id']}").status_code == 404
+
+
+def test_delete_task_allowed_after_reopening(client, make_task):
+    task = make_task()
+    client.patch(f"/api/tasks/{task['id']}", json={"status": "done"})
+    client.patch(f"/api/tasks/{task['id']}", json={"status": "todo"})
+    assert client.delete(f"/api/tasks/{task['id']}").status_code == 204
 
 
 def test_delete_task_not_found(client):
