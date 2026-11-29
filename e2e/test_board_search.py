@@ -1,3 +1,4 @@
+import pytest
 from playwright.sync_api import expect
 
 
@@ -76,3 +77,20 @@ def test_search_ignores_case_for_accented_text(board):
     board.fill("#search", "CAFÉ")
     expect(board.locator(".task")).to_have_count(1)
     expect(board.locator(".task mark")).to_have_text(["Café"])
+
+
+@pytest.mark.parametrize(
+    "title, query, marked",
+    [
+        ("Auf der Straße", "STRASSE", ["Straße"]),
+        ("STRASSE signs", "straße", ["STRASSE"]),
+        ("Σοφία onboarding", "ΣΟΦΊΑ", ["Σοφία"]),
+        ("Zorp, then ZORP again", "zorp", ["Zorp", "ZORP"]),
+    ],
+)
+def test_highlight_matches_what_the_server_matched(board, title, query, marked):
+    board.fill("#task-title", title)
+    board.click("#new-task button[type=submit]")
+    board.fill("#search", query)
+    expect(board.locator(".task .title")).to_have_text([title])
+    expect(board.locator(".task .title mark")).to_have_text(marked)

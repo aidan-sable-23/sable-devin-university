@@ -74,17 +74,51 @@ applyTheme();
 
 // ---- Rendering
 
+// Close to Python's str.casefold(), which the server search uses: lowercase plus the folds toLowerCase() misses.
+const EXTRA_FOLDS = { "ß": "ss", "ẞ": "ss", "ς": "σ", "ſ": "s", "ﬀ": "ff", "ﬁ": "fi", "ﬂ": "fl", "ﬃ": "ffi", "ﬄ": "ffl", "ﬅ": "st", "ﬆ": "st" };
+
+function casefold(text) {
+  const chars = [];
+  const origin = [];
+  let offset = 0;
+  for (const ch of text) {
+    for (const f of EXTRA_FOLDS[ch] ?? ch.toLowerCase()) {
+      chars.push(f);
+      origin.push([offset, offset + ch.length]);
+    }
+    offset += ch.length;
+  }
+  return { chars, origin };
+}
+
+function matchRanges(text, query) {
+  const { chars, origin } = casefold(text);
+  const needle = casefold(query).chars;
+  const ranges = [];
+  if (!needle.length) return ranges;
+  for (let i = 0; i + needle.length <= chars.length; ) {
+    if (needle.every((c, j) => chars[i + j] === c)) {
+      const start = origin[i][0];
+      const end = origin[i + needle.length - 1][1];
+      if (ranges.length && start < ranges[ranges.length - 1][1]) ranges[ranges.length - 1][1] = end;
+      else ranges.push([start, end]);
+      i += needle.length;
+    } else {
+      i += 1;
+    }
+  }
+  return ranges;
+}
+
 function highlight(text, query) {
   const fragment = document.createDocumentFragment();
-  if (!query) {
-    fragment.append(text);
-    return fragment;
+  let last = 0;
+  for (const [start, end] of query ? matchRanges(text, query) : []) {
+    if (start > last) fragment.append(text.slice(last, start));
+    fragment.append(el("mark", "", text.slice(start, end)));
+    last = end;
   }
-  const escaped = query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  text.split(new RegExp(`(${escaped})`, "gi")).forEach((part, i) => {
-    if (!part) return;
-    fragment.append(i % 2 ? el("mark", "", part) : part);
-  });
+  if (last < text.length) fragment.append(text.slice(last));
   return fragment;
 }
 
