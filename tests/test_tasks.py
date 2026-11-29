@@ -65,3 +65,12 @@ def test_list_tasks_offset(client, make_task):
         make_task(f"task {i}")
     page = client.get("/api/tasks?offset=2").get_json()
     assert [t["title"] for t in page["items"]] == ["task 2"]
+
+
+def test_filters_combine(client, make_task):
+    make_task("Fix login", tags=["backend"], due_date="2000-01-01")
+    make_task("Fix logout", tags=["backend"], due_date="2999-01-01")
+    make_task("Fix layout", tags=["frontend"], due_date="2000-01-01")
+    page = client.get("/api/tasks?q=fix&tag=backend&overdue=true").get_json()
+    assert [t["title"] for t in page["items"]] == ["Fix login"]
+    assert page["total"] == 1

@@ -4,6 +4,7 @@ One connection per request, stored on Flask's ``g``. The schema lives in
 ``schema.sql`` and is applied by ``init_db``.
 """
 import sqlite3
+import unicodedata
 from pathlib import Path
 
 from flask import current_app, g
@@ -11,11 +12,18 @@ from flask import current_app, g
 SCHEMA_PATH = Path(__file__).with_name("schema.sql")
 
 
+def fold(text):
+    """Case-fold text for case-insensitive matching, including non-ASCII letters."""
+    return unicodedata.normalize("NFC", text).casefold() if text is not None else None
+
+
 def get_db() -> sqlite3.Connection:
     if "db" not in g:
         conn = sqlite3.connect(current_app.config["DATABASE"])
         conn.row_factory = sqlite3.Row
         conn.execute("PRAGMA foreign_keys = ON")
+        # SQLite's LIKE and lower() only fold ASCII, so searches use this instead.
+        conn.create_function("fold", 1, fold, deterministic=True)
         g.db = conn
     return g.db
 
