@@ -1,5 +1,6 @@
 import { type FormEvent, useState } from "react";
 import { api } from "./api";
+import { ThemeToggle } from "./theme";
 import type { Member } from "./types";
 
 interface Props {
@@ -29,6 +30,7 @@ export function Auth({ mode, onDone }: Props) {
 
   return (
     <main className="auth" data-screen={mode}>
+      <ThemeToggle className="auth-theme" />
       <h1>Taskboard</h1>
       <h2>{signingUp ? "Create your account" : "Log in"}</h2>
       <form className="auth-form" onSubmit={submit}>

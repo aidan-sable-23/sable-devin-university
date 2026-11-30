@@ -2,7 +2,7 @@ from playwright.sync_api import Page, expect
 
 from e2e.conftest import assert_themed, log_in
 
-AUTH_SURFACES = ["body", ".auth", "#email", "#password"]
+AUTH_SURFACES = ["body", ".auth", "#email", "#password", "#theme"]
 
 
 def test_login_screen(page: Page, color_scheme: str) -> None:

@@ -35,13 +35,38 @@ def test_board_screen(board: Page, color_scheme: str) -> None:
     board.locator("#search").fill("")
     expect(tasks(board)).to_have_count(4)
     surfaces = [
-        "body", ".topbar", ".board", "#logout",
+        "body", ".topbar", ".board", "#logout", "#theme",
         "#project-name", "#task-title", "#task-priority", "#task-assignee", "#task-due", "#task-tags",
         "#search", "#filter-tag", ".column", ".task",
         ".badge.tag", ".badge.due", ".badge.priority-high", ".badge.priority-medium", ".badge.priority-low",
         ".actions button", "#projects button.active",
     ]  # fmt: skip
     assert_themed(board, color_scheme, surfaces, "board")
+
+
+def test_theme_toggle_overrides_the_system_setting(board: Page, color_scheme: str) -> None:
+    opposite = "light" if color_scheme == "dark" else "dark"
+    surfaces = ["body", ".topbar", ".board", ".column", ".task", "#task-title", "#task-due", "#theme", ".badge.tag"]
+    toggle = board.locator(".topbar #theme")
+    expect(toggle).to_have_value("system")
+
+    toggle.select_option(opposite)
+    assert_themed(board, opposite, surfaces, f"board-toggled-from-{color_scheme}")
+
+    # The choice is remembered across reloads and on the login screen.
+    board.reload()
+    expect(board.locator(".topbar #theme")).to_have_value(opposite)
+    assert_themed(board, opposite, surfaces, f"board-toggled-from-{color_scheme}")
+    board.get_by_role("button", name="Log out").click()
+    expect(board.locator("[data-screen=login] #theme")).to_have_value(opposite)
+    assert_themed(board, opposite, ["body", ".auth", "#email"], f"login-toggled-from-{color_scheme}")
+
+    # Back to following the system.
+    board.locator("#theme").select_option("system")
+    assert_themed(board, color_scheme, ["body", ".auth", "#email"], f"login-{color_scheme}")
+    board.reload()
+    expect(board.locator("#theme")).to_have_value("system")
+    assert_themed(board, color_scheme, ["body", ".auth", "#email"], f"login-{color_scheme}")
 
 
 def test_empty_board(page: Page, color_scheme: str) -> None:

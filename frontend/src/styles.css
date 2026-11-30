@@ -1,41 +1,24 @@
+/* The theme follows the system setting unless the header toggle picks one (data-theme on <html>). */
 :root {
   color-scheme: light dark;
-  --bg: #f7f7f5;
-  --panel: #ffffff;
-  --field: #ffffff;
-  --text: #1d1d1f;
-  --muted: #6b6b70;
-  --line: #d9d9d4;
-  --accent: #2f5bea;
-  --on-accent: #ffffff;
-  --badge: #f1f1ee;
-  --high: #c2410c;
-  --medium: #a16207;
-  --low: #4d7c0f;
-  --danger: #b91c1c;
-  --mark: #fde68a;
-  --hover: #ecece8;
+  --bg: light-dark(#f7f7f5, #131316);
+  --panel: light-dark(#ffffff, #1d1d22);
+  --field: light-dark(#ffffff, #26262c);
+  --text: light-dark(#1d1d1f, #ececf0);
+  --muted: light-dark(#6b6b70, #a0a0aa);
+  --line: light-dark(#d9d9d4, #3a3a43);
+  --accent: light-dark(#2f5bea, #7c9cff);
+  --on-accent: light-dark(#ffffff, #10131f);
+  --badge: light-dark(#f1f1ee, #2e2e36);
+  --high: light-dark(#c2410c, #fb923c);
+  --medium: light-dark(#a16207, #facc15);
+  --low: light-dark(#4d7c0f, #a3e635);
+  --danger: light-dark(#b91c1c, #f87171);
+  --mark: light-dark(#fde68a, #854d0e);
+  --hover: light-dark(#ecece8, #2a2a31);
 }
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #131316;
-    --panel: #1d1d22;
-    --field: #26262c;
-    --text: #ececf0;
-    --muted: #a0a0aa;
-    --line: #3a3a43;
-    --accent: #7c9cff;
-    --on-accent: #10131f;
-    --badge: #2e2e36;
-    --high: #fb923c;
-    --medium: #facc15;
-    --low: #a3e635;
-    --danger: #f87171;
-    --mark: #854d0e;
-    --hover: #2a2a31;
-  }
-}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
 
 * { box-sizing: border-box; }
 
@@ -106,6 +89,8 @@ button.danger { color: var(--danger); }
 .topbar h1 { margin: 0; font-size: 20px; }
 .summary { color: var(--muted); flex: 1; text-align: right; }
 .user { display: flex; align-items: baseline; gap: 10px; }
+.theme { padding: 4px 6px; font-size: 13px; }
+.auth-theme { position: absolute; top: 16px; right: 24px; }
 
 .layout {
   display: grid;

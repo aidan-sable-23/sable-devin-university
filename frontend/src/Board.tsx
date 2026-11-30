@@ -1,6 +1,7 @@
 import { type FormEvent, useCallback, useEffect, useState } from "react";
 import { api, filterParams } from "./api";
 import { highlight } from "./highlight";
+import { ThemeToggle } from "./theme";
 import type { Member, Priority, Project, Stats, Status, Task, TaskFilters } from "./types";
 
 const STATUS_LABEL: Record<Status, string> = { todo: "To do", in_progress: "In progress", done: "Done" };
@@ -158,6 +159,7 @@ export function Board({ me, onLogout, onError }: Props) {
           {board && summarise(board)}
         </div>
         <div className="user">
+          <ThemeToggle />
           <span id="user-name">{me.name}</span>
           <button type="button" id="logout" onClick={onLogout}>
             Log out
