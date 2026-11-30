@@ -23,7 +23,7 @@ def migrated_database() -> None:
 @pytest.fixture
 def app(migrated_database: None) -> Iterator[FastAPI]:
     """The app on an empty test database."""
-    app = create_app(database.TEST_URL, cookie_secure=False)
+    app = create_app(database.TEST_URL, cookie_secure=False, require_login=False)
     database.truncate(app.state.engine)
     yield app
     app.state.engine.dispose()
@@ -50,7 +50,15 @@ def register(client: TestClient, name: str, email: str) -> Json:
 
 @pytest.fixture
 def anon(app: FastAPI) -> TestClient:
-    """A client with no session."""
+    """A client with no session, on an app that requires login."""
+    app.state.require_login = True
+    return TestClient(app)
+
+
+@pytest.fixture
+def script(app: FastAPI) -> TestClient:
+    """A client with no session, while login is optional (the default): how scripts call the API."""
+    assert app.state.require_login is False
     return TestClient(app)
 
 

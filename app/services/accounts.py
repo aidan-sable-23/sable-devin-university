@@ -41,7 +41,9 @@ def register(name: str, email: str, password: str) -> Row:
 
 def authenticate(email: str, password: str) -> Row | None:
     found = db.row("SELECT id, password_hash FROM members WHERE email = :email", {"email": email.strip().lower()})
-    if not _password_matches(found["password_hash"] if found else _DUMMY_HASH, password) or found is None:
+    # A member without a password (added through POST /api/members) cannot log in.
+    stored = found["password_hash"] if found and found["password_hash"] else _DUMMY_HASH
+    if not _password_matches(stored, password) or stored is _DUMMY_HASH or found is None:
         return None
     return get_member(found["id"])
 

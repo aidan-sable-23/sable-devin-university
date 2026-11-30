@@ -134,3 +134,51 @@ def test_assignee_can_change_a_task(client: TestClient, other: TestClient, make_
     res = other.patch(f"/api/tasks/{task['id']}", json={"status": "done"})
     assert res.status_code == 200
     assert res.json()["status"] == "done"
+
+
+def test_scripts_can_use_the_api_without_logging_in(script: TestClient) -> None:
+    project = script.post("/api/projects", json={"name": "Scripts"})
+    assert project.status_code == 201
+    member = script.post("/api/members", json={"name": "Bot", "email": "Bot@example.com"})
+    assert member.status_code == 201
+    assert member.json()["email"] == "bot@example.com"
+    created = script.post(
+        "/api/tasks", json={"project_id": project.json()["id"], "title": "Nightly", "assignee_id": member.json()["id"]}
+    )
+    assert created.status_code == 201
+    task = created.json()
+    assert task["owner_id"] is None
+    url = f"/api/tasks/{task['id']}"
+    assert script.post(f"{url}/start").json()["status"] == "in_progress"
+    assert script.patch(url, json={"status": "done"}).json()["completed_at"] is not None
+    for path in ("/api/tasks", "/api/tasks/export.csv", "/api/projects", "/api/members", "/api/stats", url):
+        assert script.get(path).status_code == 200
+    assert script.delete(url).status_code == 204
+
+
+def test_me_needs_a_session_even_when_login_is_optional(script: TestClient) -> None:
+    assert script.get("/api/auth/me").status_code == 401
+
+
+def test_without_a_login_any_task_can_be_changed(script: TestClient, make_task: MakeTask) -> None:
+    task = make_task("Owned by Priya")
+    assert script.patch(f"/api/tasks/{task['id']}", json={"title": "Changed by a script"}).status_code == 200
+
+
+def test_a_task_without_an_owner_can_be_changed_by_any_member(
+    script: TestClient, other: TestClient, project: Json
+) -> None:
+    task = script.post("/api/tasks", json={"project_id": project["id"], "title": "From a script"}).json()
+    assert other.patch(f"/api/tasks/{task['id']}", json={"status": "done"}).status_code == 200
+
+
+def test_a_member_added_without_a_password_cannot_log_in(script: TestClient) -> None:
+    assert script.post("/api/members", json={"name": "Bot", "email": "bot@example.com"}).status_code == 201
+    assert script.post("/api/members", json={"name": "Bot", "email": "bot@example.com"}).status_code == 409
+    assert script.post("/api/auth/login", json={"email": "bot@example.com", "password": ""}).status_code == 401
+    register = {"name": "Bot", "email": "bot@example.com", "password": PASSWORD}
+    assert script.post("/api/auth/register", json=register).status_code == 409
+
+
+def test_adding_a_member_needs_login_when_required(anon: TestClient) -> None:
+    assert anon.post("/api/members", json={"name": "Bot", "email": "bot@example.com"}).status_code == 401

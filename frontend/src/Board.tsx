@@ -322,7 +322,7 @@ interface RowProps {
 
 function TaskRow({ task: t, me, members, query, write }: RowProps) {
   // Only a task's owner or assignee may change it; the API enforces the same rule.
-  const mine = me.id === t.owner_id || me.id === t.assignee_id;
+  const mine = t.owner_id === null || me.id === t.owner_id || me.id === t.assignee_id;
   const who = members.find((m) => m.id === t.assignee_id);
   const setStatus = (status: Status) => () => write(() => api.updateTask(t.id, { status }));
   const hasMeta = t.tags.length > 0 || t.due_date !== null || who !== undefined;

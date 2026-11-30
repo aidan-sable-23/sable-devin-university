@@ -26,9 +26,10 @@ Routes and services signal failure by raising an error from `app/errors.py`; the
 
 - Members are the users. `POST /api/auth/register` stores an Argon2 password hash and never returns it.
 - Logging in creates a row in `sessions` and sets a random token in the `taskboard_session` cookie (`HttpOnly`, `SameSite=Lax`, 14 days). Only the token's SHA-256 is stored. Logging out deletes the row, so a copied cookie stops working.
-- Every `/api` route other than register, login and logout answers 401 without a valid session (`auth.current_member`).
-- A task's `owner_id` is the member who created it. Everyone sees every project and task.
-- Only a task's owner or its assignee may change or delete it (403 otherwise).
+- **Login is optional by default**, so scripts that call the API without a session keep working. `TASKBOARD_REQUIRE_LOGIN=1` makes every `/api` route other than register, login and logout answer 401 without a valid session (`auth.optional_member`). The web UI always asks the user to log in.
+- A task's `owner_id` is the logged-in member who created it, or NULL when it was created without a login. Everyone sees every project and task.
+- A logged-in member may change or delete a task they own or are assigned to, or one with no owner (403 otherwise). A call without a session is not restricted, so this rule is a guard rail for the UI and not a security boundary until login is required.
+- `POST /api/members` adds a member with no password, for scripts. Such a member can be assigned tasks but cannot log in, and their email cannot be registered later.
 - Cross-site requests are blocked by `SameSite=Lax`, since every write is a POST, PATCH or DELETE. There is no login rate limit; put one in front of the app before exposing it to the internet.
 
 ## Conventions

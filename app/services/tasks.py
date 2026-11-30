@@ -126,7 +126,7 @@ def _drop_unused_tags() -> None:
 
 def create_task(
     project_id: int,
-    owner_id: int,
+    owner_id: int | None,
     title: str,
     description: str = "",
     priority: str = "medium",

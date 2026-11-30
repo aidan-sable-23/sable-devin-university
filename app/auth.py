@@ -12,19 +12,34 @@ COOKIE = "taskboard_session"
 SessionToken = Annotated[str | None, Cookie(alias=COOKIE)]
 
 
-def current_member(_session: Annotated[None, Depends(request_session)], token: SessionToken = None) -> Row:
-    """Dependency of every route that needs a login; answers 401 without a valid session."""
+def optional_member(
+    request: Request, _session: Annotated[None, Depends(request_session)], token: SessionToken = None
+) -> Row | None:
+    """Who is logged in, or None. Answers 401 for no session only when the app requires login."""
     member = accounts.member_for_token(token) if token else None
+    if member is None and request.app.state.require_login:
+        raise Unauthorized("log in to use the API")
+    return member
+
+
+def current_member(member: Annotated[Row | None, Depends(optional_member)]) -> Row:
+    """For routes that only make sense with a login; always answers 401 without a valid session."""
     if member is None:
         raise Unauthorized("log in to use the API")
     return member
 
 
+OptionalMember = Annotated[Row | None, Depends(optional_member)]
 Member = Annotated[Row, Depends(current_member)]
 
 
-def require_task_access(member: Row, task: Row) -> None:
-    """Only a task's owner or its assignee may change or delete it."""
+def require_task_access(member: Row | None, task: Row) -> None:
+    """A logged-in member may change a task they own or are assigned, or one that has no owner.
+
+    A request without a login is not restricted: it only gets this far while login is optional.
+    """
+    if member is None or task["owner_id"] is None:
+        return
     if member["id"] not in (task["owner_id"], task["assignee_id"]):
         raise Forbidden("only the task's owner or assignee can change it")
 

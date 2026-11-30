@@ -61,6 +61,13 @@ class ProjectIn(StrictModel):
     description: str = ""
 
 
+class MemberIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    name: Name
+    email: EmailStr
+
+
 class RegisterIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
 

@@ -33,7 +33,8 @@ members = Table(
     Column("id", Integer, primary_key=True),
     Column("name", Text, nullable=False),
     Column("email", Text, nullable=False, unique=True),
-    Column("password_hash", Text, nullable=False),
+    # NULL for a member added through POST /api/members: they exist but cannot log in.
+    Column("password_hash", Text),
     _created_at(),
 )
 
@@ -60,7 +61,8 @@ tasks = Table(
     metadata,
     Column("id", Integer, primary_key=True),
     Column("project_id", Integer, ForeignKey("projects.id", ondelete="CASCADE"), nullable=False, index=True),
-    Column("owner_id", Integer, ForeignKey("members.id"), nullable=False, index=True),
+    # NULL when the task was created without a login.
+    Column("owner_id", Integer, ForeignKey("members.id", ondelete="SET NULL"), index=True),
     Column("title", Text, nullable=False),
     Column("description", Text, nullable=False, server_default=""),
     Column("status", Text, nullable=False, server_default="todo", index=True),

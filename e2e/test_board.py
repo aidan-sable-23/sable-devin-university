@@ -137,6 +137,7 @@ def test_only_owner_or_assignee_gets_the_buttons(page: Page) -> None:
 
 
 def test_a_lost_session_returns_to_login(board: Page) -> None:
+    # Login is optional on the API, so the board is sent back to login when it next loads.
     board.context.clear_cookies()
-    board.locator("#filter-status").select_option("done")
+    board.reload()
     expect(board.locator("[data-screen=login]")).to_be_visible()

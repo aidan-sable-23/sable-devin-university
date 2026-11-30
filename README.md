@@ -32,6 +32,7 @@ While working on the UI, run `npm run dev` in `frontend/` next to the API: Vite 
 | Setting | Meaning |
 | --- | --- |
 | `DATABASE_URL` | Postgres URL (default `postgresql://taskboard:taskboard@localhost:5432/taskboard`, the compose database) |
+| `TASKBOARD_REQUIRE_LOGIN` | set to `1` to answer 401 to API calls without a session. Off by default, so scripts that call the API without logging in keep working |
 | `TASKBOARD_COOKIE_SECURE` | set to `1` when serving over HTTPS, so the session cookie is HTTPS-only |
 
 ## Change the schema
@@ -80,16 +81,16 @@ The browser tests save a screenshot of each screen in both colour schemes to `e2
 
 ## API
 
-Everything under `/api` except register, login and logout answers 401 without a session cookie.
+Login is optional by default: a call without a session cookie works and is not tied to a member. With `TASKBOARD_REQUIRE_LOGIN=1`, everything under `/api` except register, login and logout answers 401 without a session.
 
 | Method | Path | Does |
 | --- | --- | --- |
 | POST | `/api/auth/register` | create a member (`name`, `email`, `password` of 8+ characters) and log in |
 | POST | `/api/auth/login` | log in with `email` and `password` |
 | POST | `/api/auth/logout` | end the session |
-| GET | `/api/auth/me` | the logged-in member |
+| GET | `/api/auth/me` | the logged-in member (always 401 without a session) |
 | GET | `/api/tasks` | list tasks; filters `project_id`, `status`, `assignee_id`, `tag`, `overdue`, `q` (search); `limit`, `offset`, `sort` |
-| POST | `/api/tasks` | create a task; the caller becomes its owner. Optional `due_date` (`YYYY-MM-DD`) and `tags` |
+| POST | `/api/tasks` | create a task; a logged-in caller becomes its owner. Optional `due_date` (`YYYY-MM-DD`) and `tags` |
 | GET | `/api/tasks/<id>` | one task |
 | PATCH | `/api/tasks/<id>` | change `status`, `title`, `description`, `priority`, `assignee_id`, `due_date`, `tags` |
 | DELETE | `/api/tasks/<id>` | delete a task |
@@ -98,9 +99,9 @@ Everything under `/api` except register, login and logout answers 401 without a 
 | GET | `/api/tasks/export.csv` | CSV export; same filters as the list |
 | GET, POST | `/api/projects` | list or create projects |
 | GET | `/api/projects/<id>` | one project with its summary |
-| GET | `/api/members` | list members |
+| GET, POST | `/api/members` | list members, or add one without a password (`name`, `email`); such a member cannot log in |
 | GET | `/api/stats` | board totals and workload per member; filter `project_id` |
 
-Only a task's owner or its assignee can change or delete it (403 otherwise).
+A logged-in member can change or delete a task only if they own it, are assigned to it, or it has no owner (403 otherwise). Calls without a session are not restricted.
 
 `sort` is one of `created_at`, `priority`, `title`, `due_date`, with a leading `-` for descending. Timestamps are ISO 8601 in UTC (`2026-11-30T04:36:10.825668Z`); `due_date` is a plain date.

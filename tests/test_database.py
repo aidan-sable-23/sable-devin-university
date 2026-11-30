@@ -89,3 +89,9 @@ def test_validation_errors_are_400_with_the_field(app: FastAPI) -> None:
     res = TestClient(app).post("/api/auth/login", json={"email": "a@example.com"})
     assert res.status_code == 400
     assert res.json() == {"errors": [{"type": "missing", "loc": ["body", "password"], "msg": "Field required"}]}
+
+
+def test_login_is_optional_unless_the_environment_requires_it(monkeypatch: pytest.MonkeyPatch) -> None:
+    assert create_app(database.TEST_URL).state.require_login is False
+    monkeypatch.setenv("TASKBOARD_REQUIRE_LOGIN", "1")
+    assert create_app(database.TEST_URL).state.require_login is True

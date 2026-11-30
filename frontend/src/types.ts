@@ -19,7 +19,7 @@ export interface Project {
 export interface Task {
   id: number;
   project_id: number;
-  owner_id: number;
+  owner_id: number | null;
   title: string;
   description: string;
   status: Status;

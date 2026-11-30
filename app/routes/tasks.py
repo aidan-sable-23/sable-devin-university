@@ -2,7 +2,7 @@ from typing import Annotated, Any
 
 from fastapi import APIRouter, Query, Response
 
-from app.auth import Member, require_task_access
+from app.auth import OptionalMember, require_task_access
 from app.db import Row
 from app.errors import NotFound
 from app.models import TaskFilters, TaskIn, TaskPatch, TaskQuery
@@ -31,11 +31,11 @@ def list_tasks(query: Annotated[TaskQuery, Query()]) -> dict[str, Any]:
 
 
 @router.post("", status_code=201)
-def create_task(body: TaskIn, member: Member) -> Row:
+def create_task(body: TaskIn, member: OptionalMember) -> Row:
     if projects.get_project(body.project_id) is None:
         raise NotFound(f"project {body.project_id} not found")
     _check_assignee(body.assignee_id)
-    return tasks.create_task(owner_id=member["id"], **body.model_dump())
+    return tasks.create_task(owner_id=member["id"] if member else None, **body.model_dump())
 
 
 # The fixed paths come before /{task_id}, which would otherwise claim them.
@@ -56,7 +56,7 @@ def get_task(task_id: int) -> Row:
 
 
 @router.patch("/{task_id}")
-def update_task(task_id: int, body: TaskPatch, member: Member) -> Row:
+def update_task(task_id: int, body: TaskPatch, member: OptionalMember) -> Row:
     require_task_access(member, _task_or_404(task_id))
     changes = body.changes()
     _check_assignee(changes.get("assignee_id"))
@@ -64,13 +64,13 @@ def update_task(task_id: int, body: TaskPatch, member: Member) -> Row:
 
 
 @router.delete("/{task_id}", status_code=204)
-def delete_task(task_id: int, member: Member) -> Response:
+def delete_task(task_id: int, member: OptionalMember) -> Response:
     require_task_access(member, _task_or_404(task_id))
     tasks.delete_task(task_id)
     return Response(status_code=204)
 
 
 @router.post("/{task_id}/start")
-def start_task(task_id: int, member: Member) -> Row:
+def start_task(task_id: int, member: OptionalMember) -> Row:
     require_task_access(member, _task_or_404(task_id))
     return tasks.set_status(task_id, "in_progress")

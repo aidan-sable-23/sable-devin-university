@@ -42,7 +42,7 @@ def create_project(name: str, description: str = "") -> Row:
     return project
 
 
-def create_member(name: str, email: str, password_hash: str) -> Row:
+def create_member(name: str, email: str, password_hash: str | None = None) -> Row:
     try:
         member_id: int = db.execute(
             "INSERT INTO members (name, email, password_hash) VALUES (:name, :email, :hash) RETURNING id",
