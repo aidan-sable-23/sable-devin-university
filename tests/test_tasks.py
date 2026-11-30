@@ -1,8 +1,10 @@
 from datetime import date, timedelta
 
 import pytest
+from flask import Flask
 from flask.testing import FlaskClient
 
+from app.db import get_db
 from tests.conftest import Json, MakeTask
 
 YESTERDAY = (date.today() - timedelta(days=2)).isoformat()
@@ -268,6 +270,18 @@ def test_patch_replaces_tags(client: FlaskClient, make_task: MakeTask) -> None:
     body = client.patch(f"/api/tasks/{task['id']}", json={"tags": ["New", "new", "two"]}).get_json()
     assert body["tags"] == ["new", "two"]
     assert client.patch(f"/api/tasks/{task['id']}", json={"tags": []}).get_json()["tags"] == []
+
+
+def test_tags_are_shared_rows_in_their_own_table(app: Flask, client: FlaskClient, make_task: MakeTask) -> None:
+    first = make_task(tags=["shared", "only-first"])
+    make_task(tags=["Shared"])
+    with app.app_context():
+        db = get_db()
+        assert [r["name"] for r in db.execute("SELECT name FROM tags ORDER BY name")] == ["only-first", "shared"]
+        assert db.execute("SELECT COUNT(*) FROM task_tags").fetchone()[0] == 3
+    client.patch(f"/api/tasks/{first['id']}", json={"tags": []})
+    with app.app_context():
+        assert [r["name"] for r in get_db().execute("SELECT name FROM tags")] == ["shared"]
 
 
 def test_list_tags(client: FlaskClient, make_task: MakeTask) -> None:

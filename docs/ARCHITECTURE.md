@@ -25,7 +25,7 @@ Routes and services signal failure by raising an error from `app/errors.py`; the
 - Validation errors return 400 with `{"errors": [...]}`; a missing session returns 401, a forbidden change 403, a missing record 404 and a duplicate 409, each with `{"error": "..."}`.
 - Task status moves `todo` → `in_progress` → `done`. `completed_at` is set when a task reaches `done`, kept while it stays there, and cleared when it leaves.
 - Due dates are calendar dates (`YYYY-MM-DD` strings, never datetimes). A task is overdue when its due date is before today (UTC) and it is not done.
-- Tags are free-form, stored case-folded in `task_tags`, and cannot contain commas. Tag filters ignore case.
+- Tags are free-form, case-folded, and cannot contain commas. Each tag is one row in `tags`; `task_tags` (`task_id`, `tag_id`) links tasks and tags many-to-many. A tag no task uses any more is deleted. Tag filters ignore case.
 - Search (`q`) matches a substring of the title or description, ignoring case for non-ASCII text too: SQLite only folds ASCII, so `app/db.py` registers a `casefold` SQL function. The UI highlights matches with the same folding (`frontend/src/highlight.tsx`).
 - List endpoints return `{"items": [...], "total": n, "offset": n, "limit": n}`. The task list and the CSV export share one filter builder (`services.tasks.where`).
 - CSV cells that start with `=`, `+`, `-`, `@`, tab or carriage return get a leading `'`, so spreadsheet apps do not run them as formulas.

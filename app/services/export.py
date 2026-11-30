@@ -20,8 +20,9 @@ def export_rows(**filters: Any) -> list[sqlite3.Row]:
         f"""
         SELECT t.id, p.name AS project, t.title, t.status, t.priority,
                m.name AS assignee, t.due_date,
-               (SELECT group_concat(tag, ', ') FROM (SELECT tag FROM task_tags WHERE task_id = t.id ORDER BY tag))
-                   AS tags,
+               (SELECT group_concat(name, ', ') FROM (
+                    SELECT g.name FROM task_tags tt JOIN tags g ON g.id = tt.tag_id
+                    WHERE tt.task_id = t.id ORDER BY g.name)) AS tags,
                t.created_at, t.completed_at
         FROM tasks t
         JOIN projects p ON p.id = t.project_id

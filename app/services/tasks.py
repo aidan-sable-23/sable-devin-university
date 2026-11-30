@@ -45,7 +45,8 @@ def where(
         clauses.append("t.due_date < ? AND t.status != 'done'")
         params.append(today())
     if tag is not None:
-        clauses.append("EXISTS (SELECT 1 FROM task_tags tt WHERE tt.task_id = t.id AND tt.tag = ?)")
+        clauses.append("EXISTS (SELECT 1 FROM task_tags tt JOIN tags g ON g.id = tt.tag_id"
+            " WHERE tt.task_id = t.id AND g.name = ?)")
         params.append(tag.casefold())
     if q:
         clauses.append("(instr(casefold(t.title), ?) > 0 OR instr(casefold(t.description), ?) > 0)")
@@ -59,7 +60,9 @@ def _decorate(tasks: list[Row]) -> list[Row]:
     if tasks:
         marks = ",".join("?" * len(tasks))
         rows = get_db().execute(
-            f"SELECT task_id, tag FROM task_tags WHERE task_id IN ({marks}) ORDER BY tag", list(tags)
+            f"SELECT tt.task_id, g.name AS tag FROM task_tags tt JOIN tags g ON g.id = tt.tag_id"
+            f" WHERE tt.task_id IN ({marks}) ORDER BY g.name",
+            list(tags),
         )
         for row in rows:
             tags[row["task_id"]].append(row["tag"])
@@ -97,7 +100,16 @@ def get_task(task_id: int) -> Row | None:
 def _set_tags(task_id: int, tags: list[str]) -> None:
     db = get_db()
     db.execute("DELETE FROM task_tags WHERE task_id = ?", (task_id,))
-    db.executemany("INSERT INTO task_tags (task_id, tag) VALUES (?, ?)", [(task_id, tag) for tag in tags])
+    db.executemany("INSERT OR IGNORE INTO tags (name) VALUES (?)", [(tag,) for tag in tags])
+    db.executemany(
+        "INSERT INTO task_tags (task_id, tag_id) SELECT ?, id FROM tags WHERE name = ?",
+        [(task_id, tag) for tag in tags],
+    )
+    _drop_unused_tags()
+
+
+def _drop_unused_tags() -> None:
+    get_db().execute("DELETE FROM tags WHERE id NOT IN (SELECT tag_id FROM task_tags)")
 
 
 def _iso(value: date | None) -> str | None:
@@ -156,11 +168,12 @@ def set_status(task_id: int, status: str) -> Row:
 def delete_task(task_id: int) -> None:
     db = get_db()
     db.execute("DELETE FROM tasks WHERE id = ?", (task_id,))
+    _drop_unused_tags()
     db.commit()
 
 
 def list_tags() -> list[str]:
-    return [r["tag"] for r in get_db().execute("SELECT DISTINCT tag FROM task_tags ORDER BY tag")]
+    return [r["name"] for r in get_db().execute("SELECT name FROM tags ORDER BY name")]
 
 
 def _require(task_id: int) -> Row:

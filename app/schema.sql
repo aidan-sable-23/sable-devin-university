@@ -1,4 +1,5 @@
 DROP TABLE IF EXISTS task_tags;
+DROP TABLE IF EXISTS tags;
 DROP TABLE IF EXISTS tasks;
 DROP TABLE IF EXISTS projects;
 DROP TABLE IF EXISTS sessions;
@@ -40,14 +41,20 @@ CREATE TABLE tasks (
     completed_at TEXT
 );
 
+CREATE TABLE tags (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL UNIQUE
+);
+
+-- Many-to-many: a task has many tags, a tag is on many tasks.
 CREATE TABLE task_tags (
     task_id INTEGER NOT NULL REFERENCES tasks (id) ON DELETE CASCADE,
-    tag TEXT NOT NULL,
-    PRIMARY KEY (task_id, tag)
+    tag_id INTEGER NOT NULL REFERENCES tags (id) ON DELETE CASCADE,
+    PRIMARY KEY (task_id, tag_id)
 );
 
 CREATE INDEX idx_tasks_project ON tasks (project_id);
 CREATE INDEX idx_tasks_status ON tasks (status);
 CREATE INDEX idx_tasks_owner ON tasks (owner_id);
-CREATE INDEX idx_task_tags_tag ON task_tags (tag);
+CREATE INDEX idx_task_tags_tag ON task_tags (tag_id);
 CREATE INDEX idx_sessions_member ON sessions (member_id);
