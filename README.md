@@ -27,6 +27,7 @@ pytest -q                                  # API tests (tests/)
 python -m playwright install chromium      # once, for the end-to-end tests
 pytest -q e2e                              # Playwright tests of the board, in light and dark mode
 pytest -q e2e --headed --browser firefox   # watch them, or pick another browser
+pytest -q tests e2e -m tags                # one feature's API and e2e tests: due_dates, tags, search or dark_mode
 ```
 
 ## Features

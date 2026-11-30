@@ -3,6 +3,8 @@ import io
 
 import pytest
 
+pytestmark = pytest.mark.tags
+
 
 def test_create_task_with_tags_normalizes_them(make_task):
     task = make_task(tags=["  Backend ", "backend", "API", "release  notes"])
@@ -83,3 +85,10 @@ def test_rename_tag_validation_and_missing(client, make_task):
     tag_id = client.get("/api/tags").get_json()[0]["id"]
     assert client.patch(f"/api/tags/{tag_id}", json={"name": "a,b"}).status_code == 400
     assert client.patch("/api/tags/999", json={"name": "x"}).status_code == 404
+
+
+def test_export_follows_the_tag_filter(client, make_task):
+    make_task("tagged", tags=["backend"])
+    make_task("other")
+    exported = csv.DictReader(io.StringIO(client.get("/api/tasks/export.csv?tag=backend").get_data(as_text=True)))
+    assert [r["title"] for r in exported] == ["tagged"]

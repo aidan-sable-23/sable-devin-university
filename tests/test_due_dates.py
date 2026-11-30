@@ -1,8 +1,12 @@
+import csv
+import io
 from datetime import date
 
 import pytest
 
 from app.services import tasks as task_service
+
+pytestmark = pytest.mark.due_dates
 
 TODAY = date(2026, 3, 10)
 
@@ -93,3 +97,10 @@ def test_sort_by_due_date_puts_undated_last(client, make_task):
     descending = [t["title"] for t in client.get("/api/tasks?sort=-due_date").get_json()["items"]]
     assert ascending == ["sooner", "later", "undated"]
     assert descending == ["later", "sooner", "undated"]
+
+
+def test_export_includes_due_date(client, make_task):
+    make_task("dated", due_date="2026-06-01")
+    make_task("undated")
+    exported = list(csv.DictReader(io.StringIO(client.get("/api/tasks/export.csv").get_data(as_text=True))))
+    assert [(r["title"], r["due_date"]) for r in exported] == [("dated", "2026-06-01"), ("undated", "")]

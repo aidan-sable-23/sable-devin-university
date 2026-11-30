@@ -1,6 +1,8 @@
 import pytest
 from playwright.sync_api import expect
 
+pytestmark = pytest.mark.search
+
 
 def test_search_matches_titles_with_highlight(board):
     board.fill("#search", "refunds")

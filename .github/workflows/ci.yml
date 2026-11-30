@@ -18,8 +18,13 @@ jobs:
       - run: pip install -r requirements-dev.txt
       - run: pytest -q
 
-  e2e:
+  feature:
+    name: feature (${{ matrix.feature }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        feature: [due_dates, tags, search, dark_mode]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -29,9 +34,10 @@ jobs:
           cache-dependency-path: requirements-dev.txt
       - run: pip install -r requirements-dev.txt
       - run: python -m playwright install --with-deps chromium
-      - run: pytest -q e2e --tracing retain-on-failure --output test-results
+      - name: API and end-to-end tests for ${{ matrix.feature }}
+        run: pytest -q tests e2e -m ${{ matrix.feature }} --tracing retain-on-failure --output test-results
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: playwright-traces
+          name: playwright-traces-${{ matrix.feature }}
           path: test-results/

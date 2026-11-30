@@ -1,6 +1,8 @@
 import pytest
 from playwright.sync_api import expect
 
+pytestmark = pytest.mark.dark_mode
+
 BACKGROUND = {"light": "rgb(247, 247, 245)", "dark": "rgb(18, 18, 20)"}
 OTHER = {"light": "dark", "dark": "light"}
 

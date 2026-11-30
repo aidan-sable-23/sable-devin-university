@@ -1,8 +1,11 @@
+import pytest
 import csv
 import io
 from datetime import timedelta
 
 from playwright.sync_api import expect
+
+pytestmark = pytest.mark.due_dates
 
 
 def task(page, title):

@@ -1,4 +1,9 @@
+import csv
+import io
+
 import pytest
+
+pytestmark = pytest.mark.search
 
 
 def test_search_titles_and_descriptions(client, make_task):
@@ -53,3 +58,10 @@ def test_search_ignores_case_in_descriptions(client, make_task):
     make_task("b", description="nothing")
     titles = [t["title"] for t in client.get("/api/tasks", query_string={"q": "crème BRÛLÉE"}).get_json()["items"]]
     assert titles == ["a"]
+
+
+def test_export_follows_the_search(client, make_task):
+    make_task("tagged")
+    make_task("other")
+    exported = csv.DictReader(io.StringIO(client.get("/api/tasks/export.csv?q=oth").get_data(as_text=True)))
+    assert [r["title"] for r in exported] == ["other"]
