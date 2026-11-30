@@ -1,7 +1,8 @@
 """Projects and members."""
-import sqlite3
+from sqlalchemy.exc import IntegrityError
 
-from app.db import Row, get_db, row_to_dict, rows_to_dicts
+from app import db
+from app.db import Row
 from app.errors import Conflict
 
 # Never select password_hash for API responses.
@@ -9,42 +10,56 @@ MEMBER_COLUMNS = "id, name, email, created_at"
 
 
 def list_projects() -> list[Row]:
-    rows = get_db().execute(
+    return db.rows(
         """
-        SELECT p.*,
+        SELECT p.id, p.name, p.description, p.created_at,
                COUNT(t.id) AS task_count,
-               COALESCE(SUM(t.status = 'done'), 0) AS done_count
+               COUNT(t.id) FILTER (WHERE t.status = 'done') AS done_count
         FROM projects p
         LEFT JOIN tasks t ON t.project_id = p.id
         GROUP BY p.id
-        ORDER BY p.name COLLATE NOCASE
+        ORDER BY lower(p.name), p.id
         """
-    ).fetchall()
-    return rows_to_dicts(rows)
+    )
 
 
 def get_project(project_id: int) -> Row | None:
-    row = get_db().execute("SELECT * FROM projects WHERE id = ?", (project_id,)).fetchone()
-    return row_to_dict(row)
+    return db.row("SELECT id, name, description, created_at FROM projects WHERE id = :id", {"id": project_id})
 
 
 def create_project(name: str, description: str = "") -> Row:
-    db = get_db()
     try:
-        cur = db.execute("INSERT INTO projects (name, description) VALUES (?, ?)", (name, description))
-    except sqlite3.IntegrityError as exc:
+        project_id: int = db.execute(
+            "INSERT INTO projects (name, description) VALUES (:name, :description) RETURNING id",
+            {"name": name, "description": description},
+        ).scalar_one()
+    except IntegrityError as exc:
+        db.rollback()
         raise Conflict(f"a project named {name!r} already exists") from exc
     db.commit()
-    project = get_project(cur.lastrowid or 0)
+    project = get_project(project_id)
     assert project is not None
     return project
 
 
+def create_member(name: str, email: str, password_hash: str) -> Row:
+    try:
+        member_id: int = db.execute(
+            "INSERT INTO members (name, email, password_hash) VALUES (:name, :email, :hash) RETURNING id",
+            {"name": name, "email": email.lower(), "hash": password_hash},
+        ).scalar_one()
+    except IntegrityError as exc:
+        db.rollback()
+        raise Conflict(f"{email} is already a member") from exc
+    db.commit()
+    member = get_member(member_id)
+    assert member is not None
+    return member
+
+
 def list_members() -> list[Row]:
-    rows = get_db().execute(f"SELECT {MEMBER_COLUMNS} FROM members ORDER BY name COLLATE NOCASE").fetchall()
-    return rows_to_dicts(rows)
+    return db.rows(f"SELECT {MEMBER_COLUMNS} FROM members ORDER BY lower(name), id")
 
 
 def get_member(member_id: int) -> Row | None:
-    row = get_db().execute(f"SELECT {MEMBER_COLUMNS} FROM members WHERE id = ?", (member_id,)).fetchone()
-    return row_to_dict(row)
+    return db.row(f"SELECT {MEMBER_COLUMNS} FROM members WHERE id = :id", {"id": member_id})

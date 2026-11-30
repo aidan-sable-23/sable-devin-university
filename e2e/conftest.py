@@ -1,17 +1,19 @@
 """Browser tests. Every test runs twice, in light and in dark mode, against a freshly seeded server."""
 import re
+import socket
 import threading
+import time
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
 import pytest
+import uvicorn
 from playwright.sync_api import Page, expect
-from werkzeug.serving import make_server
 
-from app import STATIC_DIR, create_app
-from app.db import init_db
+from app import STATIC_DIR, create_app, db
 from app.seed import SEED_PASSWORD, seed
+from tests import database
 
 SCREENSHOTS = Path(__file__).parent / "screenshots"
 
@@ -32,19 +34,36 @@ def browser_context_args(browser_context_args: dict[str, Any], color_scheme: str
     }
 
 
+@pytest.fixture(scope="session")
+def migrated_database() -> None:
+    database.prepare()
+
+
+def _free_port() -> int:
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        port: int = sock.getsockname()[1]
+        return port
+
+
 @pytest.fixture
-def server(tmp_path: Path) -> Iterator[str]:
+def server(migrated_database: None) -> Iterator[str]:
     """A Taskboard server with the sample data, on a free port."""
     assert (STATIC_DIR / "index.html").exists(), "build the web UI first: npm ci && npm run build in frontend/"
-    app = create_app({"DATABASE": str(tmp_path / "e2e.db")})
-    with app.app_context():
-        init_db()
+    app = create_app(database.TEST_URL, cookie_secure=False)
+    database.truncate(app.state.engine)
+    with db.session(app.state.engine):
         seed()
-    server = make_server("127.0.0.1", 0, app, threaded=True)
-    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    port = _free_port()
+    server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=port, log_level="warning"))
+    thread = threading.Thread(target=server.run, daemon=True)
     thread.start()
-    yield f"http://127.0.0.1:{server.server_port}"
-    server.shutdown()
+    deadline = time.monotonic() + 10
+    while not server.started:
+        assert time.monotonic() < deadline, "the server did not start"
+        time.sleep(0.02)
+    yield f"http://127.0.0.1:{port}"
+    server.should_exit = True
     thread.join()
 
 

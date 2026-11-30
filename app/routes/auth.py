@@ -1,35 +1,37 @@
-from flask import Blueprint, g, jsonify, request
-from flask.typing import ResponseReturnValue
+from fastapi import APIRouter, Request, Response
 
 from app import auth
+from app.auth import Member, SessionToken
+from app.db import Row
 from app.errors import Unauthorized
-from app.models import LoginIn, RegisterIn, parse
+from app.models import LoginIn, RegisterIn
 from app.services import accounts
 
-bp = Blueprint("auth", __name__, url_prefix="/api/auth")
+router = APIRouter(prefix="/api/auth", tags=["auth"])
 
 
-@bp.post("/register")
-def register() -> ResponseReturnValue:
-    body = parse(RegisterIn, request.get_json(silent=True))
+@router.post("/register", status_code=201)
+def register(body: RegisterIn, request: Request, response: Response) -> Row:
     member = accounts.register(body.name, body.email, body.password)
-    return auth.start_session(jsonify(member), member["id"]), 201
+    auth.start_session(request, response, member["id"])
+    return member
 
 
-@bp.post("/login")
-def login() -> ResponseReturnValue:
-    body = parse(LoginIn, request.get_json(silent=True))
+@router.post("/login")
+def login(body: LoginIn, request: Request, response: Response) -> Row:
     member = accounts.authenticate(body.email, body.password)
     if member is None:
         raise Unauthorized("wrong email or password")
-    return auth.start_session(jsonify(member), member["id"])
+    auth.start_session(request, response, member["id"])
+    return member
 
 
-@bp.post("/logout")
-def logout() -> ResponseReturnValue:
-    return auth.end_session(jsonify({"ok": True}))
+@router.post("/logout")
+def logout(request: Request, response: Response, token: SessionToken = None) -> dict[str, bool]:
+    auth.end_session(request, response, token)
+    return {"ok": True}
 
 
-@bp.get("/me")
-def me() -> ResponseReturnValue:
-    return jsonify(g.member)
+@router.get("/me")
+def me(member: Member) -> Row:
+    return member

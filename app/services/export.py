@@ -1,11 +1,12 @@
 """CSV export of tasks, used by GET /api/tasks/export.csv."""
 import csv
 import io
-import sqlite3
 from collections.abc import Iterable, Mapping
+from datetime import datetime
 from typing import Any
 
-from app.db import get_db
+from app import db
+from app.db import Row
 from app.services.tasks import where
 
 COLUMNS = ["id", "project", "title", "status", "priority", "assignee", "due_date", "tags", "created_at", "completed_at"]
@@ -14,15 +15,15 @@ COLUMNS = ["id", "project", "title", "status", "priority", "assignee", "due_date
 FORMULA_PREFIXES = ("=", "+", "-", "@", "\t", "\r")
 
 
-def export_rows(**filters: Any) -> list[sqlite3.Row]:
+def export_rows(**filters: Any) -> list[Row]:
     clause, params = where(**filters)
-    return get_db().execute(
+    return db.rows(
         f"""
         SELECT t.id, p.name AS project, t.title, t.status, t.priority,
                m.name AS assignee, t.due_date,
-               (SELECT group_concat(name, ', ') FROM (
-                    SELECT g.name FROM task_tags tt JOIN tags g ON g.id = tt.tag_id
-                    WHERE tt.task_id = t.id ORDER BY g.name)) AS tags,
+               (SELECT string_agg(g.name, ', ' ORDER BY g.name)
+                  FROM task_tags tt JOIN tags g ON g.id = tt.tag_id
+                 WHERE tt.task_id = t.id) AS tags,
                t.created_at, t.completed_at
         FROM tasks t
         JOIN projects p ON p.id = t.project_id
@@ -31,10 +32,10 @@ def export_rows(**filters: Any) -> list[sqlite3.Row]:
         ORDER BY t.id
         """,
         params,
-    ).fetchall()
+    )
 
 
-def to_csv(rows: Iterable[Mapping[str, Any] | sqlite3.Row]) -> str:
+def to_csv(rows: Iterable[Mapping[str, Any]]) -> str:
     buffer = io.StringIO()
     writer = csv.writer(buffer)
     writer.writerow(COLUMNS)
@@ -46,7 +47,7 @@ def to_csv(rows: Iterable[Mapping[str, Any] | sqlite3.Row]) -> str:
 def _cell(value: object) -> str:
     if value is None:
         return ""
-    text = str(value)
+    text = value.isoformat(timespec="seconds") if isinstance(value, datetime) else str(value)
     if text.startswith(FORMULA_PREFIXES):
         return "'" + text
     return text

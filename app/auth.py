@@ -1,52 +1,51 @@
 """Login: who is making the request, and what they may change."""
-from typing import cast
+from typing import Annotated
 
-from flask import current_app, g, request
-from flask.wrappers import Response
+from fastapi import Cookie, Depends, Request, Response
 
-from app.db import Row
+from app.db import Row, request_session
 from app.errors import Forbidden, Unauthorized
 from app.services import accounts
 
 COOKIE = "taskboard_session"
-PUBLIC_ENDPOINTS = {"auth.register", "auth.login", "auth.logout"}
+
+SessionToken = Annotated[str | None, Cookie(alias=COOKIE)]
 
 
-def require_login() -> None:
-    """``before_request`` hook: every /api/ route except the auth ones needs a session."""
-    g.member = None
-    token = request.cookies.get(COOKIE)
-    if token:
-        g.member = accounts.member_for_token(token)
-    if g.member is None and request.path.startswith("/api/") and request.endpoint not in PUBLIC_ENDPOINTS:
+def current_member(_session: Annotated[None, Depends(request_session)], token: SessionToken = None) -> Row:
+    """Dependency of every route that needs a login; answers 401 without a valid session."""
+    member = accounts.member_for_token(token) if token else None
+    if member is None:
         raise Unauthorized("log in to use the API")
+    return member
 
 
-def current_member() -> Row:
-    return cast(Row, g.member)
+Member = Annotated[Row, Depends(current_member)]
 
 
-def require_task_access(task: Row) -> None:
+def require_task_access(member: Row, task: Row) -> None:
     """Only a task's owner or its assignee may change or delete it."""
-    if current_member()["id"] not in (task["owner_id"], task["assignee_id"]):
+    if member["id"] not in (task["owner_id"], task["assignee_id"]):
         raise Forbidden("only the task's owner or assignee can change it")
 
 
-def start_session(response: Response, member_id: int) -> Response:
+def _secure(request: Request) -> bool:
+    secure: bool = request.app.state.cookie_secure
+    return secure
+
+
+def start_session(request: Request, response: Response, member_id: int) -> None:
     response.set_cookie(
         COOKIE,
         accounts.create_session(member_id),
         max_age=int(accounts.SESSION_LIFETIME.total_seconds()),
         httponly=True,
-        samesite="Lax",
-        secure=current_app.config["COOKIE_SECURE"],
+        samesite="lax",
+        secure=_secure(request),
     )
-    return response
 
 
-def end_session(response: Response) -> Response:
-    token = request.cookies.get(COOKIE)
+def end_session(request: Request, response: Response, token: str | None) -> None:
     if token:
         accounts.delete_session(token)
-    response.delete_cookie(COOKIE, httponly=True, samesite="Lax", secure=current_app.config["COOKIE_SECURE"])
-    return response
+    response.delete_cookie(COOKIE, httponly=True, samesite="lax", secure=_secure(request))

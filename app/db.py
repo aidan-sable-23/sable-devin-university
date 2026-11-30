@@ -1,51 +1,109 @@
-"""SQLite access for Taskboard.
+"""Postgres access for Taskboard.
 
-One connection per request, stored on Flask's ``g``. The schema lives in
-``schema.sql`` and is applied by ``init_db``.
+Each request gets one connection, opened on first use and returned to the
+pool when the request ends. The services reach it through ``get_db``. The
+schema is in ``tables.py`` and is created by the Alembic migrations.
 """
-import sqlite3
-from collections.abc import Iterable
-from pathlib import Path
+import os
+from collections.abc import AsyncIterator, Iterator, Mapping, Sequence
+from contextlib import contextmanager
+from contextvars import ContextVar
 from typing import Any
 
-from flask import current_app, g
+from fastapi import Request
+from fastapi.concurrency import run_in_threadpool
+from sqlalchemy import Connection, CursorResult, Engine, create_engine, text
 
-SCHEMA_PATH = Path(__file__).with_name("schema.sql")
+DEFAULT_URL = "postgresql://taskboard:taskboard@localhost:5432/taskboard"
 
 Row = dict[str, Any]
 
 
-def _casefold(value: str | None) -> str | None:
-    return value.casefold() if value is not None else None
+def database_url(url: str | None = None) -> str:
+    """The SQLAlchemy URL for ``url`` (default: ``DATABASE_URL``), using the psycopg 3 driver."""
+    url = url or os.environ.get("DATABASE_URL") or DEFAULT_URL
+    for prefix in ("postgresql://", "postgres://"):
+        if url.startswith(prefix):
+            return "postgresql+psycopg://" + url.removeprefix(prefix)
+    return url
 
 
-def get_db() -> sqlite3.Connection:
-    if "db" not in g:
-        conn = sqlite3.connect(current_app.config["DATABASE"])
-        conn.row_factory = sqlite3.Row
-        conn.execute("PRAGMA foreign_keys = ON")
-        # SQLite's lower() and LIKE only fold ASCII; search needs full Unicode folding.
-        conn.create_function("casefold", 1, _casefold, deterministic=True)
-        g.db = conn
-    db: sqlite3.Connection = g.db
-    return db
+def make_engine(url: str | None = None) -> Engine:
+    return create_engine(database_url(url), pool_pre_ping=True)
 
 
-def close_db(_exc: BaseException | None = None) -> None:
-    conn = g.pop("db", None)
-    if conn is not None:
-        conn.close()
+class Session:
+    """One unit of work: a connection that is opened on first use."""
+
+    def __init__(self, engine: Engine) -> None:
+        self._engine = engine
+        self._conn: Connection | None = None
+
+    @property
+    def conn(self) -> Connection:
+        if self._conn is None:
+            self._conn = self._engine.connect()
+        return self._conn
+
+    def close(self) -> None:
+        """Return the connection to the pool; anything not committed is rolled back."""
+        if self._conn is not None:
+            self._conn.close()
+            self._conn = None
 
 
-def init_db() -> None:
-    db = get_db()
-    db.executescript(SCHEMA_PATH.read_text())
-    db.commit()
+_current: ContextVar[Session | None] = ContextVar("taskboard_db_session", default=None)
 
 
-def row_to_dict(row: sqlite3.Row | None) -> Row | None:
-    return dict(row) if row is not None else None
+@contextmanager
+def session(engine: Engine) -> Iterator[None]:
+    """Run a block of service calls outside a request (the seed script, tests)."""
+    current = Session(engine)
+    token = _current.set(current)
+    try:
+        yield
+    finally:
+        current.close()
+        _current.reset(token)
 
 
-def rows_to_dicts(rows: Iterable[sqlite3.Row]) -> list[Row]:
-    return [dict(r) for r in rows]
+async def request_session(request: Request) -> AsyncIterator[None]:
+    """FastAPI dependency: the database session of one request.
+
+    It is async so the context variable is set in the request's own context,
+    which the threadpool copies for the (sync) route functions.
+    """
+    current = Session(request.app.state.engine)
+    _current.set(current)
+    try:
+        yield
+    finally:
+        await run_in_threadpool(current.close)
+
+
+def get_db() -> Connection:
+    current = _current.get()
+    if current is None:
+        raise RuntimeError("no database session: use db.session(engine) outside a request")
+    return current.conn
+
+
+def execute(sql: str, params: Mapping[str, Any] | Sequence[Mapping[str, Any]] | None = None) -> CursorResult[Any]:
+    return get_db().execute(text(sql), params)
+
+
+def rows(sql: str, params: Mapping[str, Any] | None = None) -> list[Row]:
+    return [dict(r) for r in execute(sql, params).mappings()]
+
+
+def row(sql: str, params: Mapping[str, Any] | None = None) -> Row | None:
+    found = execute(sql, params).mappings().first()
+    return dict(found) if found is not None else None
+
+
+def commit() -> None:
+    get_db().commit()
+
+
+def rollback() -> None:
+    get_db().rollback()

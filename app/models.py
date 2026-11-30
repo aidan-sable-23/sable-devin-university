@@ -1,10 +1,11 @@
 """Request validation for the API.
 
-These models validate incoming JSON before it reaches the services layer.
+FastAPI validates request bodies and query strings with these models before
+the route runs; a failure becomes a 400 (see ``create_app``).
 """
 import re
 from datetime import date
-from typing import Annotated, Any, Literal, TypeVar
+from typing import Annotated, Any, Literal
 
 from pydantic import (
     BaseModel,
@@ -13,12 +14,9 @@ from pydantic import (
     EmailStr,
     Field,
     StringConstraints,
-    ValidationError,
     field_validator,
     model_validator,
 )
-
-from app.errors import ValidationFailed
 
 STATUSES = ("todo", "in_progress", "done")
 PRIORITIES = ("low", "medium", "high")
@@ -140,15 +138,3 @@ class TaskQuery(TaskFilters):
 
 class StatsQuery(BaseModel):
     project_id: int | None = None
-
-
-M = TypeVar("M", bound=BaseModel)
-
-
-def parse[M: BaseModel](model: type[M], data: object) -> M:
-    """Parse ``data`` with ``model``, raising ``ValidationFailed`` (a 400) on bad input."""
-    try:
-        return model.model_validate({} if data is None else data)
-    except ValidationError as exc:
-        errors = exc.errors(include_url=False, include_context=False, include_input=False)
-        raise ValidationFailed([dict(e) for e in errors]) from exc

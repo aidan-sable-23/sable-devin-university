@@ -12,11 +12,11 @@ FROM python:3.12-slim
 WORKDIR /srv
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
+COPY alembic.ini .
+COPY migrations ./migrations
 COPY app ./app
 COPY --from=frontend /srv/app/static ./app/static
 
-ENV TASKBOARD_DB=/data/taskboard.db
-VOLUME /data
 EXPOSE 8000
-# init-db drops every table, so only run it when there is no database yet.
-CMD ["sh", "-c", "[ -f \"$TASKBOARD_DB\" ] || flask --app app init-db; exec gunicorn -b 0.0.0.0:8000 'app:create_app()'"]
+# Apply any new migrations, then serve.
+CMD ["sh", "-c", "alembic upgrade head && exec uvicorn app:create_app --factory --host 0.0.0.0 --port 8000"]

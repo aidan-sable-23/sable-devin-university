@@ -1,39 +1,39 @@
-from flask import Blueprint, jsonify, request
-from flask.typing import ResponseReturnValue
+from typing import Annotated, Any
 
+from fastapi import APIRouter, Query
+
+from app.db import Row
 from app.errors import NotFound
-from app.models import ProjectIn, StatsQuery, parse
+from app.models import ProjectIn, StatsQuery
 from app.services import projects, stats
 
-bp = Blueprint("projects", __name__, url_prefix="/api")
+router = APIRouter(prefix="/api", tags=["projects"])
 
 
-@bp.get("/projects")
-def list_projects() -> ResponseReturnValue:
-    return jsonify(projects.list_projects())
+@router.get("/projects")
+def list_projects() -> list[Row]:
+    return projects.list_projects()
 
 
-@bp.post("/projects")
-def create_project() -> ResponseReturnValue:
-    body = parse(ProjectIn, request.get_json(silent=True))
-    return jsonify(projects.create_project(body.name, body.description)), 201
+@router.post("/projects", status_code=201)
+def create_project(body: ProjectIn) -> Row:
+    return projects.create_project(body.name, body.description)
 
 
-@bp.get("/projects/<int:project_id>")
-def get_project(project_id: int) -> ResponseReturnValue:
+@router.get("/projects/{project_id}")
+def get_project(project_id: int) -> Row:
     project = projects.get_project(project_id)
     if project is None:
         raise NotFound("not found")
     project["summary"] = stats.board_summary(project_id)
-    return jsonify(project)
+    return project
 
 
-@bp.get("/members")
-def list_members() -> ResponseReturnValue:
-    return jsonify(projects.list_members())
+@router.get("/members")
+def list_members() -> list[Row]:
+    return projects.list_members()
 
 
-@bp.get("/stats")
-def board_stats() -> ResponseReturnValue:
-    query = parse(StatsQuery, request.args.to_dict())
-    return jsonify({"board": stats.board_summary(query.project_id), "workload": stats.workload_by_member()})
+@router.get("/stats")
+def board_stats(query: Annotated[StatsQuery, Query()]) -> dict[str, Any]:
+    return {"board": stats.board_summary(query.project_id), "workload": stats.workload_by_member()}

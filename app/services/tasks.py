@@ -2,14 +2,18 @@
 from datetime import UTC, date, datetime
 from typing import Any
 
-from app.db import Row, get_db, rows_to_dicts
+from app import db
+from app.db import Row
 
-PRIORITY_ORDER = "CASE t.priority WHEN 'high' THEN 0 WHEN 'medium' THEN 1 ELSE 2 END"
+TASK_COLUMNS = (
+    "t.id, t.project_id, t.owner_id, t.title, t.description, t.status, t.priority,"
+    " t.assignee_id, t.due_date, t.created_at, t.completed_at"
+)
 
 SORT_COLUMNS = {
     "created_at": "t.created_at",
-    "title": "t.title COLLATE NOCASE",
-    "priority": PRIORITY_ORDER,
+    "title": "lower(t.title)",
+    "priority": "CASE t.priority WHEN 'high' THEN 0 WHEN 'medium' THEN 1 ELSE 2 END",
     # Tasks without a due date sort after the ones that have one.
     "due_date": "t.due_date IS NULL, t.due_date",
 }
@@ -17,8 +21,13 @@ SORT_COLUMNS = {
 PATCHABLE = ("status", "title", "description", "priority", "assignee_id", "due_date")
 
 
-def today() -> str:
-    return datetime.now(UTC).date().isoformat()
+def today() -> date:
+    return datetime.now(UTC).date()
+
+
+def search_text(title: str, description: str) -> str:
+    """What search matches against. Postgres' lower() does not fold ß to ss; str.casefold does."""
+    return f"{title}\n{description}".casefold()
 
 
 def where(
@@ -28,29 +37,31 @@ def where(
     overdue: bool = False,
     tag: str | None = None,
     q: str = "",
-) -> tuple[str, list[Any]]:
+) -> tuple[str, dict[str, Any]]:
     """The WHERE clause for a set of filters, over ``tasks t``."""
     clauses: list[str] = []
-    params: list[Any] = []
+    params: dict[str, Any] = {}
     if project_id is not None:
-        clauses.append("t.project_id = ?")
-        params.append(project_id)
+        clauses.append("t.project_id = :project_id")
+        params["project_id"] = project_id
     if status is not None:
-        clauses.append("t.status = ?")
-        params.append(status)
+        clauses.append("t.status = :status")
+        params["status"] = status
     if assignee_id is not None:
-        clauses.append("t.assignee_id = ?")
-        params.append(assignee_id)
+        clauses.append("t.assignee_id = :assignee_id")
+        params["assignee_id"] = assignee_id
     if overdue:
-        clauses.append("t.due_date < ? AND t.status != 'done'")
-        params.append(today())
+        clauses.append("t.due_date < :today AND t.status != 'done'")
+        params["today"] = today()
     if tag is not None:
-        clauses.append("EXISTS (SELECT 1 FROM task_tags tt JOIN tags g ON g.id = tt.tag_id"
-            " WHERE tt.task_id = t.id AND g.name = ?)")
-        params.append(tag.casefold())
+        clauses.append(
+            "EXISTS (SELECT 1 FROM task_tags tt JOIN tags g ON g.id = tt.tag_id"
+            " WHERE tt.task_id = t.id AND g.name = :tag)"
+        )
+        params["tag"] = tag.casefold()
     if q:
-        clauses.append("(instr(casefold(t.title), ?) > 0 OR instr(casefold(t.description), ?) > 0)")
-        params.extend([q.casefold()] * 2)
+        clauses.append("position(CAST(:q AS text) IN t.search_text) > 0")
+        params["q"] = q.casefold()
     return (f"WHERE {' AND '.join(clauses)}" if clauses else ""), params
 
 
@@ -58,13 +69,12 @@ def _decorate(tasks: list[Row]) -> list[Row]:
     """Add the ``tags`` list and the ``overdue`` flag to task rows."""
     tags: dict[int, list[str]] = {t["id"]: [] for t in tasks}
     if tasks:
-        marks = ",".join("?" * len(tasks))
-        rows = get_db().execute(
-            f"SELECT tt.task_id, g.name AS tag FROM task_tags tt JOIN tags g ON g.id = tt.tag_id"
-            f" WHERE tt.task_id IN ({marks}) ORDER BY g.name",
-            list(tags),
+        found = db.rows(
+            "SELECT tt.task_id, g.name AS tag FROM task_tags tt JOIN tags g ON g.id = tt.tag_id"
+            " WHERE tt.task_id = ANY(:ids) ORDER BY g.name",
+            {"ids": list(tags)},
         )
-        for row in rows:
+        for row in found:
             tags[row["task_id"]].append(row["tag"])
     now = today()
     for task in tasks:
@@ -79,41 +89,39 @@ def list_tasks(limit: int | None = None, offset: int = 0, sort: str = "created_a
     column = SORT_COLUMNS[sort.lstrip("-")]
     if descending:
         column = column.replace(", ", " DESC, ") + " DESC"
-    rows = get_db().execute(
-        f"SELECT t.* FROM tasks t {clause} ORDER BY {column}, t.id ASC LIMIT ? OFFSET ?",
-        [*params, -1 if limit is None else limit, offset],
-    ).fetchall()
-    return _decorate(rows_to_dicts(rows))
+    # LIMIT NULL means no limit.
+    found = db.rows(
+        f"SELECT {TASK_COLUMNS} FROM tasks t {clause} ORDER BY {column}, t.id ASC"
+        " LIMIT CAST(:limit AS integer) OFFSET :offset",
+        {**params, "limit": limit, "offset": offset},
+    )
+    return _decorate(found)
 
 
 def count_tasks(**filters: Any) -> int:
     clause, params = where(**filters)
-    count: int = get_db().execute(f"SELECT COUNT(*) FROM tasks t {clause}", params).fetchone()[0]
+    count: int = db.execute(f"SELECT COUNT(*) FROM tasks t {clause}", params).scalar_one()
     return count
 
 
 def get_task(task_id: int) -> Row | None:
-    rows = get_db().execute("SELECT t.* FROM tasks t WHERE t.id = ?", (task_id,)).fetchall()
-    return _decorate(rows_to_dicts(rows))[0] if rows else None
+    found = db.rows(f"SELECT {TASK_COLUMNS} FROM tasks t WHERE t.id = :id", {"id": task_id})
+    return _decorate(found)[0] if found else None
 
 
 def _set_tags(task_id: int, tags: list[str]) -> None:
-    db = get_db()
-    db.execute("DELETE FROM task_tags WHERE task_id = ?", (task_id,))
-    db.executemany("INSERT OR IGNORE INTO tags (name) VALUES (?)", [(tag,) for tag in tags])
-    db.executemany(
-        "INSERT INTO task_tags (task_id, tag_id) SELECT ?, id FROM tags WHERE name = ?",
-        [(task_id, tag) for tag in tags],
-    )
+    db.execute("DELETE FROM task_tags WHERE task_id = :task_id", {"task_id": task_id})
+    if tags:
+        db.execute("INSERT INTO tags (name) VALUES (:name) ON CONFLICT (name) DO NOTHING", [{"name": t} for t in tags])
+        db.execute(
+            "INSERT INTO task_tags (task_id, tag_id) SELECT :task_id, id FROM tags WHERE name = ANY(:names)",
+            {"task_id": task_id, "names": tags},
+        )
     _drop_unused_tags()
 
 
 def _drop_unused_tags() -> None:
-    get_db().execute("DELETE FROM tags WHERE id NOT IN (SELECT tag_id FROM task_tags)")
-
-
-def _iso(value: date | None) -> str | None:
-    return value.isoformat() if value is not None else None
+    db.execute("DELETE FROM tags g WHERE NOT EXISTS (SELECT 1 FROM task_tags tt WHERE tt.tag_id = g.id)")
 
 
 def create_task(
@@ -126,14 +134,21 @@ def create_task(
     due_date: date | None = None,
     tags: list[str] | None = None,
 ) -> Row:
-    db = get_db()
-    cur = db.execute(
-        "INSERT INTO tasks (project_id, owner_id, title, description, priority, assignee_id, due_date)"
-        " VALUES (?, ?, ?, ?, ?, ?, ?)",
-        (project_id, owner_id, title, description, priority, assignee_id, _iso(due_date)),
-    )
-    task_id = cur.lastrowid
-    assert task_id is not None
+    task_id: int = db.execute(
+        "INSERT INTO tasks (project_id, owner_id, title, description, priority, assignee_id, due_date, search_text)"
+        " VALUES (:project_id, :owner_id, :title, :description, :priority, :assignee_id, :due_date, :search_text)"
+        " RETURNING id",
+        {
+            "project_id": project_id,
+            "owner_id": owner_id,
+            "title": title,
+            "description": description,
+            "priority": priority,
+            "assignee_id": assignee_id,
+            "due_date": due_date,
+            "search_text": search_text(title, description),
+        },
+    ).scalar_one()
     _set_tags(task_id, tags or [])
     db.commit()
     return _require(task_id)
@@ -141,20 +156,19 @@ def create_task(
 
 def update_task(task_id: int, changes: dict[str, Any]) -> Row:
     """Apply ``changes`` (a subset of PATCHABLE plus ``tags``) to a task."""
-    db = get_db()
-    assignments: list[str] = []
-    params: list[Any] = []
-    for field in PATCHABLE:
-        if field in changes:
-            value = changes[field]
-            assignments.append(f"{field} = ?")
-            params.append(_iso(value) if field == "due_date" else value)
+    assignments = [f"{field} = :{field}" for field in PATCHABLE if field in changes]
+    params = {field: changes[field] for field in PATCHABLE if field in changes}
     if "status" in changes:
         # completed_at is set on reaching done, kept while done, cleared on leaving it.
-        assignments.append("completed_at = CASE WHEN ? = 'done' THEN COALESCE(completed_at, datetime('now')) END")
-        params.append(changes["status"])
+        done = changes["status"] == "done"
+        assignments.append("completed_at = COALESCE(completed_at, now())" if done else "completed_at = NULL")
+    if "title" in changes or "description" in changes:
+        current = _require(task_id)
+        assignments.append("search_text = :search_text")
+        merged = {**current, **changes}
+        params["search_text"] = search_text(merged["title"], merged["description"])
     if assignments:
-        db.execute(f"UPDATE tasks SET {', '.join(assignments)} WHERE id = ?", [*params, task_id])
+        db.execute(f"UPDATE tasks SET {', '.join(assignments)} WHERE id = :id", {**params, "id": task_id})
     if "tags" in changes:
         _set_tags(task_id, changes["tags"])
     db.commit()
@@ -166,14 +180,13 @@ def set_status(task_id: int, status: str) -> Row:
 
 
 def delete_task(task_id: int) -> None:
-    db = get_db()
-    db.execute("DELETE FROM tasks WHERE id = ?", (task_id,))
+    db.execute("DELETE FROM tasks WHERE id = :id", {"id": task_id})
     _drop_unused_tags()
     db.commit()
 
 
 def list_tags() -> list[str]:
-    return [r["name"] for r in get_db().execute("SELECT name FROM tags ORDER BY name")]
+    return [r["name"] for r in db.rows("SELECT name FROM tags ORDER BY name")]
 
 
 def _require(task_id: int) -> Row:

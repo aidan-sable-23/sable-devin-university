@@ -1,7 +1,8 @@
-"""Sample data for local development and demos."""
+"""Sample data for local development and demos: ``python -m app.seed``."""
 import os
 from datetime import timedelta
 
+from app import db
 from app.services import accounts, projects, tasks
 from app.services.accounts import _now
 
@@ -55,3 +56,18 @@ def seed() -> None:
             )
             if status != "todo":
                 tasks.set_status(task["id"], status)
+
+
+def main() -> None:
+    """Load the sample data into an empty, migrated database."""
+    engine = db.make_engine()
+    with db.session(engine):
+        if db.row("SELECT 1 AS found FROM members LIMIT 1") is not None:
+            print("The database already has members; nothing was changed.")
+            return
+        seed()
+    print(f"Seeded sample data. Log in as {MEMBERS[0][1]} with password {SEED_PASSWORD!r}.")
+
+
+if __name__ == "__main__":  # pragma: no cover
+    main()
