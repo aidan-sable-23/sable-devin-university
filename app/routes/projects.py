@@ -1,53 +1,39 @@
 from flask import Blueprint, jsonify, request
+from flask.typing import ResponseReturnValue
 
-from app.models import MemberIn, ProjectIn, validate
+from app.errors import NotFound
+from app.models import ProjectIn, StatsQuery, parse
 from app.services import projects, stats
 
 bp = Blueprint("projects", __name__, url_prefix="/api")
 
 
 @bp.get("/projects")
-def list_projects():
+def list_projects() -> ResponseReturnValue:
     return jsonify(projects.list_projects())
 
 
 @bp.post("/projects")
-def create_project():
-    body, errors = validate(ProjectIn, request.get_json(silent=True))
-    if errors:
-        return jsonify({"errors": errors}), 400
-    try:
-        return jsonify(projects.create_project(**body.dict())), 201
-    except projects.Conflict as exc:
-        return jsonify({"error": str(exc)}), 409
+def create_project() -> ResponseReturnValue:
+    body = parse(ProjectIn, request.get_json(silent=True))
+    return jsonify(projects.create_project(body.name, body.description)), 201
 
 
 @bp.get("/projects/<int:project_id>")
-def get_project(project_id):
+def get_project(project_id: int) -> ResponseReturnValue:
     project = projects.get_project(project_id)
     if project is None:
-        return jsonify({"error": "not found"}), 404
+        raise NotFound("not found")
     project["summary"] = stats.board_summary(project_id)
     return jsonify(project)
 
 
 @bp.get("/members")
-def list_members():
+def list_members() -> ResponseReturnValue:
     return jsonify(projects.list_members())
 
 
-@bp.post("/members")
-def create_member():
-    body, errors = validate(MemberIn, request.get_json(silent=True))
-    if errors:
-        return jsonify({"errors": errors}), 400
-    try:
-        return jsonify(projects.create_member(**body.dict())), 201
-    except projects.Conflict as exc:
-        return jsonify({"error": str(exc)}), 409
-
-
 @bp.get("/stats")
-def board_stats():
-    project_id = request.args.get("project_id", type=int)
-    return jsonify({"board": stats.board_summary(project_id), "workload": stats.workload_by_member()})
+def board_stats() -> ResponseReturnValue:
+    query = parse(StatsQuery, request.args.to_dict())
+    return jsonify({"board": stats.board_summary(query.project_id), "workload": stats.workload_by_member()})

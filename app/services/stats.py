@@ -1,43 +1,39 @@
 """Board-level numbers for the dashboard header."""
-from app.db import get_db
+from typing import Any
+
+from app.db import Row, get_db
+from app.services.tasks import today
 
 
-def board_summary(project_id=None):
-    where, params = ("WHERE project_id = ?", (project_id,)) if project_id is not None else ("", ())
+def board_summary(project_id: int | None = None) -> Row:
+    clause, params = ("WHERE project_id = ?", [project_id]) if project_id is not None else ("", [])
+    args: list[Any] = [today(), *params]
     row = get_db().execute(
         f"""
         SELECT COUNT(*) AS total,
-               SUM(CASE WHEN status = 'todo' THEN 1 ELSE 0 END) AS todo,
-               SUM(CASE WHEN status = 'in_progress' THEN 1 ELSE 0 END) AS in_progress,
-               SUM(CASE WHEN status = 'done' THEN 1 ELSE 0 END) AS done
-        FROM tasks {where}
+               COALESCE(SUM(status = 'todo'), 0) AS todo,
+               COALESCE(SUM(status = 'in_progress'), 0) AS in_progress,
+               COALESCE(SUM(status = 'done'), 0) AS done,
+               COALESCE(SUM(due_date < ? AND status != 'done'), 0) AS overdue
+        FROM tasks {clause}
         """,
-        params,
+        args,
     ).fetchone()
-    total = row["total"] or 0
-    done = row["done"] or 0
-    return {
-        "total": total,
-        "todo": row["todo"] or 0,
-        "in_progress": row["in_progress"] or 0,
-        "done": done,
-        "completion_rate": round(done / total, 2) if total else 0.0,
-    }
+    summary = dict(row)
+    summary["completion_rate"] = round(row["done"] / row["total"], 2) if row["total"] else 0.0
+    return summary
 
 
-def workload_by_member():
+def workload_by_member() -> list[Row]:
     rows = get_db().execute(
         """
         SELECT m.id, m.name,
-               SUM(CASE WHEN t.status != 'done' THEN 1 ELSE 0 END) AS open_tasks,
-               SUM(CASE WHEN t.status = 'done' THEN 1 ELSE 0 END) AS done_tasks
+               COALESCE(SUM(t.status != 'done'), 0) AS open_tasks,
+               COALESCE(SUM(t.status = 'done'), 0) AS done_tasks
         FROM members m
         LEFT JOIN tasks t ON t.assignee_id = m.id
         GROUP BY m.id
         ORDER BY open_tasks DESC, m.name
         """
     ).fetchall()
-    return [
-        {"id": r["id"], "name": r["name"], "open_tasks": r["open_tasks"] or 0, "done_tasks": r["done_tasks"] or 0}
-        for r in rows
-    ]
+    return [dict(r) for r in rows]
