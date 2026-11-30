@@ -3,13 +3,25 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
   <title>Taskboard</title>
+  <script>
+    // Apply a remembered theme before first paint so the page never flashes the wrong one.
+    try {
+      const theme = localStorage.getItem("taskboard-theme");
+      if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
+    } catch (_) {}
+  </script>
   <link rel="stylesheet" href="/static/styles.css">
 </head>
 <body>
   <header class="topbar">
     <h1>Taskboard</h1>
     <div id="summary" class="summary" aria-live="polite"></div>
+    <div class="theme-controls">
+      <button id="theme-toggle" type="button" class="theme-toggle"></button>
+      <button id="theme-system" type="button" class="link-button" hidden>Use system theme</button>
+    </div>
   </header>
 
   <main class="layout">
@@ -20,16 +32,23 @@
 
     <section class="board">
       <form id="new-task" class="new-task">
-        <input id="task-title" name="title" placeholder="Add a task…" required maxlength="200" autocomplete="off">
+        <input id="task-title" name="title" placeholder="Add a task…" required maxlength="200" autocomplete="off" aria-label="Title">
         <select id="task-priority" name="priority" aria-label="Priority">
           <option value="low">Low</option>
           <option value="medium" selected>Medium</option>
           <option value="high">High</option>
         </select>
         <button type="submit">Add</button>
+        <input id="task-description" name="description" class="wide" placeholder="Description (optional)" autocomplete="off" aria-label="Description">
+        <label class="field">Due
+          <input id="task-due" name="due_date" type="date">
+        </label>
+        <input id="task-tags" name="tags" placeholder="Tags, comma separated" autocomplete="off" aria-label="Tags">
       </form>
+      <p id="error" class="error" role="alert" hidden></p>
 
       <div class="filters">
+        <input id="search" type="search" placeholder="Search titles and descriptions…" aria-label="Search tasks" maxlength="100" autocomplete="off">
         <label>Status
           <select id="filter-status">
             <option value="">All</option>
@@ -38,7 +57,25 @@
             <option value="done">Done</option>
           </select>
         </label>
+        <label class="check"><input id="filter-overdue" type="checkbox"> Overdue only</label>
+        <a id="export-csv" class="export" href="/api/tasks/export.csv" download>Export CSV</a>
       </div>
+
+      <section class="tags-panel" aria-labelledby="tags-heading">
+        <h3 id="tags-heading">Tags</h3>
+        <div id="tag-cloud" class="tag-cloud"></div>
+        <p id="tag-cloud-empty" class="muted" hidden>No tags in this project yet.</p>
+        <div id="active-tag" class="active-tag" hidden>
+          Filtering by <span id="active-tag-name" class="tag-chip"></span>
+          <button id="rename-tag" type="button">Rename tag</button>
+          <button id="clear-tag" type="button">Clear</button>
+        </div>
+        <form id="rename-tag-form" class="rename-tag" hidden>
+          <input id="rename-tag-input" aria-label="New tag name" maxlength="30" required autocomplete="off">
+          <button type="submit">Save</button>
+          <button id="rename-tag-cancel" type="button">Cancel</button>
+        </form>
+      </section>
 
       <ul id="tasks" class="tasks"></ul>
       <p id="empty" class="empty" hidden>No tasks here yet.</p>
