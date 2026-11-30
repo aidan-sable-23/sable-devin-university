@@ -32,7 +32,7 @@ def list_tasks(project_id=None, status=None, assignee_id=None, limit=None, offse
 
     if limit is None:
         return tasks[offset:]
-    return tasks[offset : offset + limit]
+    return tasks[offset : offset + limit + 1]
 
 
 def count_tasks(project_id=None, status=None, assignee_id=None):
