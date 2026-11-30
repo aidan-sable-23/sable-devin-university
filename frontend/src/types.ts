@@ -51,7 +51,6 @@ export interface NewTask {
 
 export interface TaskFilters {
   projectId: number | null;
-  status: Status | "";
   tag: string;
   overdue: boolean;
   q: string;

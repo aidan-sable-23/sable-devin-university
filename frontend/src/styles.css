@@ -134,22 +134,27 @@ button.danger { color: var(--danger); }
 .filters .check { display: flex; align-items: center; gap: 4px; }
 .export { margin-left: auto; }
 
-.tasks { list-style: none; padding: 0; margin: 0; }
+/* Kanban: one column per status. */
+.columns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: start; }
+.column { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px; min-height: 120px; }
+.column.drop-target { outline: 2px dashed var(--accent); outline-offset: -2px; }
+.column h3 { margin: 0 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.column .count { font-weight: 400; }
+.tasks { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
 .task {
   display: grid;
-  grid-template-columns: 1fr auto auto auto;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 4px;
-  border-bottom: 1px solid var(--line);
+  gap: 6px;
+  padding: 10px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
 }
-.task .main { display: grid; gap: 4px; min-width: 0; }
+.task.draggable { cursor: grab; }
 .task .title { overflow-wrap: anywhere; }
 .task.status-done .title { color: var(--muted); text-decoration: line-through; }
-.description, .assignee, .status { color: var(--muted); font-size: 13px; }
+.description, .assignee { color: var(--muted); font-size: 13px; }
 .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.meta:empty { display: none; }
-.actions { display: flex; gap: 6px; }
+.actions { display: flex; flex-wrap: wrap; gap: 6px; }
 .actions button { padding: 4px 10px; }
 
 .badge { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--badge); color: var(--text); }
@@ -162,5 +167,5 @@ button.danger { color: var(--danger); }
 
 @media (max-width: 720px) {
   .layout { grid-template-columns: 1fr; }
-  .task { grid-template-columns: 1fr auto; }
+  .columns { grid-template-columns: 1fr; }
 }

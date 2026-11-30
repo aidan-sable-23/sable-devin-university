@@ -39,7 +39,6 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
 export function filterParams(filters: TaskFilters): URLSearchParams {
   const params = new URLSearchParams();
   if (filters.projectId !== null) params.set("project_id", String(filters.projectId));
-  if (filters.status) params.set("status", filters.status);
   if (filters.tag) params.set("tag", filters.tag);
   if (filters.overdue) params.set("overdue", "true");
   if (filters.q.trim()) params.set("q", filters.q.trim());

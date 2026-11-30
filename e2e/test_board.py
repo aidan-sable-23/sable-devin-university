@@ -1,6 +1,6 @@
 import re
 
-from playwright.sync_api import Locator, Page, expect
+from playwright.sync_api import Locator, Page, Route, expect
 
 from e2e.conftest import assert_themed, log_in
 
@@ -13,6 +13,10 @@ def task(page: Page, title: str) -> Locator:
     return tasks(page).filter(has_text=title)
 
 
+def column(page: Page, status: str) -> Locator:
+    return page.locator(f"#tasks .column[data-status={status}]")
+
+
 def open_project(page: Page, name: str) -> None:
     page.locator("#projects button").filter(has_text=name).click()
     expect(page.locator("#projects button.active")).to_contain_text(name)
@@ -21,6 +25,9 @@ def open_project(page: Page, name: str) -> None:
 def test_board_screen(board: Page, color_scheme: str) -> None:
     open_project(board, "Payments API")
     expect(tasks(board)).to_have_count(4)
+    expect(board.locator("#tasks .column h3")).to_have_text(["To do 2", "In progress 1", "Done 1"])
+    expect(column(board, "in_progress").locator(".task")).to_have_text([re.compile("Retry failed webhook deliveries")])
+    expect(column(board, "done").locator(".task")).to_have_text([re.compile("Rotate the sandbox API keys")])
     expect(board.locator("#summary")).to_have_text("1 of 4 done (25%) · 1 in progress · 1 overdue")
     expect(task(board, "Retry failed webhook deliveries").locator(".due")).to_contain_text("Overdue")
     board.locator("#search").fill("refunds")
@@ -30,7 +37,7 @@ def test_board_screen(board: Page, color_scheme: str) -> None:
     surfaces = [
         "body", ".topbar", ".board", "#logout",
         "#project-name", "#task-title", "#task-priority", "#task-assignee", "#task-due", "#task-tags",
-        "#search", "#filter-status", "#filter-tag",
+        "#search", "#filter-tag", ".column", ".task",
         ".badge.tag", ".badge.due", ".badge.priority-high", ".badge.priority-medium", ".badge.priority-low",
         ".actions button", "#projects button.active",
     ]  # fmt: skip
@@ -43,8 +50,9 @@ def test_empty_board(page: Page, color_scheme: str) -> None:
     page.locator("#new-project").get_by_role("button", name="Add").click()
     expect(page.locator("#projects button.active")).to_have_text("Empty project (0/0)")
     expect(page.locator("#empty")).to_have_text("No tasks here yet.")
+    expect(page.locator("#tasks .column h3")).to_have_text(["To do 0", "In progress 0", "Done 0"])
     expect(page.locator("#summary")).to_have_text("0 of 0 done (0%) · 0 in progress")
-    assert_themed(page, color_scheme, ["body", ".board", "#task-title", "#project-name"], "board-empty")
+    assert_themed(page, color_scheme, ["body", ".board", ".column", "#task-title", "#project-name"], "board-empty")
 
 
 def test_duplicate_project_shows_an_error(board: Page, color_scheme: str) -> None:
@@ -68,29 +76,72 @@ def test_add_a_task_and_take_it_to_done(board: Page) -> None:
     expect(row.locator(".due")).to_have_text("Due 2031-05-17")
     expect(row.locator(".assignee")).to_have_text("Marcus Webb")
     expect(row.locator(".badge.priority-high")).to_be_visible()
-    expect(row.locator(".status")).to_have_text("To do")
+    expect(column(board, "todo").locator(".task").filter(has_text="Ship the v2 board")).to_be_visible()
     expect(board.locator("#task-title")).to_have_value("")
     expect(board.locator("#projects button.active")).to_have_text("Payments API (1/5)")
 
     row.get_by_role("button", name="Start").click()
-    expect(row.locator(".status")).to_have_text("In progress")
+    expect(row).to_have_class(re.compile("status-in_progress"))
     expect(row.get_by_role("button", name="Start")).to_have_count(0)
     row.get_by_role("button", name="Done").click()
     expect(row).to_have_class(re.compile("status-done"))
     expect(board.locator("#projects button.active")).to_have_text("Payments API (2/5)")
     expect(board.locator("#summary")).to_contain_text("2 of 5 done (40%)")
     row.get_by_role("button", name="Reopen").click()
-    expect(row.locator(".status")).to_have_text("To do")
+    expect(row).to_have_class(re.compile("status-todo"))
     row.get_by_role("button", name="Delete").click()
     expect(task(board, "Ship the v2 board")).to_have_count(0)
     expect(board.locator("#projects button.active")).to_have_text("Payments API (1/4)")
 
 
+def test_drag_a_task_between_columns(board: Page, color_scheme: str) -> None:
+    open_project(board, "Payments API")
+    card = task(board, "Retry failed webhook deliveries")
+    expect(column(board, "in_progress").locator(".task")).to_have_text([re.compile("Retry failed webhook")])
+
+    card.drag_to(column(board, "done"))
+    expect(column(board, "done").locator(".task")).to_have_count(2)
+    expect(card).to_have_class(re.compile("status-done"))
+    expect(board.locator("#projects button.active")).to_have_text("Payments API (2/4)")
+    expect(board.locator("#summary")).to_contain_text("2 of 4 done (50%) · 0 in progress")
+
+    card.drag_to(column(board, "todo"))
+    expect(column(board, "todo").locator(".task")).to_have_count(3)
+    expect(board.locator("#summary")).to_contain_text("1 of 4 done (25%)")
+    board.reload()
+    open_project(board, "Payments API")
+    expect(column(board, "todo").locator(".task").filter(has_text="Retry failed webhook deliveries")).to_be_visible()
+    assert_themed(board, color_scheme, [".column", ".task"], "board-after-drag")
+
+
+def test_the_drop_column_is_marked_while_dragging(board: Page) -> None:
+    open_project(board, "Payments API")
+    task(board, "Retry failed webhook deliveries").hover()
+    board.mouse.down()
+    column(board, "done").hover()
+    column(board, "done").hover()
+    expect(column(board, "done")).to_have_class(re.compile("drop-target"))
+    board.mouse.up()
+    expect(board.locator(".drop-target")).to_have_count(0)
+    expect(column(board, "done").locator(".task")).to_have_count(2)
+
+
+def test_a_failed_drop_puts_the_card_back(board: Page) -> None:
+    open_project(board, "Payments API")
+    def refuse_changes(route: Route) -> None:
+        if route.request.method == "PATCH":
+            route.fulfill(status=403, json={"error": "not yours"})
+        else:
+            route.continue_()
+
+    board.route("**/api/tasks/*", refuse_changes)
+    task(board, "Retry failed webhook deliveries").drag_to(column(board, "done"))
+    expect(board.locator("#error")).to_have_text("not yours")
+    expect(column(board, "in_progress").locator(".task")).to_have_count(1)
+
+
 def test_filters(board: Page) -> None:
     open_project(board, "Payments API")
-    board.locator("#filter-status").select_option("done")
-    expect(tasks(board)).to_have_text([re.compile("Rotate the sandbox API keys")])
-    board.locator("#filter-status").select_option("")
     board.locator("#filter-tag").select_option("backend")
     expect(tasks(board)).to_have_count(2)
     board.locator("#filter-overdue").check()
@@ -117,7 +168,7 @@ def test_search_highlights_matches_ignoring_case(board: Page) -> None:
 
 def test_export_downloads_the_filtered_csv(board: Page) -> None:
     open_project(board, "Payments API")
-    board.locator("#filter-status").select_option("done")
+    board.locator("#filter-tag").select_option("security")
     expect(tasks(board)).to_have_count(1)
     with board.expect_download() as download:
         board.locator("#export").click()
@@ -134,6 +185,11 @@ def test_only_owner_or_assignee_gets_the_buttons(page: Page) -> None:
     theirs = task(page, "Retry failed webhook deliveries")
     expect(theirs).to_be_visible()
     expect(theirs.get_by_role("button")).to_have_count(0)
+    # Nor can it be dragged.
+    expect(theirs).to_have_attribute("draggable", "false")
+    theirs.drag_to(column(page, "done"))
+    expect(column(page, "in_progress").locator(".task")).to_have_count(1)
+    expect(column(page, "done").locator(".task")).to_have_count(1)
 
 
 def test_a_lost_session_returns_to_login(board: Page) -> None:

@@ -1,6 +1,6 @@
 # Taskboard
 
-A small team task tracker: a FastAPI JSON API over Postgres, and a React web UI. Team members log in, create projects, add tasks, assign them and track them from to do to done.
+A small team task tracker: a FastAPI JSON API over Postgres, and a React web UI. Team members log in, create projects, add tasks, assign them and move them across a kanban board from to do to done.
 
 This repository is a sandbox for Devin University demos. It is not a production service, and it holds no real data.
 

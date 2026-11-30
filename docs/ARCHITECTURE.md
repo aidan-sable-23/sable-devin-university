@@ -46,6 +46,7 @@ Routes and services signal failure by raising an error from `app/errors.py`; the
 
 - `frontend/` is a React and TypeScript app built by Vite into `app/static/` (not committed). The API serves `index.html` at `/` and the assets under `/static/`.
 - Three screens, chosen by the URL hash in `App.tsx`: `#/login` and `#/register` (`Auth.tsx`), and the board at `#/` (`Board.tsx`). A 401 from any call returns the user to the login screen.
+- The board is a kanban: one column per status (`todo`, `in_progress`, `done`), and dragging a card to another column sends `PATCH /api/tasks/<id>` with the new status. It uses the browser's native drag and drop, with no library. The card moves at once and the reload after the request confirms it or puts it back. The Start / Done / Reopen buttons do the same for keyboard and touch users, since native drag and drop works with neither. Order within a column is not stored.
 - `api.ts` is the only place that calls `fetch`; `types.ts` mirrors the API's JSON.
 - Colours are CSS variables in `styles.css`, with a second set under `prefers-color-scheme: dark`. New inputs, buttons and badges must use the variables so they follow the system setting.
 

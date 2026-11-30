@@ -4,7 +4,8 @@ import { highlight } from "./highlight";
 import type { Member, Priority, Project, Stats, Status, Task, TaskFilters } from "./types";
 
 const STATUS_LABEL: Record<Status, string> = { todo: "To do", in_progress: "In progress", done: "Done" };
-const NO_FILTERS: TaskFilters = { projectId: null, status: "", tag: "", overdue: false, q: "" };
+const STATUSES: Status[] = ["todo", "in_progress", "done"];
+const NO_FILTERS: TaskFilters = { projectId: null, tag: "", overdue: false, q: "" };
 
 interface Props {
   me: Member;
@@ -44,6 +45,9 @@ export function Board({ me, onLogout, onError }: Props) {
   const [assignee, setAssignee] = useState("");
   const [due, setDue] = useState("");
   const [tagText, setTagText] = useState("");
+  // The task being dragged, and the column it is over.
+  const [dragged, setDragged] = useState<Task | null>(null);
+  const [over, setOver] = useState<Status | null>(null);
 
   const fail = useCallback(
     (err: unknown) => {
@@ -128,6 +132,20 @@ export function Board({ me, onLogout, onError }: Props) {
       setDue("");
       setTagText("");
     });
+  }
+
+  function drop(status: Status): void {
+    const task = dragged;
+    setDragged(null);
+    setOver(null);
+    if (!task || task.status === status) return;
+    // Move the card at once; the reload after the write confirms it, or puts it back on an error.
+    setTasks((all) => all && all.map((t) => (t.id === task.id ? { ...t, status } : t)));
+    setError("");
+    api
+      .updateTask(task.id, { status })
+      .catch(fail)
+      .finally(() => setVersion((v) => v + 1));
   }
 
   const noProject = filters.projectId === null;
@@ -249,19 +267,6 @@ export function Board({ me, onLogout, onError }: Props) {
               onChange={(e) => setSearch(e.target.value)}
             />
             <label>
-              Status{" "}
-              <select
-                id="filter-status"
-                value={filters.status}
-                onChange={(e) => setFilters((f) => ({ ...f, status: e.target.value as Status | "" }))}
-              >
-                <option value="">All</option>
-                <option value="todo">To do</option>
-                <option value="in_progress">In progress</option>
-                <option value="done">Done</option>
-              </select>
-            </label>
-            <label>
               Tag{" "}
               <select
                 id="filter-tag"
@@ -296,11 +301,46 @@ export function Board({ me, onLogout, onError }: Props) {
             </p>
           )}
 
-          <ul id="tasks" className="tasks">
-            {(tasks ?? []).map((t) => (
-              <TaskRow key={t.id} task={t} me={me} members={members} query={filters.q} write={write} />
-            ))}
-          </ul>
+          <div id="tasks" className="columns">
+            {STATUSES.map((status) => {
+              const inColumn = (tasks ?? []).filter((t) => t.status === status);
+              return (
+                <section
+                  key={status}
+                  className={`column${dragged && dragged.status !== status && over === status ? " drop-target" : ""}`}
+                  data-status={status}
+                  aria-label={STATUS_LABEL[status]}
+                  onDragOver={(e) => {
+                    if (!dragged || dragged.status === status) return;
+                    e.preventDefault();
+                    setOver(status);
+                  }}
+                  onDragLeave={() => setOver((current) => (current === status ? null : current))}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    drop(status);
+                  }}
+                >
+                  <h3>
+                    {STATUS_LABEL[status]} <span className="count">{inColumn.length}</span>
+                  </h3>
+                  <ul className="tasks">
+                    {inColumn.map((t) => (
+                      <TaskCard
+                        key={t.id}
+                        task={t}
+                        me={me}
+                        members={members}
+                        query={filters.q}
+                        write={write}
+                        onDrag={setDragged}
+                      />
+                    ))}
+                  </ul>
+                </section>
+              );
+            })}
+          </div>
           {tasks?.length === 0 && (
             <p id="empty" className="empty">
               No tasks here yet.
@@ -312,44 +352,50 @@ export function Board({ me, onLogout, onError }: Props) {
   );
 }
 
-interface RowProps {
+interface CardProps {
   task: Task;
   me: Member;
   members: Member[];
   query: string;
   write: (work: () => Promise<unknown>) => void;
+  onDrag: (task: Task | null) => void;
 }
 
-function TaskRow({ task: t, me, members, query, write }: RowProps) {
+function TaskCard({ task: t, me, members, query, write, onDrag }: CardProps) {
   // Only a task's owner or assignee may change it; the API enforces the same rule.
   const mine = t.owner_id === null || me.id === t.owner_id || me.id === t.assignee_id;
   const who = members.find((m) => m.id === t.assignee_id);
   const setStatus = (status: Status) => () => write(() => api.updateTask(t.id, { status }));
-  const hasMeta = t.tags.length > 0 || t.due_date !== null || who !== undefined;
 
   return (
-    <li className={`task status-${t.status}${t.overdue ? " overdue" : ""}`} data-task-id={t.id}>
-      <div className="main">
-        <span className="title">{highlight(t.title, query)}</span>
-        {t.description && <span className="description">{highlight(t.description, query)}</span>}
-        {hasMeta && (
-          <span className="meta">
-            {t.tags.map((tag) => (
-              <span key={tag} className="badge tag">
-                {tag}
-              </span>
-            ))}
-            {t.due_date && (
-              <span className="badge due">
-                {t.overdue ? "Overdue" : "Due"} {t.due_date}
-              </span>
-            )}
-            {who && <span className="assignee">{who.name}</span>}
+    <li
+      className={`task status-${t.status}${t.overdue ? " overdue" : ""}${mine ? " draggable" : ""}`}
+      data-task-id={t.id}
+      draggable={mine}
+      onDragStart={(e) => {
+        e.dataTransfer.effectAllowed = "move";
+        e.dataTransfer.setData("text/plain", t.title);
+        onDrag(t);
+      }}
+      onDragEnd={() => onDrag(null)}
+    >
+      <span className="title">{highlight(t.title, query)}</span>
+      {t.description && <span className="description">{highlight(t.description, query)}</span>}
+      <span className="meta">
+        <span className={`badge priority-${t.priority}`}>{t.priority}</span>
+        {t.tags.map((tag) => (
+          <span key={tag} className="badge tag">
+            {tag}
+          </span>
+        ))}
+        {t.due_date && (
+          <span className="badge due">
+            {t.overdue ? "Overdue" : "Due"} {t.due_date}
           </span>
         )}
-      </div>
-      <span className={`badge priority-${t.priority}`}>{t.priority}</span>
-      <span className="status">{STATUS_LABEL[t.status]}</span>
+        {who && <span className="assignee">{who.name}</span>}
+      </span>
+      {/* The buttons do what dragging does, for keyboard and touch users. */}
       {mine && (
         <span className="actions">
           {t.status === "todo" && (

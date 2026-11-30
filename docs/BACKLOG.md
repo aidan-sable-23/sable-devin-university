@@ -8,6 +8,7 @@ Everything from the v1 backlog shipped in Taskboard v2. Follow-ups noticed along
 
 - **Login rate limiting.** Nothing slows down password guessing on `POST /api/auth/login`.
 - **Password reset.** A member who forgets their password has no way back in.
+- **Kanban polish.** Cards cannot be reordered within a column, and dragging does not work on touch screens (the buttons do).
 - **Require login.** Login is optional so that existing scripts keep working. Give the scripts credentials (or API tokens), then set `TASKBOARD_REQUIRE_LOGIN=1`; until then the owner-or-assignee rule does not bind callers without a session.
 - **Let script-added members log in.** A member added through `POST /api/members` has no password and cannot register with the same email.
 
