@@ -1,9 +1,10 @@
 from datetime import date, timedelta
 
 import pytest
+from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from tests.conftest import Json, MakeTask, Sql
+from tests.conftest import Json, MakeTask, Sql, register
 
 YESTERDAY = (date.today() - timedelta(days=2)).isoformat()
 NEXT_YEAR = (date.today() + timedelta(days=365)).isoformat()
@@ -295,6 +296,43 @@ def test_search_matches_title_and_description(client: TestClient, make_task: Mak
     page = client.get("/api/tasks?q=WEBHOOK").json()
     assert [t["title"] for t in page["items"]] == ["Fix the Webhook retries", "Docs"]
     assert page["total"] == 2
+
+
+def test_search_matches_tags(client: TestClient, make_task: MakeTask) -> None:
+    make_task("Rotate keys", tags=["Security", "ops"])
+    make_task("Unrelated", tags=["docs"])
+    assert titles(client, "?q=SECUR") == ["Rotate keys"]
+    assert titles(client, "?q=ops") == ["Rotate keys"]
+    # One tag has to contain the whole query; tags are not joined together.
+    assert titles(client, "?q=securityops") == []
+
+
+def test_search_matches_the_assignee_name(app: FastAPI, client: TestClient, make_task: MakeTask) -> None:
+    lena = register(TestClient(app), "Lena Großmann", "lena@example.com")
+    make_task("Review the copy", assignee_id=lena["id"])
+    make_task("Unassigned")
+    assert titles(client, "?q=lena") == ["Review the copy"]
+    assert titles(client, "?q=GROSSMANN") == ["Review the copy"]
+    # The owner's name is not searched, only the assignee's.
+    assert titles(client, "?q=priya") == []
+    # Reassigning changes what matches, with nothing to keep in sync.
+    task_id = client.get("/api/tasks?q=lena").json()["items"][0]["id"]
+    client.patch(f"/api/tasks/{task_id}", json={"assignee_id": None})
+    assert titles(client, "?q=lena") == []
+
+
+def test_search_reports_a_task_once(app: FastAPI, client: TestClient, make_task: MakeTask) -> None:
+    lena = register(TestClient(app), "Lena", "lena@example.com")
+    make_task("Lena's onboarding", description="for lena", tags=["lena", "lena-team"], assignee_id=lena["id"])
+    page = client.get("/api/tasks?q=lena").json()
+    assert page["total"] == 1 and len(page["items"]) == 1
+
+
+def test_search_applies_to_the_export(client: TestClient, make_task: MakeTask) -> None:
+    make_task("Rotate keys", tags=["security"])
+    make_task("Unrelated")
+    lines = client.get("/api/tasks/export.csv?q=security").text.strip().splitlines()
+    assert len(lines) == 2 and "Rotate keys" in lines[1]
 
 
 def test_search_folds_non_ascii_case(client: TestClient, make_task: MakeTask) -> None:

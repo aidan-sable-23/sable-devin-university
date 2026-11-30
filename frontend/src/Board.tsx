@@ -261,7 +261,7 @@ export function Board({ me, onLogout, onError }: Props) {
             <input
               id="search"
               type="search"
-              placeholder="Search tasks…"
+              placeholder="Search titles, tags, assignees…"
               aria-label="Search tasks"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -385,7 +385,7 @@ function TaskCard({ task: t, me, members, query, write, onDrag }: CardProps) {
         <span className={`badge priority-${t.priority}`}>{t.priority}</span>
         {t.tags.map((tag) => (
           <span key={tag} className="badge tag">
-            {tag}
+            {highlight(tag, query)}
           </span>
         ))}
         {t.due_date && (
@@ -393,7 +393,7 @@ function TaskCard({ task: t, me, members, query, write, onDrag }: CardProps) {
             {t.overdue ? "Overdue" : "Due"} {t.due_date}
           </span>
         )}
-        {who && <span className="assignee">{who.name}</span>}
+        {who && <span className="assignee">{highlight(who.name, query)}</span>}
       </span>
       {/* The buttons do what dragging does, for keyboard and touch users. */}
       {mine && (

@@ -89,7 +89,7 @@ Login is optional by default: a call without a session cookie works and is not t
 | POST | `/api/auth/login` | log in with `email` and `password` |
 | POST | `/api/auth/logout` | end the session |
 | GET | `/api/auth/me` | the logged-in member (always 401 without a session) |
-| GET | `/api/tasks` | list tasks; filters `project_id`, `status`, `assignee_id`, `tag`, `overdue`, `q` (search); `limit`, `offset`, `sort` |
+| GET | `/api/tasks` | list tasks; filters `project_id`, `status`, `assignee_id`, `tag`, `overdue`, `q` (search in title, description, tags and assignee name); `limit`, `offset`, `sort` |
 | POST | `/api/tasks` | create a task; a logged-in caller becomes its owner. Optional `due_date` (`YYYY-MM-DD`) and `tags` |
 | GET | `/api/tasks/<id>` | one task |
 | PATCH | `/api/tasks/<id>` | change `status`, `title`, `description`, `priority`, `assignee_id`, `due_date`, `tags` |

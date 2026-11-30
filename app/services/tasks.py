@@ -26,7 +26,7 @@ def today() -> date:
 
 
 def search_text(title: str, description: str) -> str:
-    """What search matches against. Postgres' lower() does not fold ß to ss; str.casefold does."""
+    """The title and description as search matches them. Postgres' lower() does not fold ß to ss; str.casefold does."""
     return f"{title}\n{description}".casefold()
 
 
@@ -60,9 +60,21 @@ def where(
         )
         params["tag"] = tag.casefold()
     if q:
-        clauses.append("position(CAST(:q AS text) IN t.search_text) > 0")
+        # Title and description (folded into search_text), tag names (stored folded) or the assignee's name.
+        clauses.append(
+            "(position(CAST(:q AS text) IN t.search_text) > 0"
+            " OR EXISTS (SELECT 1 FROM task_tags tt JOIN tags g ON g.id = tt.tag_id"
+            " WHERE tt.task_id = t.id AND position(CAST(:q AS text) IN g.name) > 0)"
+            " OR t.assignee_id = ANY(:q_members))"
+        )
         params["q"] = q.casefold()
+        params["q_members"] = _members_named(params["q"])
     return (f"WHERE {' AND '.join(clauses)}" if clauses else ""), params
+
+
+def _members_named(folded: str) -> list[int]:
+    """Ids of the members whose name contains ``folded``. Folded here: lower() does not fold ß to ss."""
+    return [m["id"] for m in db.rows("SELECT id, name FROM members") if folded in m["name"].casefold()]
 
 
 def _decorate(tasks: list[Row]) -> list[Row]:

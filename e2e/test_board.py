@@ -166,6 +166,17 @@ def test_search_highlights_matches_ignoring_case(board: Page) -> None:
     expect(board.locator("#tasks mark")).to_have_text("keyboard")
 
 
+def test_search_matches_tags_and_assignee_names(board: Page, color_scheme: str) -> None:
+    open_project(board, "Payments API")
+    board.locator("#search").fill("RELIAB")
+    expect(tasks(board)).to_have_text([re.compile("Retry failed webhook deliveries")])
+    expect(board.locator("#tasks .badge.tag mark")).to_have_text("reliab")
+    board.locator("#search").fill("lena")
+    expect(tasks(board)).to_have_text([re.compile("Document the refunds endpoint")])
+    expect(board.locator("#tasks .assignee mark")).to_have_text("Lena")
+    assert_themed(board, color_scheme, ["#search", ".task"], "board-search")
+
+
 def test_export_downloads_the_filtered_csv(board: Page) -> None:
     open_project(board, "Payments API")
     board.locator("#filter-tag").select_option("security")
