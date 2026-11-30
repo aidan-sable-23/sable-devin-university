@@ -45,17 +45,6 @@ class TaskIn(BaseModel):
         return value
 
 
-class TaskPatch(BaseModel):
-    title: Optional[constr(strip_whitespace=True, min_length=1, max_length=200)] = None
-    description: Optional[str] = None
-    status: Optional[str] = None
-    priority: Optional[str] = None
-    assignee_id: Optional[int] = None
-
-    class Config:
-        extra = "forbid"
-
-
 class TaskQuery(BaseModel):
     """Query-string filters for GET /api/tasks."""
 

@@ -1,6 +1,6 @@
 from flask import Blueprint, Response, jsonify, request
 
-from app.models import TaskIn, TaskPatch, TaskQuery, validate
+from app.models import TaskIn, TaskQuery, validate
 from app.services import export, projects, tasks
 
 bp = Blueprint("tasks", __name__, url_prefix="/api/tasks")
@@ -34,16 +34,6 @@ def get_task(task_id):
     if task is None:
         return jsonify({"error": "not found"}), 404
     return jsonify(task)
-
-
-@bp.patch("/<int:task_id>")
-def update_task(task_id):
-    if tasks.get_task(task_id) is None:
-        return jsonify({"error": "not found"}), 404
-    body, errors = validate(TaskPatch, request.get_json(silent=True))
-    if errors:
-        return jsonify({"errors": errors}), 400
-    return jsonify(tasks.update_task(task_id, body.dict(exclude_unset=True)))
 
 
 @bp.post("/<int:task_id>/start")
