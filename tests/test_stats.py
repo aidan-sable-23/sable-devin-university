@@ -1,19 +1,33 @@
-def test_empty_board(client):
-    board = client.get("/api/stats").get_json()["board"]
-    assert board == {"total": 0, "todo": 0, "in_progress": 0, "done": 0, "completion_rate": 0.0}
+from fastapi.testclient import TestClient
+
+from tests.conftest import Json, MakeTask
 
 
-def test_board_counts(client, make_task):
+def test_empty_board(client: TestClient) -> None:
+    board = client.get("/api/stats").json()["board"]
+    assert board == {"total": 0, "todo": 0, "in_progress": 0, "done": 0, "overdue": 0, "completion_rate": 0.0}
+
+
+def test_board_counts(client: TestClient, make_task: MakeTask) -> None:
     a = make_task("a")
-    make_task("b")
+    make_task("b", due_date="2000-01-01")
+    c = make_task("c")
     client.post(f"/api/tasks/{a['id']}/start")
-    board = client.get("/api/stats").get_json()["board"]
-    assert board["total"] == 2
-    assert board["in_progress"] == 1
-    assert board["todo"] == 1
+    client.patch(f"/api/tasks/{c['id']}", json={"status": "done"})
+    board = client.get("/api/stats").json()["board"]
+    assert board == {"total": 3, "todo": 1, "in_progress": 1, "done": 1, "overdue": 1, "completion_rate": 0.33}
 
 
-def test_workload_by_member(client, make_task, member):
+def test_board_counts_for_one_project(client: TestClient, make_task: MakeTask) -> None:
+    make_task()
+    other = client.post("/api/projects", json={"name": "Other"}).json()
+    assert client.get(f"/api/stats?project_id={other['id']}").json()["board"]["total"] == 0
+    assert client.get("/api/stats?project_id=abc").status_code == 400
+
+
+def test_workload_by_member(client: TestClient, make_task: MakeTask, member: Json) -> None:
     make_task("mine", assignee_id=member["id"])
-    workload = client.get("/api/stats").get_json()["workload"]
-    assert workload == [{"id": member["id"], "name": "Priya", "open_tasks": 1, "done_tasks": 0}]
+    done = make_task("finished", assignee_id=member["id"])
+    client.patch(f"/api/tasks/{done['id']}", json={"status": "done"})
+    workload = client.get("/api/stats").json()["workload"]
+    assert workload == [{"id": member["id"], "name": "Priya", "open_tasks": 1, "done_tasks": 1}]

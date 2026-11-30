@@ -1,53 +1,45 @@
-from flask import Blueprint, jsonify, request
+from typing import Annotated, Any
 
-from app.models import MemberIn, ProjectIn, validate
+from fastapi import APIRouter, Query
+
+from app.db import Row
+from app.errors import NotFound
+from app.models import MemberIn, ProjectIn, StatsQuery
 from app.services import projects, stats
 
-bp = Blueprint("projects", __name__, url_prefix="/api")
+router = APIRouter(prefix="/api", tags=["projects"])
 
 
-@bp.get("/projects")
-def list_projects():
-    return jsonify(projects.list_projects())
+@router.get("/projects")
+def list_projects() -> list[Row]:
+    return projects.list_projects()
 
 
-@bp.post("/projects")
-def create_project():
-    body, errors = validate(ProjectIn, request.get_json(silent=True))
-    if errors:
-        return jsonify({"errors": errors}), 400
-    try:
-        return jsonify(projects.create_project(**body.dict())), 201
-    except projects.Conflict as exc:
-        return jsonify({"error": str(exc)}), 409
+@router.post("/projects", status_code=201)
+def create_project(body: ProjectIn) -> Row:
+    return projects.create_project(body.name, body.description)
 
 
-@bp.get("/projects/<int:project_id>")
-def get_project(project_id):
+@router.get("/projects/{project_id}")
+def get_project(project_id: int) -> Row:
     project = projects.get_project(project_id)
     if project is None:
-        return jsonify({"error": "not found"}), 404
+        raise NotFound("not found")
     project["summary"] = stats.board_summary(project_id)
-    return jsonify(project)
+    return project
 
 
-@bp.get("/members")
-def list_members():
-    return jsonify(projects.list_members())
+@router.get("/members")
+def list_members() -> list[Row]:
+    return projects.list_members()
 
 
-@bp.post("/members")
-def create_member():
-    body, errors = validate(MemberIn, request.get_json(silent=True))
-    if errors:
-        return jsonify({"errors": errors}), 400
-    try:
-        return jsonify(projects.create_member(**body.dict())), 201
-    except projects.Conflict as exc:
-        return jsonify({"error": str(exc)}), 409
+@router.post("/members", status_code=201)
+def create_member(body: MemberIn) -> Row:
+    """Add a member without a password. They can be assigned tasks but cannot log in."""
+    return projects.create_member(body.name, body.email)
 
 
-@bp.get("/stats")
-def board_stats():
-    project_id = request.args.get("project_id", type=int)
-    return jsonify({"board": stats.board_summary(project_id), "workload": stats.workload_by_member()})
+@router.get("/stats")
+def board_stats(query: Annotated[StatsQuery, Query()]) -> dict[str, Any]:
+    return {"board": stats.board_summary(query.project_id), "workload": stats.workload_by_member()}

@@ -1,36 +1,41 @@
 """CSV export of tasks, used by GET /api/tasks/export.csv."""
 import csv
 import io
+from collections.abc import Iterable, Mapping
+from datetime import datetime
+from typing import Any
 
-from app.db import get_db
+from app import db
+from app.db import Row
+from app.services.tasks import where
 
-COLUMNS = ["id", "project", "title", "status", "priority", "assignee", "created_at", "completed_at"]
+COLUMNS = ["id", "project", "title", "status", "priority", "assignee", "due_date", "tags", "created_at", "completed_at"]
+
+# A cell starting with one of these is run as a formula by spreadsheet apps.
+FORMULA_PREFIXES = ("=", "+", "-", "@", "\t", "\r")
 
 
-def export_rows(project_id=None, status=None):
-    clauses, params = [], []
-    if project_id is not None:
-        clauses.append("t.project_id = ?")
-        params.append(project_id)
-    if status is not None:
-        clauses.append("t.status = ?")
-        params.append(status)
-    where = f"WHERE {' AND '.join(clauses)}" if clauses else ""
-    return get_db().execute(
+def export_rows(**filters: Any) -> list[Row]:
+    clause, params = where(**filters)
+    return db.rows(
         f"""
         SELECT t.id, p.name AS project, t.title, t.status, t.priority,
-               m.name AS assignee, t.created_at, t.completed_at
+               m.name AS assignee, t.due_date,
+               (SELECT string_agg(g.name, ', ' ORDER BY g.name)
+                  FROM task_tags tt JOIN tags g ON g.id = tt.tag_id
+                 WHERE tt.task_id = t.id) AS tags,
+               t.created_at, t.completed_at
         FROM tasks t
         JOIN projects p ON p.id = t.project_id
         LEFT JOIN members m ON m.id = t.assignee_id
-        {where}
+        {clause}
         ORDER BY t.id
         """,
         params,
-    ).fetchall()
+    )
 
 
-def to_csv(rows):
+def to_csv(rows: Iterable[Mapping[str, Any]]) -> str:
     buffer = io.StringIO()
     writer = csv.writer(buffer)
     writer.writerow(COLUMNS)
@@ -39,11 +44,10 @@ def to_csv(rows):
     return buffer.getvalue()
 
 
-def _cell(value):
+def _cell(value: object) -> str:
     if value is None:
         return ""
-    text = str(value)
-    # Keep spreadsheet apps from treating a cell as a formula.
-    if text[:1] in ("=", "+", "-", "@"):
+    text = value.isoformat(timespec="seconds") if isinstance(value, datetime) else str(value)
+    if text.startswith(FORMULA_PREFIXES):
         return "'" + text
     return text

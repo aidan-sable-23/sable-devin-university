@@ -1,0 +1,156 @@
+/* The theme follows the system setting unless the header toggle picks one (data-theme on <html>). */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f7f7f5, #131316);
+  --panel: light-dark(#ffffff, #1d1d22);
+  --field: light-dark(#ffffff, #26262c);
+  --text: light-dark(#1d1d1f, #ececf0);
+  --muted: light-dark(#6b6b70, #a0a0aa);
+  --line: light-dark(#d9d9d4, #3a3a43);
+  --accent: light-dark(#2f5bea, #7c9cff);
+  --on-accent: light-dark(#ffffff, #10131f);
+  --badge: light-dark(#f1f1ee, #2e2e36);
+  --high: light-dark(#c2410c, #fb923c);
+  --medium: light-dark(#a16207, #facc15);
+  --low: light-dark(#4d7c0f, #a3e635);
+  --danger: light-dark(#b91c1c, #f87171);
+  --mark: light-dark(#fde68a, #854d0e);
+  --hover: light-dark(#ecece8, #2a2a31);
+}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font: 15px/1.45 -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+a { color: var(--accent); }
+mark { background: var(--mark); color: var(--text); border-radius: 2px; }
+
+input, select, button {
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--field);
+  color: var(--text);
+  font: inherit;
+}
+input::placeholder { color: var(--muted); }
+input[type="checkbox"] { padding: 0; accent-color: var(--accent); }
+button { cursor: pointer; }
+button:hover { background: var(--hover); }
+button:disabled, input:disabled, select:disabled { opacity: .55; cursor: not-allowed; }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+button.danger { color: var(--danger); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+.error {
+  margin: 12px 0;
+  padding: 8px 10px;
+  border: 1px solid var(--danger);
+  border-radius: 6px;
+  color: var(--danger);
+  background: var(--panel);
+}
+[hidden] { display: none !important; }
+
+/* Login and sign-up */
+.auth {
+  max-width: 360px;
+  margin: 10vh auto;
+  padding: 24px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.auth h1 { margin: 0; font-size: 20px; }
+.auth h2 { margin: 4px 0 16px; font-size: 15px; font-weight: 400; color: var(--muted); }
+.auth-form { display: grid; gap: 6px; }
+.auth-form label { margin-top: 8px; font-size: 13px; color: var(--muted); }
+.auth-form button { margin-top: 14px; }
+.hint, .switch { color: var(--muted); font-size: 13px; margin: 4px 0 0; }
+.switch { margin-top: 16px; }
+
+/* Board */
+.topbar {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 24px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+.topbar h1 { margin: 0; font-size: 20px; }
+.summary { color: var(--muted); flex: 1; text-align: right; }
+.user { display: flex; align-items: baseline; gap: 10px; }
+.theme { padding: 4px 6px; font-size: 13px; }
+.auth-theme { position: absolute; top: 16px; right: 24px; }
+
+.layout {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  gap: 24px;
+  padding: 24px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.sidebar h2 { font-size: 13px; text-transform: uppercase; color: var(--muted); letter-spacing: .04em; }
+.projects { list-style: none; padding: 0; margin: 0 0 12px; }
+.projects button { width: 100%; text-align: left; border-color: transparent; background: transparent; }
+.projects button.active, .projects button:hover { background: var(--panel); border-color: var(--line); }
+.new-project { display: flex; gap: 6px; }
+.new-project input { flex: 1; min-width: 0; }
+
+.board { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; min-width: 0; }
+
+.new-task { display: flex; flex-wrap: wrap; gap: 8px; }
+.new-task #task-title { flex: 1 1 220px; }
+.new-task #task-tags { flex: 1 1 160px; }
+
+.filters { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 16px 0 8px; color: var(--muted); }
+.filters #search { flex: 1 1 180px; }
+.filters .check { display: flex; align-items: center; gap: 4px; }
+.export { margin-left: auto; }
+
+/* Kanban: one column per status. */
+.columns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: start; }
+.column { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px; min-height: 120px; }
+.column.drop-target { outline: 2px dashed var(--accent); outline-offset: -2px; }
+.column h3 { margin: 0 0 8px; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.column .count { font-weight: 400; }
+.tasks { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.task {
+  display: grid;
+  gap: 6px;
+  padding: 10px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.task.draggable { cursor: grab; }
+.task .title { overflow-wrap: anywhere; }
+.task.status-done .title { color: var(--muted); text-decoration: line-through; }
+.description, .assignee { color: var(--muted); font-size: 13px; }
+.meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.actions button { padding: 4px 10px; }
+
+.badge { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--badge); color: var(--text); }
+.priority-high { color: var(--high); }
+.priority-medium { color: var(--medium); }
+.priority-low { color: var(--low); }
+.task.overdue .due { color: var(--danger); border: 1px solid var(--danger); }
+
+.empty { color: var(--muted); text-align: center; padding: 24px 0; }
+
+@media (max-width: 720px) {
+  .layout { grid-template-columns: 1fr; }
+  .columns { grid-template-columns: 1fr; }
+}
