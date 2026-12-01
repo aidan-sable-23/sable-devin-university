@@ -16,8 +16,13 @@ def get_db() -> sqlite3.Connection:
         conn = sqlite3.connect(current_app.config["DATABASE"])
         conn.row_factory = sqlite3.Row
         conn.execute("PRAGMA foreign_keys = ON")
+        conn.create_function("casefold", 1, _casefold, deterministic=True)
         g.db = conn
     return g.db
+
+
+def _casefold(value):
+    return value.casefold() if isinstance(value, str) else value
 
 
 def close_db(_exc=None) -> None:

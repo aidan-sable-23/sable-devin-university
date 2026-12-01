@@ -1,4 +1,4 @@
-const state = { projects: [], projectId: null, status: "" };
+const state = { projects: [], projectId: null, status: "", search: "" };
 
 const $ = (sel) => document.querySelector(sel);
 
@@ -79,6 +79,7 @@ async function refresh() {
   const params = new URLSearchParams();
   if (state.projectId) params.set("project_id", state.projectId);
   if (state.status) params.set("status", state.status);
+  if (state.search) params.set("q", state.search);
   const [taskPage, stats] = await Promise.all([
     api(`/api/tasks?${params}`),
     api(`/api/stats${state.projectId ? `?project_id=${state.projectId}` : ""}`),
@@ -107,6 +108,15 @@ $("#new-task").addEventListener("submit", async (event) => {
 $("#filter-status").addEventListener("change", async (event) => {
   state.status = event.target.value;
   await refresh();
+});
+
+let searchTimer;
+$("#filter-search").addEventListener("input", (event) => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(async () => {
+    state.search = event.target.value.trim();
+    await refresh();
+  }, 250);
 });
 
 (async function init() {
