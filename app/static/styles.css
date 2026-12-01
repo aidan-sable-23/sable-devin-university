@@ -8,6 +8,22 @@
   --high: #c2410c;
   --medium: #a16207;
   --low: #4d7c0f;
+  --badge-bg: #f1f1ee;
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --bg: #16161a;
+  --panel: #1f1f24;
+  --text: #ececf1;
+  --muted: #9a9aa3;
+  --line: #34343b;
+  --accent: #5b7fff;
+  --high: #fb923c;
+  --medium: #facc15;
+  --low: #a3e635;
+  --badge-bg: #2c2c33;
+  color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
@@ -29,7 +45,7 @@ body {
 }
 
 .topbar h1 { margin: 0; font-size: 20px; }
-.summary { color: var(--muted); }
+.summary { color: var(--muted); margin-left: auto; margin-right: 16px; }
 
 .layout {
   display: grid;
@@ -49,6 +65,7 @@ body {
   border: 0;
   border-radius: 6px;
   background: transparent;
+  color: inherit;
   font: inherit;
   cursor: pointer;
 }
@@ -62,6 +79,8 @@ body {
   padding: 8px 10px;
   border: 1px solid var(--line);
   border-radius: 6px;
+  background: var(--panel);
+  color: var(--text);
   font: inherit;
 }
 
@@ -70,6 +89,7 @@ button {
   border: 1px solid var(--line);
   border-radius: 6px;
   background: var(--panel);
+  color: var(--text);
   font: inherit;
   cursor: pointer;
 }
@@ -89,7 +109,7 @@ button {
 .task.status-done .title { color: var(--muted); text-decoration: line-through; }
 .status { color: var(--muted); font-size: 13px; }
 
-.badge { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: #f1f1ee; }
+.badge { font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--badge-bg); }
 .priority-high { color: var(--high); }
 .priority-medium { color: var(--medium); }
 .priority-low { color: var(--low); }
