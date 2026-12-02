@@ -18,6 +18,16 @@
  */
 apply plugin: 'io.spring.dependency-management'
 
+// Groovy 4 (org.apache.groovy, needed by rest-assured 5) declares that it provides the same capability as Groovy 3
+// (org.codehaus.groovy, pulled in by ical4j). Where both end up on one classpath, use the newer one.
+configurations.all {
+    resolutionStrategy.capabilitiesResolution.all {
+        if (it.capability.group == 'org.codehaus.groovy') {
+            it.selectHighestVersion()
+        }
+    }
+}
+
 // Configuration for the dependency management plugin
 // https://github.com/spring-gradle-plugins/dependency-management-plugin
 dependencyManagement {
