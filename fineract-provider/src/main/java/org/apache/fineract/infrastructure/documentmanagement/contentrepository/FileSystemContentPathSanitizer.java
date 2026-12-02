@@ -23,7 +23,6 @@ import java.io.BufferedInputStream;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.regex.Pattern;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.io.FilenameUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -34,24 +33,32 @@ import org.apache.tika.io.TikaInputStream;
 import org.apache.tika.metadata.Metadata;
 import org.apache.tika.parser.AutoDetectParser;
 import org.apache.tika.sax.BodyContentHandler;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 @Slf4j
-@RequiredArgsConstructor
 @Component
 public class FileSystemContentPathSanitizer implements ContentPathSanitizer {
 
     private static Pattern OVERWRITE_SIBLING_IMAGE = Pattern.compile(".*\\.\\./+[0-9]+/+.*");
 
-    @Value("${fineract.content.regex-whitelist-enabled}")
-    private boolean isRegexWhitelistEnabled;
-    @Value("${fineract.content.regex-whitelist}")
-    private List<String> regexWhitelist;
-    @Value("${fineract.content.mime-whitelist-enabled}")
-    private boolean isMimeWhitelistEnabled;
-    @Value("${fineract.content.mime-whitelist}")
-    private List<String> mimeWhitelist;
+    private final boolean isRegexWhitelistEnabled;
+    private final List<String> regexWhitelist;
+    private final boolean isMimeWhitelistEnabled;
+    private final List<String> mimeWhitelist;
+
+    @Autowired
+    public FileSystemContentPathSanitizer(@Value("${fineract.content.regex-whitelist-enabled}") final boolean isRegexWhitelistEnabled,
+            @Value("${fineract.content.regex-whitelist}") final List<String> regexWhitelist,
+            @Value("${fineract.content.mime-whitelist-enabled}") final boolean isMimeWhitelistEnabled,
+            @Value("${fineract.content.mime-whitelist}") final List<String> mimeWhitelist) {
+        this.isRegexWhitelistEnabled = isRegexWhitelistEnabled;
+        this.regexWhitelist = regexWhitelist;
+        this.isMimeWhitelistEnabled = isMimeWhitelistEnabled;
+        this.mimeWhitelist = mimeWhitelist;
+    }
+
     private List<Pattern> regexWhitelistPatterns;
 
     @PostConstruct

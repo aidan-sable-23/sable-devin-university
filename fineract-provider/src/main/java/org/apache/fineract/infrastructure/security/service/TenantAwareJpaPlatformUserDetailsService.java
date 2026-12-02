@@ -34,8 +34,12 @@ import org.springframework.stereotype.Service;
 @Service("userDetailsService")
 public class TenantAwareJpaPlatformUserDetailsService implements PlatformUserDetailsService {
 
+    private final PlatformUserRepository platformUserRepository;
+
     @Autowired
-    private PlatformUserRepository platformUserRepository;
+    public TenantAwareJpaPlatformUserDetailsService(final PlatformUserRepository platformUserRepository) {
+        this.platformUserRepository = platformUserRepository;
+    }
 
     @Override
     @Cacheable(value = "usersByUsername", key = "T(org.apache.fineract.infrastructure.core.service.ThreadLocalContextUtil).getTenant().getTenantIdentifier().concat(#username+'ubu')")

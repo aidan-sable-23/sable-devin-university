@@ -41,7 +41,6 @@ import org.apache.fineract.notification.service.NotificationReadPlatformService;
 import org.apache.fineract.useradministration.domain.AppUser;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -69,30 +68,34 @@ public class TenantAwareBasicAuthenticationFilter extends BasicAuthenticationFil
     private static boolean firstRequestProcessed = false;
     private static final Logger LOG = LoggerFactory.getLogger(TenantAwareBasicAuthenticationFilter.class);
 
-    @Autowired
-    private ToApiJsonSerializer<PlatformRequestLog> toApiJsonSerializer;
+    private final ToApiJsonSerializer<PlatformRequestLog> toApiJsonSerializer;
 
-    @Autowired
-    private ConfigurationDomainService configurationDomainService;
+    private final ConfigurationDomainService configurationDomainService;
 
-    @Autowired
-    private CacheWritePlatformService cacheWritePlatformService;
+    private final CacheWritePlatformService cacheWritePlatformService;
 
-    @Autowired
-    private NotificationReadPlatformService notificationReadPlatformService;
+    private final NotificationReadPlatformService notificationReadPlatformService;
 
-    @Autowired
-    private BasicAuthTenantDetailsService basicAuthTenantDetailsService;
+    private final BasicAuthTenantDetailsService basicAuthTenantDetailsService;
 
-    @Autowired
-    private BusinessDateReadPlatformService businessDateReadPlatformService;
+    private final BusinessDateReadPlatformService businessDateReadPlatformService;
 
     private final String tenantRequestHeader = "Fineract-Platform-TenantId";
     private final boolean exceptionIfHeaderMissing = true;
 
     public TenantAwareBasicAuthenticationFilter(final AuthenticationManager authenticationManager,
-            final AuthenticationEntryPoint authenticationEntryPoint) {
+            final AuthenticationEntryPoint authenticationEntryPoint, final ToApiJsonSerializer<PlatformRequestLog> toApiJsonSerializer,
+            final ConfigurationDomainService configurationDomainService, final CacheWritePlatformService cacheWritePlatformService,
+            final NotificationReadPlatformService notificationReadPlatformService,
+            final BasicAuthTenantDetailsService basicAuthTenantDetailsService,
+            final BusinessDateReadPlatformService businessDateReadPlatformService) {
         super(authenticationManager, authenticationEntryPoint);
+        this.toApiJsonSerializer = toApiJsonSerializer;
+        this.configurationDomainService = configurationDomainService;
+        this.cacheWritePlatformService = cacheWritePlatformService;
+        this.notificationReadPlatformService = notificationReadPlatformService;
+        this.basicAuthTenantDetailsService = basicAuthTenantDetailsService;
+        this.businessDateReadPlatformService = businessDateReadPlatformService;
     }
 
     @Override

@@ -66,8 +66,7 @@ import org.springframework.stereotype.Component;
 @Tag(name = "Authentication HTTP Basic", description = "An API capability that allows client applications to verify authentication details using HTTP Basic Authentication.")
 public class AuthenticationApiResource {
 
-    @Value("${fineract.security.2fa.enabled}")
-    private boolean twoFactorEnabled;
+    private final boolean twoFactorEnabled;
 
     public static class AuthenticateRequest {
 
@@ -85,7 +84,9 @@ public class AuthenticationApiResource {
             @Qualifier("customAuthenticationProvider") final DaoAuthenticationProvider customAuthenticationProvider,
             final ToApiJsonSerializer<AuthenticatedUserData> apiJsonSerializerService,
             final SpringSecurityPlatformSecurityContext springSecurityPlatformSecurityContext,
-            ClientReadPlatformService aClientReadPlatformService) {
+            ClientReadPlatformService aClientReadPlatformService,
+            @Value("${fineract.security.2fa.enabled}") final boolean twoFactorEnabled) {
+        this.twoFactorEnabled = twoFactorEnabled;
         this.customAuthenticationProvider = customAuthenticationProvider;
         this.apiJsonSerializerService = apiJsonSerializerService;
         this.springSecurityPlatformSecurityContext = springSecurityPlatformSecurityContext;

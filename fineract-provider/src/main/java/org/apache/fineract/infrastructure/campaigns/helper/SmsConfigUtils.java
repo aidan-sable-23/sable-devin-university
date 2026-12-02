@@ -36,8 +36,12 @@ import org.springframework.stereotype.Component;
 @Component
 public class SmsConfigUtils {
 
+    private final ExternalServicesPropertiesReadPlatformService propertiesReadPlatformService;
+
     @Autowired
-    private ExternalServicesPropertiesReadPlatformService propertiesReadPlatformService;
+    public SmsConfigUtils(final ExternalServicesPropertiesReadPlatformService propertiesReadPlatformService) {
+        this.propertiesReadPlatformService = propertiesReadPlatformService;
+    }
 
     // This method will return uri and HttpEntry objects with keys as uri and
     // entity

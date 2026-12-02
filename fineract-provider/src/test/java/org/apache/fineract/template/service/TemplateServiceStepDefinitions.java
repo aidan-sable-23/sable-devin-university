@@ -38,15 +38,16 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 public class TemplateServiceStepDefinitions implements En {
 
-    @Autowired
-    private TemplateMergeService tms;
+    private final TemplateMergeService tms;
     private String template;
 
     private Map<String, Object> data;
 
     private String result;
 
-    public TemplateServiceStepDefinitions() {
+    @Autowired
+    public TemplateServiceStepDefinitions(final TemplateMergeService tms) {
+        this.tms = tms;
         Given("/^A mustache template file (.*)$/", (String file) -> {
             template = IOUtils.resourceToString("templates/" + file, StandardCharsets.UTF_8,
                     TemplateServiceStepDefinitions.class.getClassLoader());

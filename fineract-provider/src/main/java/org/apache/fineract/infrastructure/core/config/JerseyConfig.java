@@ -37,13 +37,14 @@ public class JerseyConfig extends ResourceConfig {
 
     private static final Logger LOG = LoggerFactory.getLogger(JerseyConfig.class);
 
-    JerseyConfig() {
+    private final ApplicationContext appCtx;
+
+    @Autowired
+    JerseyConfig(final ApplicationContext appCtx) {
+        this.appCtx = appCtx;
         register(org.glassfish.jersey.media.multipart.MultiPartFeature.class);
         property(ServerProperties.WADL_FEATURE_DISABLE, true);
     }
-
-    @Autowired
-    ApplicationContext appCtx;
 
     @PostConstruct
     public void setup() {

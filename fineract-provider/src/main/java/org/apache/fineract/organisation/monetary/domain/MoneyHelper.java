@@ -35,8 +35,12 @@ public class MoneyHelper {
 
     private static ConfigurationDomainService staticConfigurationDomainService;
 
+    private final ConfigurationDomainService configurationDomainService;
+
     @Autowired
-    private ConfigurationDomainService configurationDomainService;
+    public MoneyHelper(final ConfigurationDomainService configurationDomainService) {
+        this.configurationDomainService = configurationDomainService;
+    }
 
     @PostConstruct
     // This is a hack, but fixing this is not trivial, because some @Entity

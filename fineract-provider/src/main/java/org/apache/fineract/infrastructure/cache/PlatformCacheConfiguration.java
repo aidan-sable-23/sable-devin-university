@@ -30,8 +30,12 @@ import org.springframework.context.annotation.Configuration;
 @EnableCaching
 public class PlatformCacheConfiguration implements CachingConfigurer {
 
+    private final RuntimeDelegatingCacheManager delegatingCacheManager;
+
     @Autowired
-    private RuntimeDelegatingCacheManager delegatingCacheManager;
+    public PlatformCacheConfiguration(final RuntimeDelegatingCacheManager delegatingCacheManager) {
+        this.delegatingCacheManager = delegatingCacheManager;
+    }
 
     @Bean
     @Override

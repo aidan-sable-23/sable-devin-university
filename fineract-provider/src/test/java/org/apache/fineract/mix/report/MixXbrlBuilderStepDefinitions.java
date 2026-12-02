@@ -38,9 +38,9 @@ import org.mockito.ArgumentMatchers;
 
 public class MixXbrlBuilderStepDefinitions implements En {
 
-    private NamespaceReadPlatformServiceImpl readNamespaceService;
+    private final NamespaceReadPlatformServiceImpl readNamespaceService = mock(NamespaceReadPlatformServiceImpl.class);
 
-    private final XBRLBuilder xbrlBuilder = new XBRLBuilder();
+    private final XBRLBuilder xbrlBuilder = new XBRLBuilder(readNamespaceService);
 
     private Date start;
 
@@ -55,7 +55,6 @@ public class MixXbrlBuilderStepDefinitions implements En {
     public MixXbrlBuilderStepDefinitions() {
         Given("/^The XBRL input parameters start date (.*), end date (.*), currency (.*), taxonomy (.*) and sample (.*)$/",
                 (String start, String end, String currency, String taxonomy, String sample) -> {
-                    readNamespaceService = mock(NamespaceReadPlatformServiceImpl.class);
                     lenient().when(this.readNamespaceService.retrieveNamespaceByPrefix(ArgumentMatchers.anyString()))
                             .thenReturn(new NamespaceData(1L, "mockedprefix", "mockedurl"));
 

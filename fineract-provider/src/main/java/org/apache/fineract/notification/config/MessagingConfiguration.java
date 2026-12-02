@@ -40,11 +40,15 @@ import org.springframework.jms.listener.DefaultMessageListenerContainer;
 @Conditional(EnableFineractEventsCondition.class)
 public class MessagingConfiguration {
 
-    @Autowired
-    private Environment env;
+    private final Environment env;
+
+    private final NotificationEventListener notificationEventListener;
 
     @Autowired
-    private NotificationEventListener notificationEventListener;
+    public MessagingConfiguration(final Environment env, final NotificationEventListener notificationEventListener) {
+        this.env = env;
+        this.notificationEventListener = notificationEventListener;
+    }
 
     @Bean
     public Logger loggerBean() {

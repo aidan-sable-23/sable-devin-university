@@ -44,8 +44,12 @@ public class JpaTemplateDomainService implements TemplateDomainService {
     private static final String PROPERTY_ENTITY = "entity";
     private static final String PROPERTY_TYPE = "type";
 
+    private final TemplateRepository templateRepository;
+
     @Autowired
-    private TemplateRepository templateRepository;
+    public JpaTemplateDomainService(final TemplateRepository templateRepository) {
+        this.templateRepository = templateRepository;
+    }
 
     @Override
     public List<Template> getAll() {

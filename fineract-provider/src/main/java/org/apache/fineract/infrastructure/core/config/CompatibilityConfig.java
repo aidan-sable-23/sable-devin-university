@@ -39,8 +39,12 @@ public class CompatibilityConfig {
 
     private static final Logger LOG = LoggerFactory.getLogger(CompatibilityConfig.class);
 
+    private final ApplicationContext context;
+
     @Autowired
-    ApplicationContext context;
+    public CompatibilityConfig(final ApplicationContext context) {
+        this.context = context;
+    }
 
     @PostConstruct
     public void init() {

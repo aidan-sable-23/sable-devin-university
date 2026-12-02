@@ -62,12 +62,13 @@ public class UserDetailsApiResource {
     private final ToApiJsonSerializer<AuthenticatedOauthUserData> apiJsonSerializerService;
     private final SpringSecurityPlatformSecurityContext springSecurityPlatformSecurityContext;
 
-    @Value("${fineract.security.2fa.enabled}")
-    private boolean twoFactorEnabled;
+    private final boolean twoFactorEnabled;
 
     @Autowired
     public UserDetailsApiResource(final ToApiJsonSerializer<AuthenticatedOauthUserData> apiJsonSerializerService,
-            final SpringSecurityPlatformSecurityContext springSecurityPlatformSecurityContext) {
+            final SpringSecurityPlatformSecurityContext springSecurityPlatformSecurityContext,
+            @Value("${fineract.security.2fa.enabled}") final boolean twoFactorEnabled) {
+        this.twoFactorEnabled = twoFactorEnabled;
         this.apiJsonSerializerService = apiJsonSerializerService;
         this.springSecurityPlatformSecurityContext = springSecurityPlatformSecurityContext;
     }

@@ -69,17 +69,23 @@ import org.springframework.security.web.util.matcher.RequestMatcher;
 @EnableMethodSecurity
 public class OAuth2SecurityConfig {
 
-    @Autowired
-    private TwoFactorAuthenticationFilter twoFactorAuthenticationFilter;
+    private final TwoFactorAuthenticationFilter twoFactorAuthenticationFilter;
+
+    private final TenantAwareTenantIdentifierFilter tenantAwareTenantIdentifierFilter;
+
+    private final TenantAwareJpaPlatformUserDetailsService userDetailsService;
+
+    private final ServerProperties serverProperties;
 
     @Autowired
-    private TenantAwareTenantIdentifierFilter tenantAwareTenantIdentifierFilter;
-
-    @Autowired
-    private TenantAwareJpaPlatformUserDetailsService userDetailsService;
-
-    @Autowired
-    private ServerProperties serverProperties;
+    public OAuth2SecurityConfig(final TwoFactorAuthenticationFilter twoFactorAuthenticationFilter,
+            final TenantAwareTenantIdentifierFilter tenantAwareTenantIdentifierFilter,
+            final TenantAwareJpaPlatformUserDetailsService userDetailsService, final ServerProperties serverProperties) {
+        this.twoFactorAuthenticationFilter = twoFactorAuthenticationFilter;
+        this.tenantAwareTenantIdentifierFilter = tenantAwareTenantIdentifierFilter;
+        this.userDetailsService = userDetailsService;
+        this.serverProperties = serverProperties;
+    }
 
     private static final JwtGrantedAuthoritiesConverter jwtGrantedAuthoritiesConverter = new JwtGrantedAuthoritiesConverter();
 

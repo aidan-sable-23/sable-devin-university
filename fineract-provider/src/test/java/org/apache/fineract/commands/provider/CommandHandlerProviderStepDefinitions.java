@@ -28,14 +28,15 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 public class CommandHandlerProviderStepDefinitions implements En {
 
-    @Autowired
-    private CommandHandlerProvider commandHandlerProvider;
+    private final CommandHandlerProvider commandHandlerProvider;
 
     private NewCommandSourceHandler commandHandler;
 
     private CommandProcessingResult result;
 
-    public CommandHandlerProviderStepDefinitions() {
+    @Autowired
+    public CommandHandlerProviderStepDefinitions(final CommandHandlerProvider commandHandlerProvider) {
+        this.commandHandlerProvider = commandHandlerProvider;
         Given("/^A command handler for entity (.*) and action (.*)$/", (String entity, String action) -> {
             this.commandHandler = this.commandHandlerProvider.getHandler(entity, action);
         });

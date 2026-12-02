@@ -47,8 +47,7 @@ public class LiquibaseStepDefinitions implements En {
     private TenantDataSourceFactory tenantDataSourceFactory;
     private TenantDetailsService tenantDetailsService;
     private TenantDatabaseStateVerifier databaseStateVerifier;
-    @Autowired
-    private FineractProperties fineractProperties;
+    private final FineractProperties fineractProperties;
     private ExtendedSpringLiquibaseFactory liquibaseFactory;
     private ExtendedSpringLiquibase initialTenantStoreLiquibase;
     private ExtendedSpringLiquibase tenantStoreLiquibase;
@@ -61,7 +60,9 @@ public class LiquibaseStepDefinitions implements En {
     private SchemaUpgradeNeededException executionException;
     private DataSource defaultTenantDataSource;
 
-    public LiquibaseStepDefinitions() {
+    @Autowired
+    public LiquibaseStepDefinitions(final FineractProperties fineractProperties) {
+        this.fineractProperties = fineractProperties;
         Given("Liquibase is disabled with a default tenant", () -> {
             initializeLiquibase(false);
         });

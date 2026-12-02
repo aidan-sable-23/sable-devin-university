@@ -31,8 +31,12 @@ import org.springframework.stereotype.Component;
 @Component
 public class RoutingDataSourceServiceFactory {
 
+    private final ApplicationContext applicationContext;
+
     @Autowired
-    private ApplicationContext applicationContext;
+    public RoutingDataSourceServiceFactory(final ApplicationContext applicationContext) {
+        this.applicationContext = applicationContext;
+    }
 
     public RoutingDataSourceService determineDataSourceService() {
         String serviceName = "tomcatJdbcDataSourcePerTenantService";

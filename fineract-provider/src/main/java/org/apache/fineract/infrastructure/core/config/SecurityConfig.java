@@ -23,10 +23,17 @@ import static org.springframework.security.authorization.AuthenticatedAuthorizat
 import static org.springframework.security.authorization.AuthorityAuthorizationManager.hasAuthority;
 import static org.springframework.security.authorization.AuthorizationManagers.allOf;
 
+import org.apache.fineract.infrastructure.businessdate.service.BusinessDateReadPlatformService;
+import org.apache.fineract.infrastructure.cache.service.CacheWritePlatformService;
+import org.apache.fineract.infrastructure.configuration.domain.ConfigurationDomainService;
+import org.apache.fineract.infrastructure.core.serialization.ToApiJsonSerializer;
 import org.apache.fineract.infrastructure.instancemode.filter.FineractInstanceModeApiFilter;
+import org.apache.fineract.infrastructure.security.data.PlatformRequestLog;
 import org.apache.fineract.infrastructure.security.filter.TenantAwareBasicAuthenticationFilter;
 import org.apache.fineract.infrastructure.security.filter.TwoFactorAuthenticationFilter;
+import org.apache.fineract.infrastructure.security.service.BasicAuthTenantDetailsService;
 import org.apache.fineract.infrastructure.security.service.TenantAwareJpaPlatformUserDetailsService;
+import org.apache.fineract.notification.service.NotificationReadPlatformService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.autoconfigure.web.ServerProperties;
@@ -54,23 +61,31 @@ import org.springframework.security.web.util.matcher.RequestMatcher;
 @EnableMethodSecurity
 public class SecurityConfig {
 
-    @Autowired
-    private TenantAwareJpaPlatformUserDetailsService userDetailsService;
+    private final TenantAwareJpaPlatformUserDetailsService userDetailsService;
+
+    private final TwoFactorAuthenticationFilter twoFactorAuthenticationFilter;
+
+    private final FineractInstanceModeApiFilter fineractInstanceModeApiFilter;
+
+    private final FineractProperties fineractProperties;
+
+    private final ServerProperties serverProperties;
 
     @Autowired
-    private TwoFactorAuthenticationFilter twoFactorAuthenticationFilter;
-
-    @Autowired
-    private FineractInstanceModeApiFilter fineractInstanceModeApiFilter;
-
-    @Autowired
-    private FineractProperties fineractProperties;
-
-    @Autowired
-    private ServerProperties serverProperties;
+    public SecurityConfig(final TenantAwareJpaPlatformUserDetailsService userDetailsService,
+            final TwoFactorAuthenticationFilter twoFactorAuthenticationFilter,
+            final FineractInstanceModeApiFilter fineractInstanceModeApiFilter, final FineractProperties fineractProperties,
+            final ServerProperties serverProperties) {
+        this.userDetailsService = userDetailsService;
+        this.twoFactorAuthenticationFilter = twoFactorAuthenticationFilter;
+        this.fineractInstanceModeApiFilter = fineractInstanceModeApiFilter;
+        this.fineractProperties = fineractProperties;
+        this.serverProperties = serverProperties;
+    }
 
     @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain filterChain(HttpSecurity http, TenantAwareBasicAuthenticationFilter tenantAwareBasicAuthenticationFilter)
+            throws Exception {
         http //
                 .securityMatcher(pathMatcher("/api/**")) //
                 .csrf(csrf -> csrf.disable()) // NOSONAR only creating a service that is used by non-browser clients
@@ -89,7 +104,7 @@ public class SecurityConfig {
                 .httpBasic(basic -> basic.authenticationEntryPoint(basicAuthenticationEntryPoint())) //
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)) //
                 .addFilterAfter(fineractInstanceModeApiFilter, SecurityContextHolderFilter.class) //
-                .addFilterAfter(tenantAwareBasicAuthenticationFilter(), FineractInstanceModeApiFilter.class) //
+                .addFilterAfter(tenantAwareBasicAuthenticationFilter, FineractInstanceModeApiFilter.class) //
                 .addFilterAfter(twoFactorAuthenticationFilter, BasicAuthenticationFilter.class); //
 
         if (serverProperties.getSsl().isEnabled()) {
@@ -99,8 +114,14 @@ public class SecurityConfig {
     }
 
     @Bean
-    public TenantAwareBasicAuthenticationFilter tenantAwareBasicAuthenticationFilter() throws Exception {
-        return new TenantAwareBasicAuthenticationFilter(authenticationManager(), basicAuthenticationEntryPoint());
+    public TenantAwareBasicAuthenticationFilter tenantAwareBasicAuthenticationFilter(
+            ToApiJsonSerializer<PlatformRequestLog> toApiJsonSerializer, ConfigurationDomainService configurationDomainService,
+            CacheWritePlatformService cacheWritePlatformService, NotificationReadPlatformService notificationReadPlatformService,
+            BasicAuthTenantDetailsService basicAuthTenantDetailsService, BusinessDateReadPlatformService businessDateReadPlatformService)
+            throws Exception {
+        return new TenantAwareBasicAuthenticationFilter(authenticationManager(), basicAuthenticationEntryPoint(), toApiJsonSerializer,
+                configurationDomainService, cacheWritePlatformService, notificationReadPlatformService, basicAuthTenantDetailsService,
+                businessDateReadPlatformService);
     }
 
     @Bean
@@ -138,10 +159,10 @@ public class SecurityConfig {
     }
 
     @Bean
-    public FilterRegistrationBean<TenantAwareBasicAuthenticationFilter> tenantAwareBasicAuthenticationFilterRegistration()
-            throws Exception {
+    public FilterRegistrationBean<TenantAwareBasicAuthenticationFilter> tenantAwareBasicAuthenticationFilterRegistration(
+            TenantAwareBasicAuthenticationFilter tenantAwareBasicAuthenticationFilter) throws Exception {
         FilterRegistrationBean<TenantAwareBasicAuthenticationFilter> registration = new FilterRegistrationBean<TenantAwareBasicAuthenticationFilter>(
-                tenantAwareBasicAuthenticationFilter());
+                tenantAwareBasicAuthenticationFilter);
         registration.setEnabled(false);
         return registration;
     }
