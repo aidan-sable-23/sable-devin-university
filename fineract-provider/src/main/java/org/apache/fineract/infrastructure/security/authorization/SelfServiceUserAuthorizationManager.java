@@ -16,24 +16,26 @@
  * specific language governing permissions and limitations
  * under the License.
  */
-package org.apache.fineract.infrastructure.security.vote;
+package org.apache.fineract.infrastructure.security.authorization;
 
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.function.Supplier;
 import org.apache.fineract.useradministration.domain.AppUser;
 import org.springframework.security.authorization.AuthorizationDecision;
+import org.springframework.security.authorization.AuthorizationManager;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.web.access.intercept.RequestAuthorizationContext;
 import org.springframework.security.web.util.UrlUtils;
 
 /**
- * Denies self service users access to non self service APIs and vice versa. Use it as an
- * {@link org.springframework.security.authorization.AuthorizationManager} via the method reference
- * {@code new SelfServiceUserAccessVote()::vote}.
+ * Denies self service users access to non self service APIs and vice versa.
  */
-public class SelfServiceUserAccessVote {
+public class SelfServiceUserAuthorizationManager implements AuthorizationManager<RequestAuthorizationContext> {
 
-    public AuthorizationDecision vote(final Supplier<Authentication> authentication, final RequestAuthorizationContext context) {
+    // check() is still the abstract method of AuthorizationManager in Spring Security 6.5
+    @SuppressWarnings("deprecation")
+    @Override
+    public AuthorizationDecision check(final Supplier<Authentication> authentication, final RequestAuthorizationContext context) {
         final HttpServletRequest request = context.getRequest();
         if (!"OPTIONS".equalsIgnoreCase(request.getMethod())) {
             // the cast is intentional: as before, a principal that is not an AppUser is rejected with an error

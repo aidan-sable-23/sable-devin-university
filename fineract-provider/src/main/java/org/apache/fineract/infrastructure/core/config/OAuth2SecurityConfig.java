@@ -27,11 +27,11 @@ import jakarta.servlet.Filter;
 import java.util.Collection;
 import java.util.List;
 import org.apache.fineract.infrastructure.core.exceptionmapper.OAuth2ExceptionEntryPoint;
+import org.apache.fineract.infrastructure.security.authorization.SelfServiceUserAuthorizationManager;
 import org.apache.fineract.infrastructure.security.data.FineractJwtAuthenticationToken;
 import org.apache.fineract.infrastructure.security.filter.TenantAwareTenantIdentifierFilter;
 import org.apache.fineract.infrastructure.security.filter.TwoFactorAuthenticationFilter;
 import org.apache.fineract.infrastructure.security.service.TenantAwareJpaPlatformUserDetailsService;
-import org.apache.fineract.infrastructure.security.vote.SelfServiceUserAccessVote;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.autoconfigure.web.ServerProperties;
@@ -138,7 +138,7 @@ public class OAuth2SecurityConfig {
      */
     private static AuthorizationManager<RequestAuthorizationContext> selfServiceAware(
             AuthorizationManager<RequestAuthorizationContext> manager) {
-        return allOf(manager, new SelfServiceUserAccessVote()::vote);
+        return allOf(manager, new SelfServiceUserAuthorizationManager());
     }
 
     private static RequestMatcher pathMatcher(String pattern) {
