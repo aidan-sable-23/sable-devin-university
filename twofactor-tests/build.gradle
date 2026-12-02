@@ -31,6 +31,21 @@ apply from: 'dependencies.gradle'
 // enable when all tests are migrated
 tasks.cucumber.onlyIf {false}
 
+// GreenMail 2.1 advertises STARTTLS and the mail client verifies the server certificate and host name, so the
+// test SMTP server gets a certificate issued for localhost that the application JVM trusts
+def smtpTlsKeystore = layout.buildDirectory.file('greenmail/smtp-localhost.p12')
+def smtpTlsKeystorePassword = 'changeit'
+
+tasks.register('generateSmtpTlsKeystore', Exec) {
+    outputs.file(smtpTlsKeystore)
+    doFirst {
+        smtpTlsKeystore.get().asFile.delete()
+    }
+    commandLine "${System.getProperty('java.home')}/bin/keytool", '-genkeypair', '-alias', 'greenmail', '-keyalg', 'RSA', '-keysize', '2048',
+            '-validity', '30', '-dname', 'CN=localhost', '-ext', 'SAN=dns:localhost,ip:127.0.0.1', '-storetype', 'PKCS12',
+            '-keystore', smtpTlsKeystore.get().asFile.path, '-storepass', smtpTlsKeystorePassword
+}
+
 cargo {
     containerId "tomcat10x"
 
@@ -56,6 +71,7 @@ cargo {
             } else {
                 jvmArgs += '-Dspring.datasource.hikari.driverClassName=org.mariadb.jdbc.Driver -Dspring.datasource.hikari.jdbcUrl=jdbc:mariadb://localhost:3306/fineract_tenants -Dspring.datasource.hikari.username=root -Dspring.datasource.hikari.password=mysql -Dfineract.tenant.host=localhost -Dfineract.tenant.port=3306 -Dfineract.tenant.username=root -Dfineract.tenant.password=mysql'
             }
+            jvmArgs += " -Djavax.net.ssl.trustStore=${smtpTlsKeystore.get().asFile.path} -Djavax.net.ssl.trustStorePassword=${smtpTlsKeystorePassword} -Djavax.net.ssl.trustStoreType=PKCS12"
             property 'cargo.start.jvmargs', jvmArgs
             property 'cargo.tomcat.connector.keystoreFile', file("$rootDir/fineract-provider/src/main/resources/keystore.jks")
             property 'cargo.tomcat.connector.keystorePass', 'openmf'
@@ -69,12 +85,14 @@ cargo {
     }
 }
 
-cargoRunLocal.dependsOn ':fineract-war:war'
-cargoStartLocal.dependsOn ':fineract-war:war'
+cargoRunLocal.dependsOn ':fineract-war:war', 'generateSmtpTlsKeystore'
+cargoStartLocal.dependsOn ':fineract-war:war', 'generateSmtpTlsKeystore'
 cargoStartLocal.mustRunAfter 'testClasses'
 
 test {
     dependsOn (cargoStartLocal)
+    systemProperty 'greenmail.tls.keystore.file', smtpTlsKeystore.get().asFile.path
+    systemProperty 'greenmail.tls.keystore.password', smtpTlsKeystorePassword
     finalizedBy cargoStopLocal
 }
 
