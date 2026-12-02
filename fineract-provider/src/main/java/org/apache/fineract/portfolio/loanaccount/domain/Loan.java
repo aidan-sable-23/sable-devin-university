@@ -23,6 +23,21 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Embedded;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OneToOne;
+import jakarta.persistence.OrderBy;
+import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
+import jakarta.persistence.UniqueConstraint;
+import jakarta.persistence.Version;
 import java.math.BigDecimal;
 import java.math.MathContext;
 import java.math.RoundingMode;
@@ -45,21 +60,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
-import javax.persistence.CascadeType;
-import javax.persistence.Column;
-import javax.persistence.Embedded;
-import javax.persistence.Entity;
-import javax.persistence.FetchType;
-import javax.persistence.JoinColumn;
-import javax.persistence.JoinTable;
-import javax.persistence.ManyToOne;
-import javax.persistence.OneToMany;
-import javax.persistence.OneToOne;
-import javax.persistence.OrderBy;
-import javax.persistence.Table;
-import javax.persistence.Transient;
-import javax.persistence.UniqueConstraint;
-import javax.persistence.Version;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.fineract.infrastructure.codes.domain.CodeValue;
 import org.apache.fineract.infrastructure.core.api.JsonCommand;
@@ -171,7 +171,7 @@ public class Loan extends AbstractAuditableWithUTCDateTimeCustom {
 
     @ManyToOne
     @JoinColumn(name = "group_id", nullable = true)
-    private Group group;
+    private Group owningGroup;
 
     @ManyToOne
     @JoinColumn(name = "glim_id", nullable = true)
@@ -470,7 +470,7 @@ public class Loan extends AbstractAuditableWithUTCDateTimeCustom {
             this.accountNumber = accountNo;
         }
         this.client = client;
-        this.group = group;
+        this.owningGroup = group;
         this.loanType = loanType;
         this.fund = fund;
         this.loanOfficer = loanOfficer;
@@ -1408,7 +1408,7 @@ public class Loan extends AbstractAuditableWithUTCDateTimeCustom {
         // FIXME: AA - We may require separate api command to move loan from one
         // group to another
         final String groupIdParamName = "groupId";
-        final Long groupId = this.group == null ? null : this.group.getId();
+        final Long groupId = this.owningGroup == null ? null : this.owningGroup.getId();
         if (command.isChangeInLongParameterNamed(groupIdParamName, groupId)) {
             final Long newValue = command.longValueOfParameterNamed(groupIdParamName);
             actualChanges.put(groupIdParamName, newValue);
@@ -1536,8 +1536,8 @@ public class Loan extends AbstractAuditableWithUTCDateTimeCustom {
                 throw new InvalidLoanStateTransitionException("submittal", "cannot.be.before.client.activation.date", errorMessage,
                         getSubmittedOnDate());
             }
-        } else if (!(this.group == null)) {
-            if (getSubmittedOnDate().isBefore(this.group.getActivationLocalDate())) {
+        } else if (!(this.owningGroup == null)) {
+            if (getSubmittedOnDate().isBefore(this.owningGroup.getActivationLocalDate())) {
                 final String errorMessage = "The date on which a loan is submitted cannot be earlier than groups's activation date.";
                 throw new InvalidLoanStateTransitionException("submittal", "cannot.be.before.group.activation.date", errorMessage,
                         getSubmittedOnDate());
@@ -2062,7 +2062,7 @@ public class Loan extends AbstractAuditableWithUTCDateTimeCustom {
 
         validateActivityNotBeforeClientOrGroupTransferDate(LoanEvent.LOAN_CREATED, submittedOn);
 
-        if (this.group != null && this.group.isActivatedAfter(submittedOn)) {
+        if (this.owningGroup != null && this.owningGroup.isActivatedAfter(submittedOn)) {
             final String errorMessage = "The date on which a loan is submitted cannot be earlier than groups's activation date.";
             throw new InvalidLoanStateTransitionException("submittal", "cannot.be.before.group.activation.date", errorMessage, submittedOn);
         }
@@ -4333,8 +4333,8 @@ public class Loan extends AbstractAuditableWithUTCDateTimeCustom {
 
     public Long getGroupId() {
         Long groupId = null;
-        if (this.group != null) {
-            groupId = this.group.getId();
+        if (this.owningGroup != null) {
+            groupId = this.owningGroup.getId();
         }
         return groupId;
     }
@@ -4352,7 +4352,7 @@ public class Loan extends AbstractAuditableWithUTCDateTimeCustom {
         if (this.client != null) {
             officeId = this.client.officeId();
         } else {
-            officeId = this.group.officeId();
+            officeId = this.owningGroup.officeId();
         }
         return officeId;
     }
@@ -4362,7 +4362,7 @@ public class Loan extends AbstractAuditableWithUTCDateTimeCustom {
         if (this.client != null) {
             office = this.client.getOffice();
         } else {
-            office = this.group.getOffice();
+            office = this.owningGroup.getOffice();
         }
         return office;
     }
@@ -4733,11 +4733,11 @@ public class Loan extends AbstractAuditableWithUTCDateTimeCustom {
     }
 
     public Group group() {
-        return this.group;
+        return this.owningGroup;
     }
 
     public void updateGroup(final Group newGroup) {
-        this.group = newGroup;
+        this.owningGroup = newGroup;
     }
 
     public Integer getCurrentLoanCounter() {
@@ -6402,7 +6402,7 @@ public class Loan extends AbstractAuditableWithUTCDateTimeCustom {
     }
 
     public Group getGroup() {
-        return group;
+        return owningGroup;
     }
 
     public LoanProduct getLoanProduct() {

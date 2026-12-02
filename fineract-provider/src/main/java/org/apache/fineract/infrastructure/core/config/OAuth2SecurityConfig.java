@@ -19,9 +19,11 @@
 
 package org.apache.fineract.infrastructure.core.config;
 
-import java.util.Arrays;
+import static org.springframework.security.authorization.AuthenticatedAuthorizationManager.fullyAuthenticated;
+import static org.springframework.security.authorization.AuthorityAuthorizationManager.hasAuthority;
+import static org.springframework.security.authorization.AuthorizationManagers.allOf;
+
 import java.util.Collection;
-import java.util.List;
 import org.apache.fineract.infrastructure.core.exceptionmapper.OAuth2ExceptionEntryPoint;
 import org.apache.fineract.infrastructure.security.data.FineractJwtAuthenticationToken;
 import org.apache.fineract.infrastructure.security.filter.TenantAwareTenantIdentifierFilter;
@@ -36,14 +38,10 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.convert.converter.Converter;
 import org.springframework.http.HttpMethod;
-import org.springframework.security.access.AccessDecisionManager;
-import org.springframework.security.access.AccessDecisionVoter;
-import org.springframework.security.access.vote.AuthenticatedVoter;
-import org.springframework.security.access.vote.RoleVoter;
-import org.springframework.security.access.vote.UnanimousBased;
-import org.springframework.security.config.annotation.method.configuration.EnableGlobalMethodSecurity;
+import org.springframework.security.authorization.AuthorizationDecision;
+import org.springframework.security.authorization.AuthorizationManager;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -55,14 +53,17 @@ import org.springframework.security.oauth2.core.OAuth2Error;
 import org.springframework.security.oauth2.core.OAuth2ErrorCodes;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
-import org.springframework.security.web.access.expression.WebExpressionVoter;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.intercept.RequestAuthorizationContext;
 import org.springframework.security.web.authentication.www.BasicAuthenticationFilter;
-import org.springframework.security.web.context.SecurityContextPersistenceFilter;
+import org.springframework.security.web.context.SecurityContextHolderFilter;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import org.springframework.security.web.util.matcher.RequestMatcher;
 
 @Configuration
 @ConditionalOnProperty("fineract.security.oauth.enabled")
-@EnableGlobalMethodSecurity(prePostEnabled = true)
-public class OAuth2SecurityConfig extends WebSecurityConfigurerAdapter {
+@EnableMethodSecurity
+public class OAuth2SecurityConfig {
 
     @Autowired
     private TwoFactorAuthenticationFilter twoFactorAuthenticationFilter;
@@ -78,34 +79,55 @@ public class OAuth2SecurityConfig extends WebSecurityConfigurerAdapter {
 
     private static final JwtGrantedAuthoritiesConverter jwtGrantedAuthoritiesConverter = new JwtGrantedAuthoritiesConverter();
 
-    @Override
-    protected void configure(HttpSecurity http) throws Exception {
-
+    @Bean
+    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http //
-                .csrf().disable() // NOSONAR only creating a service that is used by non-browser clients
-                .antMatcher("/api/**").authorizeRequests() //
-                .antMatchers(HttpMethod.OPTIONS, "/api/**").permitAll() //
-                .antMatchers(HttpMethod.POST, "/api/*/echo").permitAll() //
-                .antMatchers(HttpMethod.POST, "/api/*/authentication").permitAll() //
-                .antMatchers(HttpMethod.POST, "/api/*/self/authentication").permitAll() //
-                .antMatchers(HttpMethod.POST, "/api/*/self/registration").permitAll() //
-                .antMatchers(HttpMethod.POST, "/api/*/self/registration/user").permitAll() //
-                .antMatchers(HttpMethod.POST, "/api/*/twofactor/validate").fullyAuthenticated() //
-                .antMatchers("/api/*/twofactor").fullyAuthenticated() //
-                .antMatchers("/api/**").access("isFullyAuthenticated() and hasAuthority('TWOFACTOR_AUTHENTICATED')") //
-                .accessDecisionManager(accessDecisionManager()).and() //
-                .exceptionHandling().authenticationEntryPoint(new OAuth2ExceptionEntryPoint()).and()
+                .securityMatcher(pathMatcher("/api/**")) //
+                .csrf(csrf -> csrf.disable()) // NOSONAR only creating a service that is used by non-browser clients
+                .authorizeHttpRequests(auth -> auth //
+                        .requestMatchers(pathMatcher(HttpMethod.OPTIONS, "/api/**")).access(selfServiceAware(permitAll())) //
+                        .requestMatchers(pathMatcher(HttpMethod.POST, "/api/*/echo")).access(selfServiceAware(permitAll())) //
+                        .requestMatchers(pathMatcher(HttpMethod.POST, "/api/*/authentication")).access(selfServiceAware(permitAll())) //
+                        .requestMatchers(pathMatcher(HttpMethod.POST, "/api/*/self/authentication")).access(selfServiceAware(permitAll())) //
+                        .requestMatchers(pathMatcher(HttpMethod.POST, "/api/*/self/registration")).access(selfServiceAware(permitAll())) //
+                        .requestMatchers(pathMatcher(HttpMethod.POST, "/api/*/self/registration/user"))
+                        .access(selfServiceAware(permitAll())) //
+                        .requestMatchers(pathMatcher(HttpMethod.POST, "/api/*/twofactor/validate"))
+                        .access(selfServiceAware(fullyAuthenticated())) //
+                        .requestMatchers(pathMatcher("/api/*/twofactor")).access(selfServiceAware(fullyAuthenticated())) //
+                        .requestMatchers(pathMatcher("/api/**"))
+                        .access(selfServiceAware(allOf(fullyAuthenticated(), hasAuthority("TWOFACTOR_AUTHENTICATED"))))) //
+                .exceptionHandling(exceptions -> exceptions.authenticationEntryPoint(new OAuth2ExceptionEntryPoint())) //
                 .oauth2ResourceServer(oauth2 -> oauth2.jwt(jwt -> jwt.jwtAuthenticationConverter(authenticationConverter()))
                         .authenticationEntryPoint(new OAuth2ExceptionEntryPoint())) //
-                .sessionManagement() //
-                .sessionCreationPolicy(SessionCreationPolicy.STATELESS) //
-                .and() //
-                .addFilterAfter(tenantAwareTenantIdentifierFilter, SecurityContextPersistenceFilter.class) //
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)) //
+                .addFilterAfter(tenantAwareTenantIdentifierFilter, SecurityContextHolderFilter.class) //
                 .addFilterAfter(twoFactorAuthenticationFilter, BasicAuthenticationFilter.class); //
 
         if (serverProperties.getSsl().isEnabled()) {
-            http.requiresChannel(channel -> channel.antMatchers("/api/**").requiresSecure());
+            http.redirectToHttps(https -> https.requestMatchers(pathMatcher("/api/**")));
         }
+        return http.build();
+    }
+
+    private static AuthorizationManager<RequestAuthorizationContext> permitAll() {
+        return (authentication, context) -> new AuthorizationDecision(true);
+    }
+
+    /**
+     * All rules have to pass unanimously: the given one and the self service user check.
+     */
+    private static AuthorizationManager<RequestAuthorizationContext> selfServiceAware(
+            AuthorizationManager<RequestAuthorizationContext> manager) {
+        return allOf(manager, new SelfServiceUserAccessVote()::vote);
+    }
+
+    private static RequestMatcher pathMatcher(String pattern) {
+        return PathPatternRequestMatcher.withDefaults().matcher(pattern);
+    }
+
+    private static RequestMatcher pathMatcher(HttpMethod method, String pattern) {
+        return PathPatternRequestMatcher.withDefaults().matcher(method, pattern);
     }
 
     @Bean
@@ -124,14 +146,6 @@ public class OAuth2SecurityConfig extends WebSecurityConfigurerAdapter {
                 throw new OAuth2AuthenticationException(new OAuth2Error(OAuth2ErrorCodes.INVALID_TOKEN), ex);
             }
         };
-    }
-
-    @Bean
-    public AccessDecisionManager accessDecisionManager() {
-        List<AccessDecisionVoter<? extends Object>> decisionVoters = Arrays.asList(new RoleVoter(), new AuthenticatedVoter(),
-                new WebExpressionVoter(), new SelfServiceUserAccessVote());
-
-        return new UnanimousBased(decisionVoters);
     }
 
     @Bean

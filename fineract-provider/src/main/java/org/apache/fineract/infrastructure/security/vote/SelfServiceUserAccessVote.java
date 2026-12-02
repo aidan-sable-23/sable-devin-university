@@ -18,44 +18,37 @@
  */
 package org.apache.fineract.infrastructure.security.vote;
 
-import java.util.Collection;
+import jakarta.servlet.http.HttpServletRequest;
+import java.util.function.Supplier;
 import org.apache.fineract.useradministration.domain.AppUser;
-import org.springframework.security.access.AccessDecisionVoter;
-import org.springframework.security.access.ConfigAttribute;
+import org.springframework.security.authorization.AuthorizationDecision;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.web.FilterInvocation;
+import org.springframework.security.web.access.intercept.RequestAuthorizationContext;
+import org.springframework.security.web.util.UrlUtils;
 
-public class SelfServiceUserAccessVote implements AccessDecisionVoter<FilterInvocation> {
+/**
+ * Denies self service users access to non self service APIs and vice versa. Use it as an
+ * {@link org.springframework.security.authorization.AuthorizationManager} via the method reference
+ * {@code new SelfServiceUserAccessVote()::vote}.
+ */
+public class SelfServiceUserAccessVote {
 
-    @Override
-    public boolean supports(@SuppressWarnings("unused") ConfigAttribute attribute) {
-        // This implementation supports any attribute, because it does not rely
-        // on it.
-        return true;
-    }
+    public AuthorizationDecision vote(final Supplier<Authentication> authentication, final RequestAuthorizationContext context) {
+        final HttpServletRequest request = context.getRequest();
+        if (!"OPTIONS".equalsIgnoreCase(request.getMethod())) {
+            final Authentication auth = authentication.get();
+            if (auth != null && auth.getPrincipal()instanceof AppUser user) {
+                String pathURL = UrlUtils.buildRequestUrl(request);
+                boolean isSelfServiceRequest = pathURL != null && pathURL.contains("/self/");
 
-    @Override
-    public boolean supports(Class<?> clazz) {
-        return FilterInvocation.class.isAssignableFrom(clazz);
-    }
+                boolean notAllowed = (isSelfServiceRequest && !user.isSelfServiceUser())
+                        || (!isSelfServiceRequest && user.isSelfServiceUser());
 
-    @Override
-    public int vote(final Authentication authentication, final FilterInvocation fi,
-            @SuppressWarnings("unused") final Collection<ConfigAttribute> attributes) {
-        if (!"OPTIONS".equalsIgnoreCase(fi.getHttpRequest().getMethod())) {
-            AppUser user = (AppUser) authentication.getPrincipal();
-
-            String pathURL = fi.getRequestUrl();
-            boolean isSelfServiceRequest = (pathURL != null && pathURL.contains("/self/"));
-
-            boolean notAllowed = ((isSelfServiceRequest && !user.isSelfServiceUser())
-                    || (!isSelfServiceRequest && user.isSelfServiceUser()));
-
-            if (notAllowed) {
-                return ACCESS_DENIED;
+                if (notAllowed) {
+                    return new AuthorizationDecision(false);
+                }
             }
         }
-        return ACCESS_GRANTED;
+        return new AuthorizationDecision(true);
     }
-
 }

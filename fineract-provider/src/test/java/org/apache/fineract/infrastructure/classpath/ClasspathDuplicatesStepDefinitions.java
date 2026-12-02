@@ -83,6 +83,7 @@ public class ClasspathDuplicatesStepDefinitions implements En {
 
     private boolean isHarmlessDuplicate(String resourcePath) {
         return resourcePath.equals("META-INF/MANIFEST.MF") || resourcePath.equals("META-INF/INDEX.LIST")
+                || resourcePath.equals("META-INF/COPYRIGHT") || resourcePath.equals("OSGI-INF/MANIFEST.MF")
                 || resourcePath.equals("META-INF/ORACLE_J.SF") || resourcePath.toUpperCase().startsWith("META-INF/ASL")
                 || resourcePath.toUpperCase().startsWith("META-INF/NOTICE") || resourcePath.toUpperCase().startsWith("META-INF/LICENSE")
                 || resourcePath.toUpperCase().startsWith("LICENSE") || resourcePath.toUpperCase().startsWith("LICENSE/NOTICE")
@@ -117,7 +118,7 @@ public class ClasspathDuplicatesStepDefinitions implements En {
                 // libinstrument.dylib (?) on Mac OS X
                 || resourcePath.contains("JavaLaunchHelper")
                 // javax.annotation is a big mess... :( E.g.
-                // javax.annotation.Resource (and some others)
+                // jakarta.annotation.Resource (and some others)
                 // are present both in rt.jar AND javax.annotation-api-1.3.2.jar
                 // and similar - BUT those
                 // JARs cannot just be excluded, because they contain some

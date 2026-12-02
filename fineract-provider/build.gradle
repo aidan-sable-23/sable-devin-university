@@ -63,18 +63,6 @@ task prepareInputYaml {
     }
 }
 
-resolve {
-    logging.captureStandardOutput LogLevel.INFO
-    outputFileName = 'fineract'
-    outputFormat = 'JSONANDYAML'
-    prettyPrint = false
-    classpath = sourceSets.main.runtimeClasspath
-    outputDir = file("${buildDir}/classes/java/main/static")
-    openApiFile = file("${buildDir}/tmp/swagger/fineract-input.yaml")
-    sortOutput = true
-    dependsOn(prepareInputYaml)
-}
-
 configurations {
     providedRuntime // needed for Spring Boot executable WAR
     providedCompile
@@ -94,9 +82,20 @@ configurations {
         exclude module: 'classworlds'
     }
     runtime
+    all {
+        // spring-jcl ships the commons-logging API and BVal is the Bean Validation provider
+        exclude group: 'commons-logging', module: 'commons-logging'
+        exclude group: 'org.hibernate.validator', module: 'hibernate-validator'
+    }
 }
 
 apply from: 'dependencies.gradle'
+
+// JDBC drivers for bootRun and the jib image
+dependencies {
+    implementation 'org.mariadb.jdbc:mariadb-java-client:2.7.6'
+    implementation 'org.postgresql:postgresql:42.4.0'
+}
 
 // Configuration for the modernizer plugin
 // https://github.com/andygoossens/gradle-modernizer-plugin
@@ -219,11 +218,6 @@ bootRun {
     jvmArgs = [
         "-Dspring.output.ansi.enabled=ALWAYS"
     ]
-
-    dependencies {
-        implementation 'org.mariadb.jdbc:mariadb-java-client:2.7.6'
-        implementation 'org.postgresql:postgresql:42.4.0'
-    }
 }
 
 springBoot {
@@ -233,9 +227,9 @@ springBoot {
 bootJar {
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     manifest {
-        attributes('Main-Class': 'org.springframework.boot.loader.PropertiesLauncher', 'Implementation-Title': 'Apache Fineract', 'Implementation-Version': project.version)
+        attributes('Main-Class': 'org.springframework.boot.loader.launch.PropertiesLauncher', 'Implementation-Title': 'Apache Fineract', 'Implementation-Version': project.version)
     }
-    classifier = ''
+    archiveClassifier = ''
     dependsOn resolve
 }
 
@@ -284,11 +278,6 @@ jib {
 
     allowInsecureRegistries = true
 
-    dependencies {
-        implementation 'org.mariadb.jdbc:mariadb-java-client:2.7.6'
-        implementation 'org.postgresql:postgresql:42.4.0'
-    }
-
     pluginExtensions {
         pluginExtension {
             implementation = 'com.google.cloud.tools.jib.gradle.extension.layerfilter.JibLayerFilterExtension'
@@ -328,7 +317,8 @@ tasks.jibDockerBuild.dependsOn(bootJar)
 // Configuration for git properties gradle plugin
 // https://github.com/n0mer/gradle-git-properties
 gitProperties {
-    gitPropertiesResourceDir = file("$buildDir/classes/java/main")
+    // the plugin registers this directory as a resource directory, so it must not be the resources output directory
+    gitPropertiesResourceDir = file("$buildDir/generated/git-properties")
     dateFormat = "yyyy-MM-dd'T'HH:mmZ"
     dateFormatTimeZone = "GMT"
     failOnNoGitDirectory = false
@@ -336,6 +326,28 @@ gitProperties {
 
 // make sure the generateGitProperties task always executes (even when git.properties is not changed)
 generateGitProperties.outputs.upToDateWhen { false }
+processResources.dependsOn generateGitProperties
+
+// The swagger plugin scans javax.ws.rs resources by default, the Jakarta flavour has to be requested explicitly
+dependencies {
+    swaggerDeps 'org.apache.commons:commons-lang3',
+            'io.swagger.core.v3:swagger-jaxrs2-jakarta',
+            'jakarta.ws.rs:jakarta.ws.rs-api',
+            'jakarta.servlet:jakarta.servlet-api'
+}
+
+// Keep this after every dependency declaration: the swagger plugin resolves its classpath when it is configured
+resolve {
+    logging.captureStandardOutput LogLevel.INFO
+    outputFileName = 'fineract'
+    outputFormat = 'JSONANDYAML'
+    prettyPrint = false
+    classpath = sourceSets.main.runtimeClasspath
+    outputDir = file("${buildDir}/classes/java/main/static")
+    openApiFile = file("${buildDir}/tmp/swagger/fineract-input.yaml")
+    sortOutput = true
+    dependsOn(prepareInputYaml)
+}
 
 // NOTE: Gradle suggested these dependencies
 jar.dependsOn resolve
@@ -345,4 +357,4 @@ checkstyleTest.dependsOn resolve
 rat.dependsOn prepareInputYaml
 spotbugsTest.dependsOn resolve
 compileTestJava.dependsOn ':fineract-client:processResources'
-bootJarMainClassName.dependsOn resolve
+resolveMainClassName.dependsOn resolve

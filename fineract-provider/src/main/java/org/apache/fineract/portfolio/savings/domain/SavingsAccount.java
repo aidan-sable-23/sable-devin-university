@@ -36,6 +36,24 @@ import static org.apache.fineract.portfolio.savings.SavingsApiConstants.withHold
 import static org.apache.fineract.portfolio.savings.SavingsApiConstants.withdrawalFeeForTransfersParamName;
 
 import com.google.gson.JsonArray;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.DiscriminatorColumn;
+import jakarta.persistence.DiscriminatorType;
+import jakarta.persistence.DiscriminatorValue;
+import jakarta.persistence.Embedded;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.Inheritance;
+import jakarta.persistence.InheritanceType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderBy;
+import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
+import jakarta.persistence.UniqueConstraint;
+import jakarta.persistence.Version;
 import java.math.BigDecimal;
 import java.math.MathContext;
 import java.time.LocalDate;
@@ -53,24 +71,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
-import javax.persistence.CascadeType;
-import javax.persistence.Column;
-import javax.persistence.DiscriminatorColumn;
-import javax.persistence.DiscriminatorType;
-import javax.persistence.DiscriminatorValue;
-import javax.persistence.Embedded;
-import javax.persistence.Entity;
-import javax.persistence.FetchType;
-import javax.persistence.Inheritance;
-import javax.persistence.InheritanceType;
-import javax.persistence.JoinColumn;
-import javax.persistence.ManyToOne;
-import javax.persistence.OneToMany;
-import javax.persistence.OrderBy;
-import javax.persistence.Table;
-import javax.persistence.Transient;
-import javax.persistence.UniqueConstraint;
-import javax.persistence.Version;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.fineract.infrastructure.configuration.domain.ConfigurationDomainService;
 import org.apache.fineract.infrastructure.core.api.JsonCommand;
@@ -149,7 +149,7 @@ public class SavingsAccount extends AbstractPersistableCustom {
 
     @ManyToOne(optional = true, fetch = FetchType.LAZY)
     @JoinColumn(name = "group_id", nullable = true)
-    protected Group group;
+    protected Group owningGroup;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "gsim_id", nullable = true)
@@ -394,7 +394,7 @@ public class SavingsAccount extends AbstractPersistableCustom {
             final BigDecimal minRequiredBalance, final BigDecimal maxAllowedLienLimit, final boolean lienAllowed,
             final BigDecimal nominalAnnualInterestRateOverdraft, final BigDecimal minOverdraftForInterestCalculation, boolean withHoldTax) {
         this.client = client;
-        this.group = group;
+        this.owningGroup = group;
         this.product = product;
         this.savingsOfficer = savingsOfficer;
         if (StringUtils.isBlank(accountNo)) {
@@ -1950,7 +1950,7 @@ public class SavingsAccount extends AbstractPersistableCustom {
     }
 
     public void update(final Group group) {
-        this.group = group;
+        this.owningGroup = group;
     }
 
     public void update(final SavingsProduct product) {
@@ -1991,8 +1991,8 @@ public class SavingsAccount extends AbstractPersistableCustom {
         Long officeId = null;
         if (this.client != null) {
             officeId = this.client.officeId();
-        } else if (this.group != null) {
-            officeId = this.group.officeId();
+        } else if (this.owningGroup != null) {
+            officeId = this.owningGroup.officeId();
         }
         return officeId;
     }
@@ -2001,8 +2001,8 @@ public class SavingsAccount extends AbstractPersistableCustom {
         Office office = null;
         if (this.client != null) {
             office = this.client.getOffice();
-        } else if (this.group != null) {
-            office = this.group.getOffice();
+        } else if (this.owningGroup != null) {
+            office = this.owningGroup.getOffice();
         }
         return office;
     }
@@ -2037,8 +2037,8 @@ public class SavingsAccount extends AbstractPersistableCustom {
 
     public Long groupId() {
         Long id = null;
-        if (this.group != null) {
-            id = this.group.getId();
+        if (this.owningGroup != null) {
+            id = this.owningGroup.getId();
         }
         return id;
     }
@@ -2238,9 +2238,10 @@ public class SavingsAccount extends AbstractPersistableCustom {
         if (this.client != null && this.client.isActivatedAfter(submittedOn)) {
             baseDataValidator.reset().parameter(SavingsApiConstants.submittedOnDateParamName).value(this.client.getActivationLocalDate())
                     .failWithCodeNoParameterAddedToErrorCode("cannot.be.before.client.activation.date");
-        } else if (this.group != null && this.group.isActivatedAfter(submittedOn)) {
+        } else if (this.owningGroup != null && this.owningGroup.isActivatedAfter(submittedOn)) {
 
-            baseDataValidator.reset().parameter(SavingsApiConstants.submittedOnDateParamName).value(this.group.getActivationLocalDate())
+            baseDataValidator.reset().parameter(SavingsApiConstants.submittedOnDateParamName)
+                    .value(this.owningGroup.getActivationLocalDate())
                     .failWithCodeNoParameterAddedToErrorCode("cannot.be.before.client.activation.date");
         }
 
@@ -2701,7 +2702,7 @@ public class SavingsAccount extends AbstractPersistableCustom {
             }
         }
 
-        if (this.group != null && this.group.isActivatedAfter(activationDate)) {
+        if (this.owningGroup != null && this.owningGroup.isActivatedAfter(activationDate)) {
             final DateTimeFormatter formatter = DateTimeFormatter.ofPattern(command.dateFormat()).withLocale(command.extractLocale());
             final String dateAsString = formatter.format(this.client.getActivationLocalDate());
             baseDataValidator.reset().parameter(SavingsApiConstants.activatedOnDateParamName).value(dateAsString)
@@ -2911,7 +2912,7 @@ public class SavingsAccount extends AbstractPersistableCustom {
     }
 
     public Group group() {
-        return this.group;
+        return this.owningGroup;
     }
 
     public boolean isWithdrawalFeeApplicableForTransfer() {
@@ -3568,8 +3569,8 @@ public class SavingsAccount extends AbstractPersistableCustom {
         transactions.size();
         charges.size();
         savingsOfficerHistory.size();
-        if (group != null) {
-            Office dummyOffice = group.getOffice();
+        if (owningGroup != null) {
+            Office dummyOffice = owningGroup.getOffice();
         } // Ensure lazy loading of group if set
     }
 

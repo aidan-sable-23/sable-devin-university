@@ -16,11 +16,17 @@
  * specific language governing permissions and limitations
  * under the License.
  */
+// rest-assured 5 (managed by Spring Boot 3) needs Groovy 4 (org.apache.groovy), which conflicts with
+// the Groovy 3 (org.codehaus.groovy) that ical4j pulls in through fineract-provider
+configurations.all {
+    exclude group: 'org.codehaus.groovy'
+}
+
 dependencies {
     // testCompile dependencies are ONLY used in src/test, not src/main.
     // Do NOT repeat dependencies which are ALREADY in implementation or runtimeOnly!
     //
-    tomcat 'org.apache.tomcat:tomcat:9.0.65@zip'
+    tomcat 'org.apache.tomcat:tomcat:10.1.55@zip'
     testImplementation( files("$rootDir/fineract-provider/build/classes/java/main/"),
             project(path: ':fineract-provider', configuration: 'runtimeElements'),
             'org.junit.jupiter:junit-jupiter-api',
