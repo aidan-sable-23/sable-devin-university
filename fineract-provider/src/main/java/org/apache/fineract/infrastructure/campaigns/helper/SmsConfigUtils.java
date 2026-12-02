@@ -21,6 +21,7 @@ package org.apache.fineract.infrastructure.campaigns.helper;
 import jakarta.ws.rs.core.UriBuilder;
 import java.net.URI;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import org.apache.fineract.infrastructure.campaigns.sms.constants.SmsCampaignConstants;
 import org.apache.fineract.infrastructure.campaigns.sms.data.MessageGatewayConfigurationData;
@@ -28,13 +29,20 @@ import org.apache.fineract.infrastructure.configuration.service.ExternalServices
 import org.apache.fineract.infrastructure.core.domain.FineractPlatformTenant;
 import org.apache.fineract.infrastructure.core.service.ThreadLocalContextUtil;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
+import org.springframework.web.client.RestClient;
 
 @Component
 public class SmsConfigUtils {
+
+    private final RestClient restClient = RestClient.builder().requestFactory(new SimpleClientHttpRequestFactory()).build();
 
     private final ExternalServicesPropertiesReadPlatformService propertiesReadPlatformService;
 
@@ -79,4 +87,25 @@ public class SmsConfigUtils {
         return httpRequestdetails;
     }
 
+    /**
+     * Sends the request built by {@link #getMessageGateWayRequestURI(String, String)} to the message gateway. Uses the
+     * same JDK {@code HttpURLConnection} transport and default timeouts as a plain {@code RestTemplate}; 4xx/5xx
+     * responses and I/O failures raise the same {@code RestClientException} subclasses.
+     */
+    public <T> ResponseEntity<T> exchange(final URI uri, final HttpMethod method, final HttpEntity<?> entity,
+            final ParameterizedTypeReference<T> responseType) {
+        final RestClient.RequestBodySpec request = this.restClient.method(method).uri(uri).headers(headers -> {
+            // RestTemplate derived the Accept header from the expected response type; RestClient does not
+            if (String.class.equals(responseType.getType())) {
+                headers.setAccept(List.of(MediaType.TEXT_PLAIN, MediaType.ALL));
+            } else {
+                headers.setAccept(List.of(MediaType.APPLICATION_JSON, new MediaType("application", "*+json")));
+            }
+            headers.putAll(entity.getHeaders());
+        });
+        if (entity.hasBody()) {
+            request.body(entity.getBody());
+        }
+        return request.retrieve().toEntity(responseType);
+    }
 }

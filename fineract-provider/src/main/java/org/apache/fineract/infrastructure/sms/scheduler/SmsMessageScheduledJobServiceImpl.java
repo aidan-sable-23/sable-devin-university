@@ -56,7 +56,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.client.RestTemplate;
 
 /**
  * Scheduled job services that send SMS messages and get delivery reports for the sent SMS messages
@@ -67,7 +66,6 @@ public class SmsMessageScheduledJobServiceImpl implements SmsMessageScheduledJob
 
     private final SmsMessageRepository smsMessageRepository;
     private final SmsReadPlatformService smsReadPlatformService;
-    private final RestTemplate restTemplate = new RestTemplate();
     private final SmsConfigUtils smsConfigUtils;
     private final NotificationSenderService notificationSenderService;
     private ExecutorService genericExecutorService;
@@ -151,9 +149,10 @@ public class SmsMessageScheduledJobServiceImpl implements SmsMessageScheduledJob
                 SmsMessageApiQueueResourceData.toJsonString(apiQueueResourceDatas));
         URI uri = (URI) hostConfig.get("uri");
         HttpEntity<?> entity = (HttpEntity<?>) hostConfig.get("entity");
-        ResponseEntity<String> responseOne = restTemplate.exchange(uri, HttpMethod.POST, entity, new ParameterizedTypeReference<String>() {
+        ResponseEntity<String> responseOne = this.smsConfigUtils.exchange(uri, HttpMethod.POST, entity,
+                new ParameterizedTypeReference<String>() {
 
-        });
+                });
         if (responseOne != null) {
             // String smsResponse = responseOne.getBody();
             if (!responseOne.getStatusCode().equals(HttpStatus.ACCEPTED)) {
@@ -244,8 +243,8 @@ public class SmsMessageScheduledJobServiceImpl implements SmsMessageScheduledJob
                             new Gson().toJson(smsMessageInternalIds.getPageItems()));
                     URI uri = (URI) hostConfig.get("uri");
                     HttpEntity<?> entity = (HttpEntity<?>) hostConfig.get("entity");
-                    ResponseEntity<Collection<SmsMessageDeliveryReportData>> responseOne = restTemplate.exchange(uri, HttpMethod.POST,
-                            entity, new ParameterizedTypeReference<Collection<SmsMessageDeliveryReportData>>() {
+                    ResponseEntity<Collection<SmsMessageDeliveryReportData>> responseOne = this.smsConfigUtils.exchange(uri,
+                            HttpMethod.POST, entity, new ParameterizedTypeReference<Collection<SmsMessageDeliveryReportData>>() {
 
                             });
 
@@ -259,28 +258,14 @@ public class SmsMessageScheduledJobServiceImpl implements SmsMessageScheduledJob
                             SmsMessage smsMessage = this.smsMessageRepository.findById(smsMessageDeliveryReportData.getId()).orElse(null);
                             Integer statusType = smsMessage.getStatusType();
 
-                            switch (deliveryStatus) {
-                                case 0:
-                                    statusType = SmsMessageStatusType.INVALID.getValue();
-                                break;
-                                case 150:
-                                    statusType = SmsMessageStatusType.WAITING_FOR_DELIVERY_REPORT.getValue();
-                                break;
-                                case 200:
-                                    statusType = SmsMessageStatusType.SENT.getValue();
-                                break;
-                                case 300:
-                                    statusType = SmsMessageStatusType.DELIVERED.getValue();
-                                break;
-
-                                case 400:
-                                    statusType = SmsMessageStatusType.FAILED.getValue();
-                                break;
-
-                                default:
-                                    statusType = smsMessage.getStatusType();
-                                break;
-                            }
+                            statusType = switch (deliveryStatus) {
+                                case 0 -> SmsMessageStatusType.INVALID.getValue();
+                                case 150 -> SmsMessageStatusType.WAITING_FOR_DELIVERY_REPORT.getValue();
+                                case 200 -> SmsMessageStatusType.SENT.getValue();
+                                case 300 -> SmsMessageStatusType.DELIVERED.getValue();
+                                case 400 -> SmsMessageStatusType.FAILED.getValue();
+                                default -> smsMessage.getStatusType();
+                            };
 
                             boolean statusChanged = !statusType.equals(smsMessage.getStatusType());
 
