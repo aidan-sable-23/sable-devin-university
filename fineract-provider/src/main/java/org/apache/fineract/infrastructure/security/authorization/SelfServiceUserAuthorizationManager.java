@@ -32,10 +32,15 @@ import org.springframework.security.web.util.UrlUtils;
  */
 public class SelfServiceUserAuthorizationManager implements AuthorizationManager<RequestAuthorizationContext> {
 
-    // check() is still the abstract method of AuthorizationManager in Spring Security 6.5
+    // check() is deprecated but still the abstract method of AuthorizationManager in Spring Security 6.5
     @SuppressWarnings("deprecation")
     @Override
     public AuthorizationDecision check(final Supplier<Authentication> authentication, final RequestAuthorizationContext context) {
+        return authorize(authentication, context);
+    }
+
+    @Override
+    public AuthorizationDecision authorize(final Supplier<Authentication> authentication, final RequestAuthorizationContext context) {
         final HttpServletRequest request = context.getRequest();
         if (!"OPTIONS".equalsIgnoreCase(request.getMethod())) {
             // the cast is intentional: as before, a principal that is not an AppUser is rejected with an error
