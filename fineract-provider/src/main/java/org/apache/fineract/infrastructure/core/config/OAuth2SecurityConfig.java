@@ -41,10 +41,11 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.core.convert.converter.Converter;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.InsufficientAuthenticationException;
-import org.springframework.security.authorization.AuthorizationDecision;
 import org.springframework.security.authorization.AuthorizationManager;
+import org.springframework.security.authorization.SingleResultAuthorizationManager;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -94,7 +95,8 @@ public class OAuth2SecurityConfig {
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http //
                 .securityMatcher(pathMatcher("/api/**")) //
-                .csrf(csrf -> csrf.disable()) // NOSONAR only creating a service that is used by non-browser clients
+                .csrf(AbstractHttpConfigurer::disable) // NOSONAR only creating a service that is used by non-browser
+                                                       // clients
                 .authorizeHttpRequests(auth -> auth //
                         .requestMatchers(pathMatcher(HttpMethod.OPTIONS, "/api/**")).access(selfServiceAware(permitAll())) //
                         .requestMatchers(pathMatcher(HttpMethod.POST, "/api/*/echo")).access(selfServiceAware(permitAll())) //
@@ -131,7 +133,7 @@ public class OAuth2SecurityConfig {
     }
 
     private static AuthorizationManager<RequestAuthorizationContext> permitAll() {
-        return (authentication, context) -> new AuthorizationDecision(true);
+        return SingleResultAuthorizationManager.permitAll();
     }
 
     /**

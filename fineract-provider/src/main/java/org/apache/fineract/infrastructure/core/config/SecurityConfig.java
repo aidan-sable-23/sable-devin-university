@@ -46,6 +46,7 @@ import org.springframework.security.authentication.ProviderManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -88,7 +89,8 @@ public class SecurityConfig {
             throws Exception {
         http //
                 .securityMatcher(pathMatcher("/api/**")) //
-                .csrf(csrf -> csrf.disable()) // NOSONAR only creating a service that is used by non-browser clients
+                .csrf(AbstractHttpConfigurer::disable) // NOSONAR only creating a service that is used by non-browser
+                                                       // clients
                 .authorizeHttpRequests(auth -> auth //
                         .requestMatchers(pathMatcher(HttpMethod.OPTIONS, "/api/**")).permitAll() //
                         .requestMatchers(pathMatcher(HttpMethod.POST, "/api/*/echo")).permitAll() //
