@@ -108,7 +108,7 @@ public class ClasspathDuplicatesStepDefinitions implements En {
                 || resourcePath.startsWith("META-INF/spring") || resourcePath.startsWith("META-INF/additional-spring")
                 || resourcePath.startsWith("META-INF/terracotta")
                 // Groovy is groovy
-                || resourcePath.startsWith("META-INF/groovy")
+                || resourcePath.startsWith("META-INF/groovy") || resourcePath.startsWith("META-INF/proguard/")
                 // Something doesn't to be a perfectly clean in Maven Surefire:
                 || resourcePath.startsWith("META-INF/maven/") || resourcePath.contains("surefire")
                 // org.slf4j.impl.StaticLoggerBinder.class in testutils for the

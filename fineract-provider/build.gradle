@@ -93,8 +93,8 @@ apply from: 'dependencies.gradle'
 
 // JDBC drivers for bootRun and the jib image
 dependencies {
-    implementation 'org.mariadb.jdbc:mariadb-java-client:2.7.6'
-    implementation 'org.postgresql:postgresql:42.4.0'
+    implementation 'org.mariadb.jdbc:mariadb-java-client:2.7.15'
+    implementation 'org.postgresql:postgresql:42.7.11'
 }
 
 // Configuration for the modernizer plugin
@@ -146,9 +146,9 @@ configurations {
     driver
 }
 dependencies {
-    driver 'org.mariadb.jdbc:mariadb-java-client:2.7.6'
-    driver 'org.postgresql:postgresql:42.4.0'
-    driver 'mysql:mysql-connector-java:8.0.29'
+    driver 'org.mariadb.jdbc:mariadb-java-client:2.7.15'
+    driver 'org.postgresql:postgresql:42.7.11'
+    driver 'mysql:mysql-connector-java:8.0.33'
 }
 
 URLClassLoader loader = GroovyObject.class.classLoader

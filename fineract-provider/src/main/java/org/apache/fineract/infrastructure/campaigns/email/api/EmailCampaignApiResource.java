@@ -192,7 +192,7 @@ public class EmailCampaignApiResource {
 
     }
 
-    @GET()
+    @GET
     @Path("template")
     public String template(@Context final UriInfo uriInfo) {
         this.context.authenticatedUser().validateHasReadPermission(this.resourceNameForPermissions);
