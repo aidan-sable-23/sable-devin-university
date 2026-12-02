@@ -18,22 +18,23 @@
  */
 package org.apache.fineract.infrastructure.core.exceptionmapper;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.Response.Status;
 import org.apache.fineract.infrastructure.core.data.ApiGlobalErrorResponse;
 import org.apache.fineract.infrastructure.core.data.ApiParameterError;
 import org.springframework.http.ProblemDetail;
-import org.springframework.web.context.request.RequestAttributes;
 import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 
 /**
- * Builds the response of the JAX-RS exception mappers: a {@link ProblemDetail} for endpoints marked with
- * {@link ProblemDetailErrors}, the unchanged {@link ApiGlobalErrorResponse} body for all others.
+ * Builds the response of the JAX-RS exception mappers: a {@link ProblemDetail} for requests under {@code /api/v2}, the
+ * unchanged {@link ApiGlobalErrorResponse} body for all others.
  */
 public final class ErrorResponses {
 
-    static final String PROBLEM_DETAIL_REQUEST_ATTRIBUTE = ErrorResponses.class.getName() + ".problemDetail";
+    static final String PROBLEM_DETAIL_PATH = "/api/v2";
 
     private ErrorResponses() {}
 
@@ -68,8 +69,11 @@ public final class ErrorResponses {
     }
 
     private static boolean isProblemDetailRequest() {
-        final RequestAttributes attributes = RequestContextHolder.getRequestAttributes();
-        return attributes != null
-                && Boolean.TRUE.equals(attributes.getAttribute(PROBLEM_DETAIL_REQUEST_ATTRIBUTE, RequestAttributes.SCOPE_REQUEST));
+        if (RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes attributes) {
+            final HttpServletRequest request = attributes.getRequest();
+            final String path = request.getRequestURI().substring(request.getContextPath().length());
+            return path.equals(PROBLEM_DETAIL_PATH) || path.startsWith(PROBLEM_DETAIL_PATH + "/");
+        }
+        return false;
     }
 }
