@@ -143,4 +143,10 @@ sourceSets.main.java.srcDir new File(buildDir, "generated/java/src/main/java")
 
 // NOTE: Gradle suggested these dependencies
 licenseFormatMain.dependsOn buildJavaSdk
-licenseMain.dependsOn buildJavaSdk
+// the generated sources only get their license header from licenseFormatMain, so the check has to run after it
+licenseMain.dependsOn buildJavaSdk, licenseFormatMain
+
+// fineract-doc depends on both clean and buildAsciidoc of this project; without an ordering clean can wipe the generated output
+tasks.matching { it.name != 'clean' }.configureEach {
+    mustRunAfter tasks.named('clean')
+}

@@ -1,6 +1,7 @@
 :doctype: book
 :compat-mode!:
-:optimize: printer
+// optimizing the PDF shells out to Ghostscript; the build sets this attribute only when gs is installed
+ifdef::ghostscript[:optimize: printer]
 :media: printer
 :compress:
 :pdf-page-size: LETTER
