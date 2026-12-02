@@ -40,6 +40,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.convert.converter.Converter;
 import org.springframework.http.HttpMethod;
+import org.springframework.security.authentication.InsufficientAuthenticationException;
 import org.springframework.security.authorization.AuthorizationDecision;
 import org.springframework.security.authorization.AuthorizationManager;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
@@ -97,8 +98,8 @@ public class OAuth2SecurityConfig {
                 .authorizeHttpRequests(auth -> auth //
                         .requestMatchers(pathMatcher(HttpMethod.OPTIONS, "/api/**")).access(selfServiceAware(permitAll())) //
                         .requestMatchers(pathMatcher(HttpMethod.POST, "/api/*/echo")).access(selfServiceAware(permitAll())) //
-                        .requestMatchers(pathMatcher(HttpMethod.POST, "/api/*/authentication")).access(selfServiceAware(permitAll())) //
-                        .requestMatchers(pathMatcher(HttpMethod.POST, "/api/*/self/authentication")).access(selfServiceAware(permitAll())) //
+                        .requestMatchers(pathMatcher(HttpMethod.POST, "/api/*/authentication")).access(basicLoginUnavailable()) //
+                        .requestMatchers(pathMatcher(HttpMethod.POST, "/api/*/self/authentication")).access(basicLoginUnavailable()) //
                         .requestMatchers(pathMatcher(HttpMethod.POST, "/api/*/self/registration")).access(selfServiceAware(permitAll())) //
                         .requestMatchers(pathMatcher(HttpMethod.POST, "/api/*/self/registration/user"))
                         .access(selfServiceAware(permitAll())) //
@@ -131,6 +132,16 @@ public class OAuth2SecurityConfig {
 
     private static AuthorizationManager<RequestAuthorizationContext> permitAll() {
         return (authentication, context) -> new AuthorizationDecision(true);
+    }
+
+    /**
+     * The HTTP Basic login resources do not exist in OAuth2 mode. Raising an authentication failure sends the request
+     * to the entry point, which answers 401 with the JSON error body.
+     */
+    private static AuthorizationManager<RequestAuthorizationContext> basicLoginUnavailable() {
+        return (authentication, context) -> {
+            throw new InsufficientAuthenticationException("HTTP Basic login is not available when OAuth2 is enabled");
+        };
     }
 
     /**
