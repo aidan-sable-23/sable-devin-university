@@ -1,4 +1,20 @@
 Apache Fineract: A Platform for Microfinance
+
+## Local setup (start here)
+
+This repository is our copy of Apache Fineract 1.8.4 (Spring Boot 2.7, Java 17).
+
+1. Install JDK 17 (for example `sudo apt-get install -y openjdk-17-jdk`) and check `java -version`.
+2. Compile everything once, which also downloads the dependencies:
+   `./gradlew --no-daemon compileJava compileTestJava`
+3. Quick check, no database needed:
+   `./gradlew :fineract-provider:test --tests '*CorrelationHeaderFilterTest' --tests '*BusinessDateApiTest' -x :fineract-provider:cucumber`
+4. Integration tests need MariaDB 10.8 on port 3306 (root / mysql):
+   `docker run -d --name mariadb -p 3306:3306 -e MARIADB_ROOT_PASSWORD=mysql mariadb:10.8`
+   then `./gradlew :fineract-provider:createDB -PdbName=fineract_tenants` and `./gradlew :fineract-provider:createDB -PdbName=fineract_default`.
+
+The `fineract-doc` PDF build is known to fail and is not needed.
+
 ============
 [![Swagger Validation](https://validator.swagger.io/validator?url=https://demo.fineract.dev/fineract-provider/swagger-ui/fineract.yaml)](https://validator.swagger.io/validator/debug?url=https://demo.fineract.dev/fineract-provider/swagger-ui/fineract.yaml) [![build](https://github.com/apache/fineract/actions/workflows/build.yml/badge.svg)](https://github.com/apache/fineract/actions/workflows/build.yml) [![Docker Hub](https://img.shields.io/docker/pulls/apache/fineract.svg?logo=Docker)](https://hub.docker.com/r/apache/fineract)  [![Docker Build](https://img.shields.io/docker/cloud/build/apache/fineract.svg?logo=Docker)](https://hub.docker.com/r/apache/fineract/builds) [![Technical Debt](https://sonarcloud.io/api/project_badges/measure?project=apache_fineract&metric=sqale_index)](https://sonarcloud.io/summary/new_code?id=apache_fineract)
 
