@@ -159,9 +159,9 @@ public final class Message implements Serializable {
          */
         public Builder priority(Priority value) {
             switch (value) {
-case NORMAL -> priority = GcmConstants.MESSAGE_PRIORITY_NORMAL;
-case HIGH -> priority = GcmConstants.MESSAGE_PRIORITY_HIGH;
-}
+                case NORMAL -> priority = GcmConstants.MESSAGE_PRIORITY_NORMAL;
+                case HIGH -> priority = GcmConstants.MESSAGE_PRIORITY_HIGH;
+            }
             return this;
         }
 
