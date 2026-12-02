@@ -515,8 +515,8 @@ public class ShareAccount extends AbstractPersistableCustom {
         ShareAccountTransaction returnTrans = null;
         for (ShareAccountTransaction tran : this.shareAccountTransactions) {
             if (tran.getPurchasedDate().compareTo(transaction.getPurchasedDate()) == 0 ? Boolean.TRUE
-                    : Boolean.FALSE && tran.getTotalShares().equals(transaction.getTotalShares())
-                            && tran.getPurchasePrice().compareTo(transaction.getPurchasePrice()) == 0 ? Boolean.TRUE
+                    : (Boolean.FALSE && tran.getTotalShares().equals(transaction.getTotalShares())
+                            && tran.getPurchasePrice().compareTo(transaction.getPurchasePrice()) == 0) ? Boolean.TRUE
                                     : Boolean.FALSE && tran.getTransactionStatus().equals(transaction.getTransactionStatus())
                                             && tran.getTransactionType().equals(transaction.getTransactionType())) {
                 returnTrans = tran;

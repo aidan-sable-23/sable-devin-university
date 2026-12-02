@@ -26,6 +26,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.NamedQuery;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import jakarta.persistence.Transient;
@@ -58,6 +59,8 @@ import org.apache.fineract.portfolio.loanaccount.domain.GroupLoanIndividualMonit
 import org.apache.fineract.useradministration.domain.AppUser;
 
 @Entity
+// A named query is parsed by EclipseLink; Spring Data's JPQL parser rejects "Group" as an entity name in @Query.
+@NamedQuery(name = "Group.retrieveGroupTypeSubmitteOndDate", query = GroupRepository.RETRIEVE_SUBMITTED_ON_DATE)
 @Table(name = "m_group")
 public final class Group extends AbstractPersistableCustom {
 

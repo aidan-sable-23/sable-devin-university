@@ -116,7 +116,7 @@ task buildAsciidoc(type: org.openapitools.generator.gradle.plugin.tasks.Generate
 compileJava.dependsOn(buildJavaSdk, buildTypescriptAngularSdk, buildAsciidoc, licenseFormatMain, spotlessMiscApply)
 
 java {
-    // keep this at Java 8, not 17; see https://issues.apache.org/jira/browse/FINERACT-1214
+    // keep this at Java 8, not 21; see https://issues.apache.org/jira/browse/FINERACT-1214
     sourceCompatibility = JavaVersion.VERSION_1_8
     targetCompatibility = JavaVersion.VERSION_1_8
 }

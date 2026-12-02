@@ -31,6 +31,7 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.NamedQuery;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.OrderBy;
@@ -148,6 +149,17 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 @Entity
+// Named queries are parsed by EclipseLink; Spring Data's JPQL parser rejects "group" as a path element in @Query.
+@NamedQuery(name = "Loan.getGroupLoansDisbursedAfter", query = LoanRepository.FIND_GROUP_LOANS_DISBURSED_AFTER)
+@NamedQuery(name = "Loan.getMaxGroupLoanCounter", query = LoanRepository.FIND_MAX_GROUP_LOAN_COUNTER_QUERY)
+@NamedQuery(name = "Loan.getMaxGroupLoanProductCounter", query = LoanRepository.FIND_MAX_GROUP_LOAN_PRODUCT_COUNTER_QUERY)
+@NamedQuery(name = "Loan.getGroupLoansToUpdateLoanCounter", query = LoanRepository.FIND_GROUP_LOANS_TO_UPDATE)
+@NamedQuery(name = "Loan.getGroupLoansToUpdateLoanProductCounter", query = LoanRepository.FIND_GROUP_LOANS_TO_UPDATE_LOANPRODUCT_COUNTER)
+@NamedQuery(name = "Loan.findByClientIdAndGroupId", query = "select loan from Loan loan where loan.client.id = :clientId and loan.group.id = :groupId")
+@NamedQuery(name = "Loan.findByClientIdAndGroupIdAndLoanStatus", query = "select loan from Loan loan where loan.client.id = :clientId and loan.group.id = :groupId and loan.loanStatus IN :loanStatuses")
+@NamedQuery(name = "Loan.findByGroupId", query = "select loan from Loan loan where loan.group.id = :groupId and loan.client.id is null")
+@NamedQuery(name = "Loan.findByGroupOfficeIdsAndLoanStatus", query = "select loan from Loan loan where loan.group.office.id IN :officeIds and loan.loanStatus IN :loanStatuses")
+@NamedQuery(name = "Loan.findActiveLoansLoanProductIdsByGroup", query = LoanRepository.FIND_ACTIVE_LOANS_PRODUCT_IDS_BY_GROUP)
 @Component
 @Table(name = "m_loan", uniqueConstraints = { @UniqueConstraint(columnNames = { "account_no" }, name = "loan_account_no_UNIQUE"),
         @UniqueConstraint(columnNames = { "external_id" }, name = "loan_externalid_UNIQUE") })
@@ -171,7 +183,7 @@ public class Loan extends AbstractAuditableWithUTCDateTimeCustom {
 
     @ManyToOne
     @JoinColumn(name = "group_id", nullable = true)
-    private Group owningGroup;
+    private Group group;
 
     @ManyToOne
     @JoinColumn(name = "glim_id", nullable = true)
@@ -470,7 +482,7 @@ public class Loan extends AbstractAuditableWithUTCDateTimeCustom {
             this.accountNumber = accountNo;
         }
         this.client = client;
-        this.owningGroup = group;
+        this.group = group;
         this.loanType = loanType;
         this.fund = fund;
         this.loanOfficer = loanOfficer;
@@ -1408,7 +1420,7 @@ public class Loan extends AbstractAuditableWithUTCDateTimeCustom {
         // FIXME: AA - We may require separate api command to move loan from one
         // group to another
         final String groupIdParamName = "groupId";
-        final Long groupId = this.owningGroup == null ? null : this.owningGroup.getId();
+        final Long groupId = this.group == null ? null : this.group.getId();
         if (command.isChangeInLongParameterNamed(groupIdParamName, groupId)) {
             final Long newValue = command.longValueOfParameterNamed(groupIdParamName);
             actualChanges.put(groupIdParamName, newValue);
@@ -1536,8 +1548,8 @@ public class Loan extends AbstractAuditableWithUTCDateTimeCustom {
                 throw new InvalidLoanStateTransitionException("submittal", "cannot.be.before.client.activation.date", errorMessage,
                         getSubmittedOnDate());
             }
-        } else if (!(this.owningGroup == null)) {
-            if (getSubmittedOnDate().isBefore(this.owningGroup.getActivationLocalDate())) {
+        } else if (!(this.group == null)) {
+            if (getSubmittedOnDate().isBefore(this.group.getActivationLocalDate())) {
                 final String errorMessage = "The date on which a loan is submitted cannot be earlier than groups's activation date.";
                 throw new InvalidLoanStateTransitionException("submittal", "cannot.be.before.group.activation.date", errorMessage,
                         getSubmittedOnDate());
@@ -2062,7 +2074,7 @@ public class Loan extends AbstractAuditableWithUTCDateTimeCustom {
 
         validateActivityNotBeforeClientOrGroupTransferDate(LoanEvent.LOAN_CREATED, submittedOn);
 
-        if (this.owningGroup != null && this.owningGroup.isActivatedAfter(submittedOn)) {
+        if (this.group != null && this.group.isActivatedAfter(submittedOn)) {
             final String errorMessage = "The date on which a loan is submitted cannot be earlier than groups's activation date.";
             throw new InvalidLoanStateTransitionException("submittal", "cannot.be.before.group.activation.date", errorMessage, submittedOn);
         }
@@ -2652,7 +2664,7 @@ public class Loan extends AbstractAuditableWithUTCDateTimeCustom {
         LocalDate date = null;
         for (LoanDisbursementDetails disbursementDetail : this.disbursementDetails) {
             if (disbursementDetail.actualDisbursementDate() == null) {
-                if (date == null || disbursementDetail.expectedDisbursementDate().compareTo(date) == 0 ? Boolean.TRUE : Boolean.FALSE) {
+                if ((date == null || disbursementDetail.expectedDisbursementDate().compareTo(date) == 0) ? Boolean.TRUE : Boolean.FALSE) {
                     disbursementDetails.add(disbursementDetail);
                     date = disbursementDetail.expectedDisbursementDate();
                 } else if (disbursementDetail.expectedDisbursementDate().isBefore(date)) {
@@ -2671,8 +2683,8 @@ public class Loan extends AbstractAuditableWithUTCDateTimeCustom {
         if (date != null) {
             for (LoanDisbursementDetails disbursementDetail : this.disbursementDetails) {
                 if (disbursementDetail.actualDisbursementDate() != null) {
-                    if (disbursementDetail.actualDisbursementDate().isAfter(date)
-                            || disbursementDetail.actualDisbursementDate().compareTo(date) == 0 ? Boolean.TRUE : Boolean.FALSE) {
+                    if ((disbursementDetail.actualDisbursementDate().isAfter(date)
+                            || disbursementDetail.actualDisbursementDate().compareTo(date) == 0) ? Boolean.TRUE : Boolean.FALSE) {
                         date = disbursementDetail.actualDisbursementDate();
                         details = disbursementDetail;
                     }
@@ -2871,10 +2883,10 @@ public class Loan extends AbstractAuditableWithUTCDateTimeCustom {
                     getApprovedOnDate());
         }
 
-        if (getExpectedFirstRepaymentOnDate() != null
+        if ((getExpectedFirstRepaymentOnDate() != null
                 && (disbursedOn.isAfter(this.fetchRepaymentScheduleInstallment(1).getDueDate())
                         || disbursedOn.isAfter(getExpectedFirstRepaymentOnDate()))
-                && disbursedOn.compareTo(this.actualDisbursementDate) == 0 ? Boolean.TRUE : Boolean.FALSE) {
+                && disbursedOn.compareTo(this.actualDisbursementDate) == 0) ? Boolean.TRUE : Boolean.FALSE) {
             final String errorMessage = "submittedOnDate cannot be after the loans  expectedFirstRepaymentOnDate: "
                     + getExpectedFirstRepaymentOnDate().toString();
             throw new InvalidLoanStateTransitionException("disbursal", "cannot.be.after.expected.first.repayment.date", errorMessage,
@@ -4106,7 +4118,7 @@ public class Loan extends AbstractAuditableWithUTCDateTimeCustom {
         boolean isRegenerationRequired = false;
         if (this.loanProduct.isMultiDisburseLoan()) {
             LoanDisbursementDetails details = fetchLastDisburseDetail();
-            if (details != null && details.expectedDisbursementDate().compareTo(details.actualDisbursementDate()) == 0 ? Boolean.FALSE
+            if ((details != null && details.expectedDisbursementDate().compareTo(details.actualDisbursementDate()) == 0) ? Boolean.FALSE
                     : Boolean.TRUE) {
                 isRegenerationRequired = true;
             }
@@ -4333,8 +4345,8 @@ public class Loan extends AbstractAuditableWithUTCDateTimeCustom {
 
     public Long getGroupId() {
         Long groupId = null;
-        if (this.owningGroup != null) {
-            groupId = this.owningGroup.getId();
+        if (this.group != null) {
+            groupId = this.group.getId();
         }
         return groupId;
     }
@@ -4352,7 +4364,7 @@ public class Loan extends AbstractAuditableWithUTCDateTimeCustom {
         if (this.client != null) {
             officeId = this.client.officeId();
         } else {
-            officeId = this.owningGroup.officeId();
+            officeId = this.group.officeId();
         }
         return officeId;
     }
@@ -4362,7 +4374,7 @@ public class Loan extends AbstractAuditableWithUTCDateTimeCustom {
         if (this.client != null) {
             office = this.client.getOffice();
         } else {
-            office = this.owningGroup.getOffice();
+            office = this.group.getOffice();
         }
         return office;
     }
@@ -4733,11 +4745,11 @@ public class Loan extends AbstractAuditableWithUTCDateTimeCustom {
     }
 
     public Group group() {
-        return this.owningGroup;
+        return this.group;
     }
 
     public void updateGroup(final Group newGroup) {
-        this.owningGroup = newGroup;
+        this.group = newGroup;
     }
 
     public Integer getCurrentLoanCounter() {
@@ -6240,8 +6252,8 @@ public class Loan extends AbstractAuditableWithUTCDateTimeCustom {
             LoanTermVariations loanTermVariations = iterator.next();
             if ((loanTermVariations.getTermType().isDueDateVariation()
                     && loanTermVariations.fetchDateValue().isAfter(actualDisbursementDate))
-                    || (loanTermVariations.getTermType().isEMIAmountVariation()
-                            && loanTermVariations.getTermApplicableFrom().compareTo(actualDisbursementDate) == 0 ? Boolean.TRUE
+                    || ((loanTermVariations.getTermType().isEMIAmountVariation()
+                            && loanTermVariations.getTermApplicableFrom().compareTo(actualDisbursementDate) == 0) ? Boolean.TRUE
                                     : Boolean.FALSE)
                     || loanTermVariations.getTermApplicableFrom().isAfter(actualDisbursementDate)) {
                 iterator.remove();
@@ -6402,7 +6414,7 @@ public class Loan extends AbstractAuditableWithUTCDateTimeCustom {
     }
 
     public Group getGroup() {
-        return owningGroup;
+        return group;
     }
 
     public LoanProduct getLoanProduct() {

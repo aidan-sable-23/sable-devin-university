@@ -353,7 +353,7 @@ public class ShareProduct extends AbstractAuditableCustom {
 
     public boolean setshareCapitalValue(BigDecimal shareCapitalValue) {
         boolean updated = false;
-        if (this.shareCapital == null || this.shareCapital.compareTo(shareCapitalValue) == 0 ? Boolean.FALSE : Boolean.TRUE) {
+        if ((this.shareCapital == null || this.shareCapital.compareTo(shareCapitalValue) == 0) ? Boolean.FALSE : Boolean.TRUE) {
             this.shareCapital = shareCapitalValue;
             updated = true;
         }

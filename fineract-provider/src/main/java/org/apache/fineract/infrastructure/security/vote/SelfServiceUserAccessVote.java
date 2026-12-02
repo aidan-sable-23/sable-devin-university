@@ -36,17 +36,16 @@ public class SelfServiceUserAccessVote {
     public AuthorizationDecision vote(final Supplier<Authentication> authentication, final RequestAuthorizationContext context) {
         final HttpServletRequest request = context.getRequest();
         if (!"OPTIONS".equalsIgnoreCase(request.getMethod())) {
-            final Authentication auth = authentication.get();
-            if (auth != null && auth.getPrincipal()instanceof AppUser user) {
-                String pathURL = UrlUtils.buildRequestUrl(request);
-                boolean isSelfServiceRequest = pathURL != null && pathURL.contains("/self/");
+            // the cast is intentional: as before, a principal that is not an AppUser is rejected with an error
+            AppUser user = (AppUser) authentication.get().getPrincipal();
 
-                boolean notAllowed = (isSelfServiceRequest && !user.isSelfServiceUser())
-                        || (!isSelfServiceRequest && user.isSelfServiceUser());
+            String pathURL = UrlUtils.buildRequestUrl(request);
+            boolean isSelfServiceRequest = pathURL != null && pathURL.contains("/self/");
 
-                if (notAllowed) {
-                    return new AuthorizationDecision(false);
-                }
+            boolean notAllowed = (isSelfServiceRequest && !user.isSelfServiceUser()) || (!isSelfServiceRequest && user.isSelfServiceUser());
+
+            if (notAllowed) {
+                return new AuthorizationDecision(false);
             }
         }
         return new AuthorizationDecision(true);

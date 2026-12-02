@@ -167,7 +167,7 @@ public class Meeting extends AbstractPersistableCustom {
     }
 
     public boolean isMeetingDateBefore(final LocalDate newStartDate) {
-        return this.meetingDate != null && newStartDate != null && getMeetingDateLocalDate().isBefore(newStartDate) ? true : false;
+        return (this.meetingDate != null && newStartDate != null && getMeetingDateLocalDate().isBefore(newStartDate)) ? true : false;
     }
 
     private static boolean isValidMeetingDate(final CalendarInstance calendarInstance, final LocalDate meetingDate,

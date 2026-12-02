@@ -157,7 +157,7 @@ public class SmsMessageScheduledJobServiceImpl implements SmsMessageScheduledJob
         if (responseOne != null) {
             // String smsResponse = responseOne.getBody();
             if (!responseOne.getStatusCode().equals(HttpStatus.ACCEPTED)) {
-                log.debug("{}", responseOne.getStatusCode());
+                log.debug("{}", HttpStatus.valueOf(responseOne.getStatusCode().value()).name());
                 throw new ConnectionFailureException(SmsCampaignConstants.SMS);
             }
         }

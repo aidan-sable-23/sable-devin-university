@@ -122,7 +122,7 @@ dependencyManagement {
         dependency "io.gsonfire:gson-fire:1.8.5"
         dependency "com.google.code.findbugs:jsr305:3.0.2"
         dependency "commons-codec:commons-codec:1.15"
-        dependency "org.projectlombok:lombok:1.18.24"
+        dependency "org.projectlombok:lombok:1.18.38"
 
         dependency 'org.bouncycastle:bcpkix-jdk15to18:1.70'
         dependency 'org.bouncycastle:bcprov-jdk15to18:1.70'

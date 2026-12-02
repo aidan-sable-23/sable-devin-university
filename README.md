@@ -4,9 +4,9 @@ Apache Fineract: A Platform for Microfinance
 
 ## Local setup (start here)
 
-This repository is our copy of Apache Fineract 1.8.4 (Spring Boot 3.5, Java 17).
+This repository is our copy of Apache Fineract 1.8.4 (Spring Boot 3.5, Java 21).
 
-1. Install JDK 17 (for example `sudo apt-get install -y openjdk-17-jdk`) and check `java -version`.
+1. Install JDK 21 (for example `sudo apt-get install -y openjdk-21-jdk`) and check `java -version`.
 2. Compile everything once, which also downloads the dependencies:
    `./gradlew --no-daemon compileJava compileTestJava`
 3. Quick check, no database needed:
@@ -36,7 +36,7 @@ If you are interested in contributing to this project, but perhaps don't quite k
 
 Requirements
 ============
-* Java >= 17 (OpenJDK JVM is tested by our CI on Travis)
+* Java >= 21 (OpenJDK JVM is tested by our CI on Travis)
 * MariaDB 10.6
 
 You can run the required version of the database server in a container, instead of having to install it, like this:

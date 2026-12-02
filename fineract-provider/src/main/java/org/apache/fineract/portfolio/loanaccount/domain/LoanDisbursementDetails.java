@@ -71,8 +71,8 @@ public class LoanDisbursementDetails extends AbstractPersistableCustom {
             return false;
         }
         final LoanDisbursementDetails loanDisbursementDetails = (LoanDisbursementDetails) obj;
-        if (loanDisbursementDetails.principal.equals(this.principal)
-                && loanDisbursementDetails.expectedDisbursementDate.compareTo(this.expectedDisbursementDate) == 0 ? Boolean.TRUE
+        if ((loanDisbursementDetails.principal.equals(this.principal)
+                && loanDisbursementDetails.expectedDisbursementDate.compareTo(this.expectedDisbursementDate) == 0) ? Boolean.TRUE
                         : Boolean.FALSE) {
             return true;
         }

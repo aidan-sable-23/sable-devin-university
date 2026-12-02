@@ -23,7 +23,9 @@ import static org.springframework.security.authorization.AuthenticatedAuthorizat
 import static org.springframework.security.authorization.AuthorityAuthorizationManager.hasAuthority;
 import static org.springframework.security.authorization.AuthorizationManagers.allOf;
 
+import jakarta.servlet.Filter;
 import java.util.Collection;
+import java.util.List;
 import org.apache.fineract.infrastructure.core.exceptionmapper.OAuth2ExceptionEntryPoint;
 import org.apache.fineract.infrastructure.security.data.FineractJwtAuthenticationToken;
 import org.apache.fineract.infrastructure.security.filter.TenantAwareTenantIdentifierFilter;
@@ -53,8 +55,10 @@ import org.springframework.security.oauth2.core.OAuth2Error;
 import org.springframework.security.oauth2.core.OAuth2ErrorCodes;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
+import org.springframework.security.web.DefaultSecurityFilterChain;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.intercept.RequestAuthorizationContext;
+import org.springframework.security.web.authentication.AuthenticationFilter;
 import org.springframework.security.web.authentication.www.BasicAuthenticationFilter;
 import org.springframework.security.web.context.SecurityContextHolderFilter;
 import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
@@ -107,7 +111,16 @@ public class OAuth2SecurityConfig {
         if (serverProperties.getSsl().isEnabled()) {
             http.redirectToHttps(https -> https.requestMatchers(pathMatcher("/api/**")));
         }
-        return http.build();
+        return withoutDPoPAuthenticationFilter(http.build());
+    }
+
+    /**
+     * Spring Security 6.5 unconditionally adds a DPoP {@link AuthenticationFilter} to every resource server chain and
+     * offers no switch for it. Only bearer tokens are supported here, so the filter is dropped.
+     */
+    private static SecurityFilterChain withoutDPoPAuthenticationFilter(DefaultSecurityFilterChain chain) {
+        List<Filter> filters = chain.getFilters().stream().filter(filter -> !AuthenticationFilter.class.equals(filter.getClass())).toList();
+        return new DefaultSecurityFilterChain(chain.getRequestMatcher(), filters);
     }
 
     private static AuthorizationManager<RequestAuthorizationContext> permitAll() {

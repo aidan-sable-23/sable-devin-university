@@ -48,6 +48,7 @@ import jakarta.persistence.Inheritance;
 import jakarta.persistence.InheritanceType;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.NamedQuery;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
@@ -124,6 +125,9 @@ import org.slf4j.LoggerFactory;
 import org.springframework.util.CollectionUtils;
 
 @Entity
+// Named queries are parsed by EclipseLink; Spring Data's JPQL parser rejects "group" as a path element in @Query.
+@NamedQuery(name = "SavingsAccount.findByClientIdAndGroupId", query = "select sa from SavingsAccount sa where sa.client.id = :clientId and sa.group.id = :groupId")
+@NamedQuery(name = "SavingsAccount.findByGroupId", query = "select sa from SavingsAccount sa where sa.client.id is null and sa.group.id = :groupId")
 @Table(name = "m_savings_account", uniqueConstraints = { @UniqueConstraint(columnNames = { "account_no" }, name = "sa_account_no_UNIQUE"),
         @UniqueConstraint(columnNames = { "external_id" }, name = "sa_external_id_UNIQUE") })
 @Inheritance(strategy = InheritanceType.SINGLE_TABLE)
@@ -149,7 +153,7 @@ public class SavingsAccount extends AbstractPersistableCustom {
 
     @ManyToOne(optional = true, fetch = FetchType.LAZY)
     @JoinColumn(name = "group_id", nullable = true)
-    protected Group owningGroup;
+    protected Group group;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "gsim_id", nullable = true)
@@ -394,7 +398,7 @@ public class SavingsAccount extends AbstractPersistableCustom {
             final BigDecimal minRequiredBalance, final BigDecimal maxAllowedLienLimit, final boolean lienAllowed,
             final BigDecimal nominalAnnualInterestRateOverdraft, final BigDecimal minOverdraftForInterestCalculation, boolean withHoldTax) {
         this.client = client;
-        this.owningGroup = group;
+        this.group = group;
         this.product = product;
         this.savingsOfficer = savingsOfficer;
         if (StringUtils.isBlank(accountNo)) {
@@ -1950,7 +1954,7 @@ public class SavingsAccount extends AbstractPersistableCustom {
     }
 
     public void update(final Group group) {
-        this.owningGroup = group;
+        this.group = group;
     }
 
     public void update(final SavingsProduct product) {
@@ -1991,8 +1995,8 @@ public class SavingsAccount extends AbstractPersistableCustom {
         Long officeId = null;
         if (this.client != null) {
             officeId = this.client.officeId();
-        } else if (this.owningGroup != null) {
-            officeId = this.owningGroup.officeId();
+        } else if (this.group != null) {
+            officeId = this.group.officeId();
         }
         return officeId;
     }
@@ -2001,8 +2005,8 @@ public class SavingsAccount extends AbstractPersistableCustom {
         Office office = null;
         if (this.client != null) {
             office = this.client.getOffice();
-        } else if (this.owningGroup != null) {
-            office = this.owningGroup.getOffice();
+        } else if (this.group != null) {
+            office = this.group.getOffice();
         }
         return office;
     }
@@ -2037,8 +2041,8 @@ public class SavingsAccount extends AbstractPersistableCustom {
 
     public Long groupId() {
         Long id = null;
-        if (this.owningGroup != null) {
-            id = this.owningGroup.getId();
+        if (this.group != null) {
+            id = this.group.getId();
         }
         return id;
     }
@@ -2238,10 +2242,9 @@ public class SavingsAccount extends AbstractPersistableCustom {
         if (this.client != null && this.client.isActivatedAfter(submittedOn)) {
             baseDataValidator.reset().parameter(SavingsApiConstants.submittedOnDateParamName).value(this.client.getActivationLocalDate())
                     .failWithCodeNoParameterAddedToErrorCode("cannot.be.before.client.activation.date");
-        } else if (this.owningGroup != null && this.owningGroup.isActivatedAfter(submittedOn)) {
+        } else if (this.group != null && this.group.isActivatedAfter(submittedOn)) {
 
-            baseDataValidator.reset().parameter(SavingsApiConstants.submittedOnDateParamName)
-                    .value(this.owningGroup.getActivationLocalDate())
+            baseDataValidator.reset().parameter(SavingsApiConstants.submittedOnDateParamName).value(this.group.getActivationLocalDate())
                     .failWithCodeNoParameterAddedToErrorCode("cannot.be.before.client.activation.date");
         }
 
@@ -2702,7 +2705,7 @@ public class SavingsAccount extends AbstractPersistableCustom {
             }
         }
 
-        if (this.owningGroup != null && this.owningGroup.isActivatedAfter(activationDate)) {
+        if (this.group != null && this.group.isActivatedAfter(activationDate)) {
             final DateTimeFormatter formatter = DateTimeFormatter.ofPattern(command.dateFormat()).withLocale(command.extractLocale());
             final String dateAsString = formatter.format(this.client.getActivationLocalDate());
             baseDataValidator.reset().parameter(SavingsApiConstants.activatedOnDateParamName).value(dateAsString)
@@ -2912,7 +2915,7 @@ public class SavingsAccount extends AbstractPersistableCustom {
     }
 
     public Group group() {
-        return this.owningGroup;
+        return this.group;
     }
 
     public boolean isWithdrawalFeeApplicableForTransfer() {
@@ -3569,8 +3572,8 @@ public class SavingsAccount extends AbstractPersistableCustom {
         transactions.size();
         charges.size();
         savingsOfficerHistory.size();
-        if (owningGroup != null) {
-            Office dummyOffice = owningGroup.getOffice();
+        if (group != null) {
+            Office dummyOffice = group.getOffice();
         } // Ensure lazy loading of group if set
     }
 
