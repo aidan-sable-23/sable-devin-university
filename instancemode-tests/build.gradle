@@ -37,7 +37,7 @@ configurations {
     driver
 }
 dependencies {
-    driver 'mysql:mysql-connector-java:8.0.29'
+    driver 'mysql:mysql-connector-java:8.0.33'
 }
 
 cargo {
@@ -77,14 +77,14 @@ cargo {
             }
             if (project.hasProperty('instanceMode')) {
                 if ('readOnly'.equalsIgnoreCase(instanceMode)) {
-                    jvmArgs += ' -Dfineract.mode.write-enabled=false -Dfineract.mode.batch-enabled=false'
+                    jvmArgs += ' -Dfineract.mode.write-enabled=false -Dfineract.mode.batch-worker-enabled=false -Dfineract.mode.batch-manager-enabled=false'
                 } else if ('batchOnly'.equalsIgnoreCase(instanceMode)) {
                     jvmArgs += ' -Dfineract.mode.write-enabled=false -Dfineract.mode.read-enabled=false'
                 } else {
-                    jvmArgs += ' -Dfineract.mode.read-enabled=false -Dfineract.mode.batch-enabled=false'
+                    jvmArgs += ' -Dfineract.mode.read-enabled=false -Dfineract.mode.batch-worker-enabled=false -Dfineract.mode.batch-manager-enabled=false'
                 }
             } else {
-                jvmArgs += ' -Dfineract.mode.read-enabled=false -Dfineract.mode.batch-enabled=false'
+                jvmArgs += ' -Dfineract.mode.read-enabled=false -Dfineract.mode.batch-worker-enabled=false -Dfineract.mode.batch-manager-enabled=false'
             }
 
             property 'cargo.start.jvmargs', jvmArgs

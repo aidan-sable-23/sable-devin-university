@@ -22,7 +22,6 @@ import static io.restassured.RestAssured.given;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.is;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.fail;
 
 import com.google.gson.Gson;
@@ -35,7 +34,6 @@ import io.restassured.response.Response;
 import io.restassured.specification.RequestSpecification;
 import io.restassured.specification.ResponseSpecification;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.http.HttpStatus;
@@ -89,11 +87,8 @@ public class BatchInstanceModeTest {
         this.requestSpec.header("Authorization",
                 "Basic " + loginIntoServerAndGetBase64EncodedAuthenticationKey(requestSpec, responseSpec200));
 
-        final String GET_ALL_SCHEDULER_JOBS_URL = JOBS_URL + "?" + TENANT_IDENTIFIER;
-        List<Map<String, Object>> allSchedulerJobsData = getAllSchedulerJobs(requestSpec, responseSpec200, GET_ALL_SCHEDULER_JOBS_URL);
-        assertNotNull(allSchedulerJobsData);
-        final String jobName = "Add Accrual Transactions";
-        final int jobId = this.getSchedulerJobIdByName(allSchedulerJobsData, jobName);
+        // every /jobs request is rejected while the batch manager is disabled, so the job cannot be looked up by name
+        final int jobId = 1;
         final int statusCode = runSchedulerJob(requestSpec, responseSpec405, jobId);
         assertEquals(HttpStatus.SC_METHOD_NOT_ALLOWED, statusCode);
     }
@@ -137,8 +132,7 @@ public class BatchInstanceModeTest {
             assertThat("Failed to obtain key: " + json, StringUtils.isBlank(key), is(false));
             return key;
         } catch (final Exception e) {
-            if (e instanceof HttpHostConnectException) {
-                final HttpHostConnectException hh = (HttpHostConnectException) e;
+            if (e instanceof HttpHostConnectException hh) {
                 fail("Failed to connect to fineract platform:" + hh.getMessage());
             }
 
@@ -150,23 +144,6 @@ public class BatchInstanceModeTest {
         return performServerGet(requestSpec, responseSpec, OFFICES_URL + "/1?" + TENANT_IDENTIFIER);
     }
 
-    private List<Map<String, Object>> getAllSchedulerJobs(final RequestSpecification requestSpec, final ResponseSpecification responseSpec,
-            final String getURL) {
-        List<Map<String, Object>> response = performServerGet(requestSpec, responseSpec, getURL, "");
-        assertNotNull(response);
-        return response;
-    }
-
-    private int getSchedulerJobIdByName(List<Map<String, Object>> allSchedulerJobsData, String jobName) {
-        for (Integer jobIndex = 0; jobIndex < allSchedulerJobsData.size(); jobIndex++) {
-            if (allSchedulerJobsData.get(jobIndex).get("displayName").equals(jobName)) {
-                return (Integer) allSchedulerJobsData.get(jobIndex).get("jobId");
-            }
-        }
-        throw new IllegalArgumentException(
-                "No such named Job (see org.apache.fineract.infrastructure.jobs.service.JobName enum):" + jobName);
-    }
-
     private static String runSchedulerJobAsJSON() {
         final Map<String, String> map = new HashMap<>();
         String runSchedulerJob = new Gson().toJson(map);
@@ -176,16 +153,6 @@ public class BatchInstanceModeTest {
     private int runSchedulerJob(final RequestSpecification requestSpec, final ResponseSpecification responseSpec, final int jobId) {
         final String RUN_SCHEDULER_JOB_URL = JOBS_URL + "/" + jobId + "?command=executeJob&" + TENANT_IDENTIFIER;
         return performServerPost(requestSpec, responseSpec, RUN_SCHEDULER_JOB_URL, runSchedulerJobAsJSON());
-    }
-
-    @SuppressWarnings("unchecked")
-    private static <T> T performServerGet(final RequestSpecification requestSpec, final ResponseSpecification responseSpec,
-            final String getURL, final String jsonAttributeToGetBack) {
-        final String json = given().spec(requestSpec).expect().spec(responseSpec).log().ifError().when().get(getURL).andReturn().asString();
-        if (jsonAttributeToGetBack == null) {
-            return (T) json;
-        }
-        return (T) JsonPath.from(json).get(jsonAttributeToGetBack);
     }
 
     private int performServerGet(final RequestSpecification requestSpec, final ResponseSpecification responseSpec, final String getURL) {
