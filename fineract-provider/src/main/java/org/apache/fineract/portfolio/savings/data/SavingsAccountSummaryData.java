@@ -158,41 +158,41 @@ public class SavingsAccountSummaryData implements Serializable {
             }
             Money transactionAmount = Money.of(currency, transaction.getAmount());
             switch (SavingsAccountTransactionType.fromInt(transaction.getTypeOf())) {
-                case DEPOSIT:
+                case DEPOSIT -> {
                     if (transaction.isDepositAndNotReversed() || transaction.isDividendPayoutAndNotReversed()) {
                         this.totalDeposits = Money.of(currency, this.totalDeposits).plus(transactionAmount).getAmount();
                         this.accountBalance = Money.of(currency, this.accountBalance).plus(transactionAmount).getAmount();
                     }
-                break;
-                case WITHDRAWAL:
+                }
+                case WITHDRAWAL -> {
                     if (transaction.isWithdrawal() && transaction.isNotReversed()) {
                         this.totalWithdrawals = Money.of(currency, this.totalWithdrawals).plus(transactionAmount).getAmount();
                         this.accountBalance = Money.of(currency, this.accountBalance).minus(transactionAmount).getAmount();
                     }
-                break;
-                case WITHDRAWAL_FEE:
+                }
+                case WITHDRAWAL_FEE -> {
                     if (transaction.isWithdrawalFeeAndNotReversed() && transaction.isNotReversed()) {
                         this.totalWithdrawalFees = Money.of(currency, this.totalWithdrawalFees).plus(transactionAmount).getAmount();
                         this.totalFeeCharge = Money.of(currency, this.totalFeeCharge).plus(transactionAmount).getAmount();
                         this.accountBalance = Money.of(currency, this.accountBalance).minus(transactionAmount).getAmount();
                     }
-                break;
-                case ANNUAL_FEE:
+                }
+                case ANNUAL_FEE -> {
                     if (transaction.isAnnualFeeAndNotReversed() && transaction.isNotReversed()) {
                         this.totalAnnualFees = Money.of(currency, this.totalAnnualFees).plus(transactionAmount).getAmount();
                         this.totalFeeCharge = Money.of(currency, this.totalFeeCharge).plus(transactionAmount).getAmount();
                         this.accountBalance = Money.of(currency, this.accountBalance).minus(transactionAmount).getAmount();
                     }
-                break;
-                case WAIVE_CHARGES:
+                }
+                case WAIVE_CHARGES -> {
                     if (transaction.isWaiveFeeChargeAndNotReversed()) {
                         this.totalFeeCharge = Money.of(currency, this.totalFeeCharge).plus(transactionAmount.getAmount()).getAmount();
                     } else if (transaction.isWaivePenaltyChargeAndNotReversed()) {
                         this.totalPenaltyCharge = Money.of(currency, this.totalPenaltyCharge).plus(transactionAmount.getAmount())
                                 .getAmount();
                     }
-                break;
-                case PAY_CHARGE:
+                }
+                case PAY_CHARGE -> {
                     if (transaction.isFeeChargeAndNotReversed()) {
                         this.totalFeeCharge = Money.of(currency, this.totalFeeCharge).plus(transactionAmount).getAmount();
                     } else if (transaction.isPenaltyChargeAndNotReversed()) {
@@ -201,22 +201,22 @@ public class SavingsAccountSummaryData implements Serializable {
                     if (transaction.isFeeChargeAndNotReversed() || transaction.isPenaltyChargeAndNotReversed()) {
                         this.accountBalance = Money.of(currency, this.accountBalance).minus(transactionAmount).getAmount();
                     }
-                break;
-                case OVERDRAFT_INTEREST:
+                }
+                case OVERDRAFT_INTEREST -> {
                     if (transaction.isOverdraftInterestAndNotReversed()) {
                         this.totalOverdraftInterestDerived = Money.of(currency, this.totalOverdraftInterestDerived).plus(transactionAmount)
                                 .getAmount();
                         this.accountBalance = Money.of(currency, this.accountBalance).minus(transactionAmount).getAmount();
                     }
-                break;
-                case WITHHOLD_TAX:
+                }
+                case WITHHOLD_TAX -> {
                     if (transaction.isWithHoldTaxAndNotReversed()) {
                         this.totalWithholdTax = Money.of(currency, this.totalWithholdTax).plus(transactionAmount).getAmount();
                         this.accountBalance = Money.of(currency, this.accountBalance).minus(transactionAmount).getAmount();
                     }
-                break;
-                default:
-                break;
+                }
+                default -> {
+                }
             }
         } else {
             // boolean isUpdated = false;

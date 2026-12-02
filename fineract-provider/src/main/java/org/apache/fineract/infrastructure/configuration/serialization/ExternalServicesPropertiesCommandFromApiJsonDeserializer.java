@@ -54,24 +54,12 @@ public class ExternalServicesPropertiesCommandFromApiJsonDeserializer {
 
         final Type typeOfMap = new TypeToken<Map<String, Object>>() {}.getType();
         switch (externalServiceName) {
-            case "S3":
-                this.fromApiJsonHelper.checkForUnsupportedParameters(typeOfMap, json, this.s3SupportedParameters);
-            break;
-
-            case "SMTP":
-                this.fromApiJsonHelper.checkForUnsupportedParameters(typeOfMap, json, this.smtpSupportedParameters);
-            break;
-
-            case "SMS":
-                this.fromApiJsonHelper.checkForUnsupportedParameters(typeOfMap, json, this.smsSupportedParameters);
-            break;
-
-            case "NOTIFICATION":
+            case "S3" -> this.fromApiJsonHelper.checkForUnsupportedParameters(typeOfMap, json, this.s3SupportedParameters);
+            case "SMTP" -> this.fromApiJsonHelper.checkForUnsupportedParameters(typeOfMap, json, this.smtpSupportedParameters);
+            case "SMS" -> this.fromApiJsonHelper.checkForUnsupportedParameters(typeOfMap, json, this.smsSupportedParameters);
+            case "NOTIFICATION" ->
                 this.fromApiJsonHelper.checkForUnsupportedParameters(typeOfMap, json, this.notificationSupportedParameters);
-            break;
-
-            default:
-                throw new ExternalServiceConfigurationNotFoundException(externalServiceName);
+            default -> throw new ExternalServiceConfigurationNotFoundException(externalServiceName);
         }
 
     }

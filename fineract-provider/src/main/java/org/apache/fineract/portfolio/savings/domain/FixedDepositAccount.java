@@ -272,20 +272,12 @@ public class FixedDepositAccount extends SavingsAccount {
         LocalDate maturityDate = null;
         final Integer depositPeriod = this.accountTermAndPreClosure.depositPeriod();
         switch (this.accountTermAndPreClosure.depositPeriodFrequencyType()) {
-            case DAYS:
-                maturityDate = startDate.plusDays(depositPeriod);
-            break;
-            case WEEKS:
-                maturityDate = startDate.plusWeeks(depositPeriod);
-            break;
-            case MONTHS:
-                maturityDate = startDate.plusMonths(depositPeriod);
-            break;
-            case YEARS:
-                maturityDate = startDate.plusYears(depositPeriod);
-            break;
-            case INVALID:
-            break;
+            case DAYS -> maturityDate = startDate.plusDays(depositPeriod);
+            case WEEKS -> maturityDate = startDate.plusWeeks(depositPeriod);
+            case MONTHS -> maturityDate = startDate.plusMonths(depositPeriod);
+            case YEARS -> maturityDate = startDate.plusYears(depositPeriod);
+            case INVALID -> {
+            }
         }
 
         return maturityDate;

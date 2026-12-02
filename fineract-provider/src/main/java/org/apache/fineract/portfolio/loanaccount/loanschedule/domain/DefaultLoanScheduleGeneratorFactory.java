@@ -30,14 +30,10 @@ public class DefaultLoanScheduleGeneratorFactory implements LoanScheduleGenerato
         LoanScheduleGenerator loanScheduleGenerator = null;
 
         switch (interestMethod) {
-            case FLAT:
-                loanScheduleGenerator = new FlatInterestLoanScheduleGenerator();
-            break;
-            case DECLINING_BALANCE:
-                loanScheduleGenerator = new DecliningBalanceInterestLoanScheduleGenerator();
-            break;
-            case INVALID:
-            break;
+            case FLAT -> loanScheduleGenerator = new FlatInterestLoanScheduleGenerator();
+            case DECLINING_BALANCE -> loanScheduleGenerator = new DecliningBalanceInterestLoanScheduleGenerator();
+            case INVALID -> {
+            }
         }
 
         return loanScheduleGenerator;

@@ -39,25 +39,25 @@ public final class AttendanceEnumerations {
                 "Invalid");
 
         switch (attendanceType) {
-            case INVALID:
+            case INVALID -> {
                 optionData = new EnumOptionData(AttendanceType.INVALID.getValue().longValue(), AttendanceType.INVALID.getCode(), "Invalid");
-            break;
-            case PRESENT:
+            }
+            case PRESENT -> {
                 optionData = new EnumOptionData(AttendanceType.PRESENT.getValue().longValue(), AttendanceType.PRESENT.getCode(), "Present");
-            break;
-            case ABSENT:
+            }
+            case ABSENT -> {
                 optionData = new EnumOptionData(AttendanceType.ABSENT.getValue().longValue(), AttendanceType.ABSENT.getCode(), "Absent");
-            break;
-            case APPROVED:
+            }
+            case APPROVED -> {
                 optionData = new EnumOptionData(AttendanceType.APPROVED.getValue().longValue(), AttendanceType.APPROVED.getCode(),
                         "Approved");
-            break;
-            case LEAVE:
+            }
+            case LEAVE -> {
                 optionData = new EnumOptionData(AttendanceType.LEAVE.getValue().longValue(), AttendanceType.LEAVE.getCode(), "Leave");
-            break;
-            case LATE:
+            }
+            case LATE -> {
                 optionData = new EnumOptionData(AttendanceType.LATE.getValue().longValue(), AttendanceType.LATE.getCode(), "Late");
-            break;
+            }
         }
         return optionData;
     }

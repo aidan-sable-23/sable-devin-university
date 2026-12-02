@@ -257,14 +257,14 @@ public class TwoFactorConfigurationServiceImpl implements TwoFactorConfiguration
             templateData.put("mobileno", user.getStaff().mobileNo());
         }
 
-        templateData.put("token", request.getToken());
-        templateData.put("tokenlivetime", request.getMetadata().getTokenLiveTimeInSec());
+        templateData.put("token", request.token());
+        templateData.put("tokenlivetime", request.metadata().tokenLiveTimeInSec());
 
         DateTimeFormatter timeFormatter = DateTimeFormatter.ofPattern("HH:mm:ss");
         DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("dd.MM.yyyy");
 
-        final LocalDateTime requestTime = request.getMetadata().getRequestTime().toLocalDateTime();
-        final LocalDateTime expireTime = requestTime.plusSeconds(request.getMetadata().getTokenLiveTimeInSec());
+        final LocalDateTime requestTime = request.metadata().requestTime().toLocalDateTime();
+        final LocalDateTime expireTime = requestTime.plusSeconds(request.metadata().tokenLiveTimeInSec());
 
         templateData.put("requestdate", requestTime.toLocalDate().format(dateFormatter));
         templateData.put("requesttime", requestTime.toLocalTime().format(timeFormatter));

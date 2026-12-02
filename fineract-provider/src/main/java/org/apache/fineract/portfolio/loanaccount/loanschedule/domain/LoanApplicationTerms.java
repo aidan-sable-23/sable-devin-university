@@ -589,7 +589,7 @@ public final class LoanApplicationTerms {
         Money totalInterestCharged = this.principal.zero();
 
         switch (this.interestMethod) {
-            case FLAT:
+            case FLAT -> {
                 final Money totalInterestChargedForLoanTerm = calculateTotalFlatInterestDueWithoutGrace(calculator, mc);
 
                 final Money totalInterestPerInstallment = calculateTotalInterestPerInstallmentWithoutGrace(calculator, mc);
@@ -598,10 +598,9 @@ public final class LoanApplicationTerms {
                         mc.getRoundingMode());
 
                 totalInterestCharged = totalInterestChargedForLoanTerm.minus(totalGraceOnInterestCharged);
-            break;
-            case DECLINING_BALANCE:
-            case INVALID:
-            break;
+            }
+            case DECLINING_BALANCE, INVALID -> {
+            }
         }
 
         return totalInterestCharged;
@@ -613,25 +612,22 @@ public final class LoanApplicationTerms {
         Money principalForInstallment = this.principal.zero();
 
         switch (this.interestMethod) {
-            case FLAT:
+            case FLAT ->
                 principalForInstallment = calculateTotalPrincipalPerPeriodWithoutGrace(mc, periodNumber, interestForThisInstallment);
-            break;
-            case DECLINING_BALANCE:
+            case DECLINING_BALANCE -> {
                 switch (this.amortizationMethod) {
-                    case EQUAL_INSTALLMENTS:
+                    case EQUAL_INSTALLMENTS -> {
                         Money totalPmtForThisInstallment = pmtForInstallment(calculator, outstandingBalance, periodNumber, mc);
                         principalForInstallment = calculatePrincipalDueForInstallment(periodNumber, totalPmtForThisInstallment,
                                 interestForThisInstallment);
-                    break;
-                    case EQUAL_PRINCIPAL:
-                        principalForInstallment = calculateEqualPrincipalDueForInstallment(mc, periodNumber);
-                    break;
-                    case INVALID:
-                    break;
+                    }
+                    case EQUAL_PRINCIPAL -> principalForInstallment = calculateEqualPrincipalDueForInstallment(mc, periodNumber);
+                    case INVALID -> {
+                    }
                 }
-            break;
-            case INVALID:
-            break;
+            }
+            case INVALID -> {
+            }
         }
 
         return principalForInstallment;
@@ -656,23 +652,15 @@ public final class LoanApplicationTerms {
     private LocalDate getPeriodEndDate(final LocalDate startDate) {
         LocalDate dueRepaymentPeriodDate = startDate;
         switch (this.repaymentPeriodFrequencyType) {
-            case DAYS:
-                dueRepaymentPeriodDate = startDate.plusDays(this.repaymentEvery);
-            break;
-            case WEEKS:
-                dueRepaymentPeriodDate = startDate.plusWeeks(this.repaymentEvery);
-            break;
-            case MONTHS:
-                dueRepaymentPeriodDate = startDate.plusMonths(this.repaymentEvery);
-            break;
-            case YEARS:
-                dueRepaymentPeriodDate = startDate.plusYears(this.repaymentEvery);
-            break;
-            case INVALID:
-            break;
-            case WHOLE_TERM:
+            case DAYS -> dueRepaymentPeriodDate = startDate.plusDays(this.repaymentEvery);
+            case WEEKS -> dueRepaymentPeriodDate = startDate.plusWeeks(this.repaymentEvery);
+            case MONTHS -> dueRepaymentPeriodDate = startDate.plusMonths(this.repaymentEvery);
+            case YEARS -> dueRepaymentPeriodDate = startDate.plusYears(this.repaymentEvery);
+            case INVALID -> {
+            }
+            case WHOLE_TERM -> {
                 log.error("TODO Implement getPeriodEndDate for WHOLE_TERM");
-            break;
+            }
         }
         return dueRepaymentPeriodDate;
     }
@@ -690,18 +678,18 @@ public final class LoanApplicationTerms {
             interestMethod = InterestMethod.FLAT;
         }
         switch (interestMethod) {
-            case FLAT:
+            case FLAT -> {
                 if (this.isEqualAmortization() && this.totalInterestDue != null && this.interestMethod.isDecliningBalnce()) {
                     interestForInstallment = flatInterestPerInstallment(mc, this.totalInterestDue);
                 } else {
                     switch (this.amortizationMethod) {
-                        case EQUAL_INSTALLMENTS:
+                        case EQUAL_INSTALLMENTS -> {
                             // average out outstanding interest over remaining
                             // instalments where interest is applicable
                             interestForInstallment = calculateTotalFlatInterestForInstallmentAveragingOutGracePeriods(calculator,
                                     periodNumber, mc);
-                        break;
-                        case EQUAL_PRINCIPAL:
+                        }
+                        case EQUAL_PRINCIPAL -> {
                             // interest follows time-value of money and is
                             // brought
                             // forward to next applicable interest payment
@@ -710,14 +698,13 @@ public final class LoanApplicationTerms {
                                     interestBroughtForwardDueToGrace);
                             interestForInstallment = result.interest();
                             interestBroughtForwardDueToGrace = result.interestPaymentDueToGrace();
-                        break;
-                        case INVALID:
-                        break;
+                        }
+                        case INVALID -> {
+                        }
                     }
                 }
-            break;
-            case DECLINING_BALANCE:
-
+            }
+            case DECLINING_BALANCE -> {
                 final Money interestForThisInstallmentBeforeGrace = calculateDecliningInterestDueForInstallmentBeforeApplyingGrace(
                         calculator, mc, outstandingBalance, periodStartDate, periodEndDate);
 
@@ -736,9 +723,9 @@ public final class LoanApplicationTerms {
                 } else {
                     interestBroughtForwardDueToGrace = interestBroughtForwardDueToGrace.plus(interestForThisInstallmentBeforeGrace);
                 }
-            break;
-            case INVALID:
-            break;
+            }
+            case INVALID -> {
+            }
         }
 
         return new PrincipalInterest(null, interestForInstallment, interestBroughtForwardDueToGrace);
@@ -760,16 +747,15 @@ public final class LoanApplicationTerms {
         Money totalInterestDue = this.principal.zero();
 
         switch (this.interestMethod) {
-            case FLAT:
+            case FLAT -> {
                 final BigDecimal interestRateForLoanTerm = calculateFlatInterestRateForLoanTerm(calculator, mc);
                 totalInterestDue = this.principal.minus(totalPrincipalAccountedForInterestCalcualtion)
                         .multiplyRetainScale(interestRateForLoanTerm, mc.getRoundingMode());
-
-            break;
-            case DECLINING_BALANCE:
-            break;
-            case INVALID:
-            break;
+            }
+            case DECLINING_BALANCE -> {
+            }
+            case INVALID -> {
+            }
         }
 
         return totalInterestDue;
@@ -792,7 +778,7 @@ public final class LoanApplicationTerms {
 
         BigDecimal periodsInLoanTerm = BigDecimal.valueOf(this.loanTermFrequency);
         switch (this.interestCalculationPeriodMethod) {
-            case DAILY:
+            case DAILY -> {
                 // number of days from 'ideal disbursement' to final date
 
                 LocalDate loanStartDate = getExpectedDisbursementDate();
@@ -802,10 +788,10 @@ public final class LoanApplicationTerms {
 
                 final int periodsInLoanTermInteger = Math.toIntExact(ChronoUnit.DAYS.between(loanStartDate, this.loanEndDate));
                 periodsInLoanTerm = BigDecimal.valueOf(periodsInLoanTermInteger);
-            break;
-            case INVALID:
-            break;
-            case SAME_AS_REPAYMENT_PERIOD:
+            }
+            case INVALID -> {
+            }
+            case SAME_AS_REPAYMENT_PERIOD -> {
                 if (this.allowPartialPeriodInterestCalcualtion) {
                     LocalDate startDate = getExpectedDisbursementDate();
                     if (getInterestChargedFromDate() != null) {
@@ -813,7 +799,7 @@ public final class LoanApplicationTerms {
                     }
                     periodsInLoanTerm = calculatePeriodsBetweenDates(startDate, this.loanEndDate);
                 }
-            break;
+            }
         }
 
         return periodsInLoanTerm;
@@ -822,17 +808,17 @@ public final class LoanApplicationTerms {
     public BigDecimal calculatePeriodsBetweenDates(final LocalDate startDate, final LocalDate endDate) {
         BigDecimal numberOfPeriods = BigDecimal.ZERO;
         switch (this.repaymentPeriodFrequencyType) {
-            case DAYS:
+            case DAYS -> {
                 int numOfDays = Math.toIntExact(ChronoUnit.DAYS.between(startDate, endDate));
                 numberOfPeriods = BigDecimal.valueOf((double) numOfDays);
-            break;
-            case WEEKS:
+            }
+            case WEEKS -> {
                 int numberOfWeeks = Math.toIntExact(ChronoUnit.WEEKS.between(startDate, endDate));
                 int daysLeftAfterWeeks = Math.toIntExact(ChronoUnit.DAYS.between(startDate.plusWeeks(numberOfWeeks), endDate));
                 numberOfPeriods = numberOfPeriods.add(BigDecimal.valueOf(numberOfWeeks))
                         .add(BigDecimal.valueOf((double) daysLeftAfterWeeks / 7));
-            break;
-            case MONTHS:
+            }
+            case MONTHS -> {
                 int numberOfMonths = Math.toIntExact(ChronoUnit.MONTHS.between(startDate, endDate));
                 LocalDate startDateAfterConsideringMonths = null;
                 LocalDate endDateAfterConsideringMonths = null;
@@ -874,8 +860,8 @@ public final class LoanApplicationTerms {
                         .toIntExact(ChronoUnit.DAYS.between(startDateAfterConsideringMonths, endDateAfterConsideringMonths));
                 numberOfPeriods = numberOfPeriods.add(BigDecimal.valueOf(numberOfMonths))
                         .add(BigDecimal.valueOf((double) daysLeftAfterMonths / daysInPeriodAfterMonths));
-            break;
-            case YEARS:
+            }
+            case YEARS -> {
                 int numberOfYears = Math.toIntExact(ChronoUnit.YEARS.between(startDate, endDate));
                 LocalDate startDateAfterConsideringYears = startDate.plusYears(numberOfYears);
                 LocalDate endDateAfterConsideringYears = startDate.plusYears(numberOfYears + 1);
@@ -884,9 +870,9 @@ public final class LoanApplicationTerms {
                         .toIntExact(ChronoUnit.DAYS.between(startDateAfterConsideringYears, endDateAfterConsideringYears));
                 numberOfPeriods = numberOfPeriods.add(BigDecimal.valueOf(numberOfYears))
                         .add(BigDecimal.valueOf((double) daysLeftAfterYears / daysInPeriodAfterYears));
-            break;
-            default:
-            break;
+            }
+            default -> {
+            }
         }
         return numberOfPeriods;
     }
@@ -1034,9 +1020,9 @@ public final class LoanApplicationTerms {
             loanTermFrequencyBigDecimal = calculateLoanTermFrequency(periodStartDate, periodEndDate);
         }
         switch (this.interestCalculationPeriodMethod) {
-            case INVALID:
-            break;
-            case DAILY:
+            case INVALID -> {
+            }
+            case DAILY -> {
                 // For daily work out number of days in the period
                 BigDecimal numberOfDaysInPeriod = BigDecimal.valueOf(ChronoUnit.DAYS.between(periodStartDate, periodEndDate));
 
@@ -1044,45 +1030,33 @@ public final class LoanApplicationTerms {
                         .divide(divisor, mc);
 
                 switch (this.repaymentPeriodFrequencyType) {
-                    case INVALID:
-                    break;
-                    case DAYS:
-                        periodicInterestRate = oneDayOfYearInterestRate.multiply(numberOfDaysInPeriod, mc);
-                    break;
-                    case WEEKS:
-                        periodicInterestRate = oneDayOfYearInterestRate.multiply(numberOfDaysInPeriod, mc);
-                    break;
-                    case MONTHS:
+                    case INVALID -> {
+                    }
+                    case DAYS -> periodicInterestRate = oneDayOfYearInterestRate.multiply(numberOfDaysInPeriod, mc);
+                    case WEEKS -> periodicInterestRate = oneDayOfYearInterestRate.multiply(numberOfDaysInPeriod, mc);
+                    case MONTHS -> {
                         if (daysInMonthType.isDaysInMonth_30()) {
                             numberOfDaysInPeriod = loanTermFrequencyBigDecimal.multiply(BigDecimal.valueOf(30), mc);
                         }
                         periodicInterestRate = oneDayOfYearInterestRate.multiply(numberOfDaysInPeriod, mc);
-                    break;
-                    case YEARS:
+                    }
+                    case YEARS -> {
                         switch (daysInYearType) {
-                            case DAYS_360:
-                                numberOfDaysInPeriod = loanTermFrequencyBigDecimal.multiply(BigDecimal.valueOf(360), mc);
-                            break;
-                            case DAYS_364:
-                                numberOfDaysInPeriod = loanTermFrequencyBigDecimal.multiply(BigDecimal.valueOf(364), mc);
-                            break;
-                            case DAYS_365:
-                                numberOfDaysInPeriod = loanTermFrequencyBigDecimal.multiply(BigDecimal.valueOf(365), mc);
-                            break;
-                            default:
-                            break;
+                            case DAYS_360 -> numberOfDaysInPeriod = loanTermFrequencyBigDecimal.multiply(BigDecimal.valueOf(360), mc);
+                            case DAYS_364 -> numberOfDaysInPeriod = loanTermFrequencyBigDecimal.multiply(BigDecimal.valueOf(364), mc);
+                            case DAYS_365 -> numberOfDaysInPeriod = loanTermFrequencyBigDecimal.multiply(BigDecimal.valueOf(365), mc);
+                            default -> {
+                            }
                         }
                         periodicInterestRate = oneDayOfYearInterestRate.multiply(numberOfDaysInPeriod, mc);
-                    break;
-                    case WHOLE_TERM:
+                    }
+                    case WHOLE_TERM -> {
                         log.error("TODO Implement periodicInterestRate for WHOLE_TERM");
-                    break;
+                    }
                 }
-            break;
-            case SAME_AS_REPAYMENT_PERIOD:
-                periodicInterestRate = this.annualNominalInterestRate.divide(loanTermPeriodsInYearBigDecimal, mc).divide(divisor, mc)
-                        .multiply(loanTermFrequencyBigDecimal);
-            break;
+            }
+            case SAME_AS_REPAYMENT_PERIOD -> periodicInterestRate = this.annualNominalInterestRate
+                    .divide(loanTermPeriodsInYearBigDecimal, mc).divide(divisor, mc).multiply(loanTermFrequencyBigDecimal);
         }
 
         return periodicInterestRate;
@@ -1127,15 +1101,15 @@ public final class LoanApplicationTerms {
             periodsInOneYear = calculator.calculate(this.repaymentPeriodFrequencyType).longValue();
         }
         switch (this.interestCalculationPeriodMethod) {
-            case DAILY:
+            case DAILY -> {
                 periodsInOneYear = !this.daysInYearType.getCode().equalsIgnoreCase("DaysInYearType.actual")
                         ? this.daysInYearType.getValue().longValue()
                         : calculator.calculate(PeriodFrequencyType.DAYS).longValue();
-            break;
-            case INVALID:
-            break;
-            case SAME_AS_REPAYMENT_PERIOD:
-            break;
+            }
+            case INVALID -> {
+            }
+            case SAME_AS_REPAYMENT_PERIOD -> {
+            }
         }
 
         return periodsInOneYear;
@@ -1498,11 +1472,11 @@ public final class LoanApplicationTerms {
         boolean isSameAsRepaymentPeriod = false;
         if (this.interestCalculationPeriodMethod.getValue().equals(InterestCalculationPeriodMethod.SAME_AS_REPAYMENT_PERIOD.getValue())) {
             switch (this.repaymentPeriodFrequencyType) {
-                case WEEKS:
+                case WEEKS -> {
                     int days = Math.toIntExact(ChronoUnit.DAYS.between(fromDate, toDate));
                     isSameAsRepaymentPeriod = (days % 7) == 0;
-                break;
-                case MONTHS:
+                }
+                case MONTHS -> {
                     boolean isFromDateOnEndDate = false;
                     if (fromDate.getDayOfMonth() > fromDate.plusDays(1).getDayOfMonth()) {
                         isFromDateOnEndDate = true;
@@ -1520,10 +1494,9 @@ public final class LoanApplicationTerms {
                         fromDate = fromDate.plusMonths(months);
                         isSameAsRepaymentPeriod = fromDate.isEqual(toDate);
                     }
-
-                break;
-                default:
-                break;
+                }
+                default -> {
+                }
             }
         }
         return isSameAsRepaymentPeriod;
@@ -1532,20 +1505,12 @@ public final class LoanApplicationTerms {
     private Integer getPeriodsBetween(LocalDate fromDate, LocalDate toDate) {
         Integer numberOfPeriods = 0;
         switch (this.repaymentPeriodFrequencyType) {
-            case DAYS:
-                numberOfPeriods = Math.toIntExact(ChronoUnit.DAYS.between(fromDate, toDate));
-            break;
-            case WEEKS:
-                numberOfPeriods = Math.toIntExact(ChronoUnit.WEEKS.between(fromDate, toDate));
-            break;
-            case MONTHS:
-                numberOfPeriods = Math.toIntExact(ChronoUnit.MONTHS.between(fromDate, toDate));
-            break;
-            case YEARS:
-                numberOfPeriods = Math.toIntExact(ChronoUnit.YEARS.between(fromDate, toDate));
-            break;
-            default:
-            break;
+            case DAYS -> numberOfPeriods = Math.toIntExact(ChronoUnit.DAYS.between(fromDate, toDate));
+            case WEEKS -> numberOfPeriods = Math.toIntExact(ChronoUnit.WEEKS.between(fromDate, toDate));
+            case MONTHS -> numberOfPeriods = Math.toIntExact(ChronoUnit.MONTHS.between(fromDate, toDate));
+            case YEARS -> numberOfPeriods = Math.toIntExact(ChronoUnit.YEARS.between(fromDate, toDate));
+            default -> {
+            }
         }
         return numberOfPeriods;
     }

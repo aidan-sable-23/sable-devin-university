@@ -43,21 +43,12 @@ public enum StaffOrganisationalRoleType {
     }
 
     public static StaffOrganisationalRoleType fromInt(final Integer chargeCalculation) {
-        StaffOrganisationalRoleType chargeCalculationType = StaffOrganisationalRoleType.INVALID;
-        switch (chargeCalculation) {
-            case 100:
-                chargeCalculationType = PROGRAM_DIRECTOR;
-            break;
-            case 200:
-                chargeCalculationType = BRANCH_MANAGER;
-            break;
-            case 300:
-                chargeCalculationType = FIELD_OFFICER_COORDINATOR;
-            break;
-            case 400:
-                chargeCalculationType = FIELD_OFFICER;
-            break;
-        }
-        return chargeCalculationType;
+        return switch (chargeCalculation) {
+            case 100 -> PROGRAM_DIRECTOR;
+            case 200 -> BRANCH_MANAGER;
+            case 300 -> FIELD_OFFICER_COORDINATOR;
+            case 400 -> FIELD_OFFICER;
+            default -> StaffOrganisationalRoleType.INVALID;
+        };
     }
 }

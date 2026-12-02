@@ -150,27 +150,24 @@ public class InterestIncentivesFields {
     public void validateIncentiveData(final DataValidatorBuilder baseDataValidator) {
 
         switch (attributeName()) {
-            case GENDER:
+            case GENDER -> {
                 baseDataValidator.reset().parameter(attributeValueParamName).value(this.attributeValue).longGreaterThanZero();
                 baseDataValidator.reset().parameter(conditionTypeParamName).value(this.conditionType)
                         .isOneOfTheseValues(ConditionType.EQUAL.getValue(), ConditionType.NOT_EQUAL.getValue());
-            break;
-            case AGE:
-                baseDataValidator.reset().parameter(attributeValueParamName).value(this.attributeValue).longGreaterThanZero();
-            break;
-            case CLIENT_CLASSIFICATION:
+            }
+            case AGE -> baseDataValidator.reset().parameter(attributeValueParamName).value(this.attributeValue).longGreaterThanZero();
+            case CLIENT_CLASSIFICATION -> {
                 baseDataValidator.reset().parameter(attributeValueParamName).value(this.attributeValue).longGreaterThanZero();
                 baseDataValidator.reset().parameter(conditionTypeParamName).value(this.conditionType)
                         .isOneOfTheseValues(ConditionType.EQUAL.getValue(), ConditionType.NOT_EQUAL.getValue());
-            break;
-            case CLIENT_TYPE:
+            }
+            case CLIENT_TYPE -> {
                 baseDataValidator.reset().parameter(attributeValueParamName).value(this.attributeValue).longGreaterThanZero();
                 baseDataValidator.reset().parameter(conditionTypeParamName).value(this.conditionType)
                         .isOneOfTheseValues(ConditionType.EQUAL.getValue(), ConditionType.NOT_EQUAL.getValue());
-            break;
-
-            default:
-            break;
+            }
+            default -> {
+            }
         }
     }
 

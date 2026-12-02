@@ -512,10 +512,9 @@ public final class CalendarData implements Serializable {
         if (this == o) {
             return true;
         }
-        if (!(o instanceof CalendarData)) {
+        if (!(o instanceof CalendarData that)) {
             return false;
         }
-        CalendarData that = (CalendarData) o;
         return (repeating == that.repeating) && Objects.equals(id, that.id) && Objects.equals(calendarInstanceId, that.calendarInstanceId)
                 && Objects.equals(entityId, that.entityId) && Objects.equals(entityType, that.entityType)
                 && Objects.equals(title, that.title) && Objects.equals(description, that.description)

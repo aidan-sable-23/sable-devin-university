@@ -75,10 +75,9 @@ public class JobParameter extends AbstractPersistableCustom {
 
     @Override
     public boolean equals(Object obj) {
-        if (!(obj instanceof JobParameter)) {
+        if (!(obj instanceof JobParameter jobParameter)) {
             return false;
         }
-        JobParameter jobParameter = (JobParameter) obj;
         return Objects.equals(jobParameter.getJobId(), this.getJobId())
                 && Objects.equals(jobParameter.getParameterName(), this.getParameterName())
                 && Objects.equals(jobParameter.getParameterValue(), this.getParameterValue());

@@ -95,7 +95,7 @@ public class TwoFactorApiResource {
         final AppUser user = context.authenticatedUser();
 
         final OTPRequest request = twoFactorService.createNewOTPToken(user, deliveryMethod, extendedAccessToken);
-        return this.otpRequestSerializer.serialize(request.getMetadata());
+        return this.otpRequestSerializer.serialize(request.metadata());
     }
 
     @Path("validate")

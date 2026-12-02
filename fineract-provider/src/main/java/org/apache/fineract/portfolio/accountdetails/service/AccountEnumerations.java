@@ -39,25 +39,25 @@ public final class AccountEnumerations {
         EnumOptionData optionData = new EnumOptionData(AccountType.INVALID.getValue().longValue(), AccountType.INVALID.getCode(),
                 "Invalid");
         switch (type) {
-            case INVALID:
+            case INVALID -> {
                 optionData = new EnumOptionData(AccountType.INVALID.getValue().longValue(), AccountType.INVALID.getCode(), "Invalid");
-            break;
-            case INDIVIDUAL:
+            }
+            case INDIVIDUAL -> {
                 optionData = new EnumOptionData(AccountType.INDIVIDUAL.getValue().longValue(), AccountType.INDIVIDUAL.getCode(),
                         "Individual");
-            break;
-            case GROUP:
+            }
+            case GROUP -> {
                 optionData = new EnumOptionData(AccountType.GROUP.getValue().longValue(), AccountType.GROUP.getCode(), "Group");
-            break;
-            case JLG:
+            }
+            case JLG -> {
                 optionData = new EnumOptionData(AccountType.JLG.getValue().longValue(), AccountType.JLG.getCode(), "JLG");
-            break;
-            case GLIM:
+            }
+            case GLIM -> {
                 optionData = new EnumOptionData(AccountType.GLIM.getValue().longValue(), AccountType.GLIM.getCode(), "GLIM");
-            break;
-            case GSIM:
+            }
+            case GSIM -> {
                 optionData = new EnumOptionData(AccountType.GSIM.getValue().longValue(), AccountType.GSIM.getCode(), "GSIM");
-            break;
+            }
         }
 
         return optionData;

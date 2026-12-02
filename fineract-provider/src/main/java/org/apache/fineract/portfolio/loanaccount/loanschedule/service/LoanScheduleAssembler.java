@@ -479,17 +479,11 @@ public class LoanScheduleAssembler {
 
         CalendarFrequencyType calendarFrequencyType = CalendarFrequencyType.INVALID;
         switch (recalculationFrequencyType) {
-            case DAILY:
-                calendarFrequencyType = CalendarFrequencyType.DAILY;
-            break;
-            case MONTHLY:
-                calendarFrequencyType = CalendarFrequencyType.MONTHLY;
-            break;
-            case WEEKLY:
-                calendarFrequencyType = CalendarFrequencyType.WEEKLY;
-            break;
-            default:
-            break;
+            case DAILY -> calendarFrequencyType = CalendarFrequencyType.DAILY;
+            case MONTHLY -> calendarFrequencyType = CalendarFrequencyType.MONTHLY;
+            case WEEKLY -> calendarFrequencyType = CalendarFrequencyType.WEEKLY;
+            default -> {
+            }
         }
 
         return createInterestRecalculationCalendarInstance(calendarStartDate, frequency, calendarFrequencyType,
@@ -751,7 +745,7 @@ public class LoanScheduleAssembler {
         List<LocalDate> overlappings = new ArrayList<>();
         for (LoanTermVariations termVariations : variations) {
             switch (termVariations.getTermType()) {
-                case INSERT_INSTALLMENT:
+                case INSERT_INSTALLMENT -> {
                     if (dueDates.contains(termVariations.fetchTermApplicaDate())) {
                         overlappings.add(termVariations.fetchTermApplicaDate());
                     } else {
@@ -768,8 +762,8 @@ public class LoanScheduleAssembler {
                         baseDataValidator.reset().failWithCodeNoParameterAddedToErrorCode(
                                 "variable.schedule.insert.not.allowed.before.disbursement.date", "Loan schedule insert request invalid");
                     }
-                break;
-                case DELETE_INSTALLMENT:
+                }
+                case DELETE_INSTALLMENT -> {
                     if (dueDates.contains(termVariations.fetchTermApplicaDate())) {
                         dueDates.remove(termVariations.fetchTermApplicaDate());
                     } else {
@@ -780,8 +774,8 @@ public class LoanScheduleAssembler {
                         baseDataValidator.reset().failWithCodeNoParameterAddedToErrorCode(
                                 "variable.schedule.delete.not.allowed.for.last.period.date", "Loan schedule remove request invalid");
                     }
-                break;
-                case DUE_DATE:
+                }
+                case DUE_DATE -> {
                     if (dueDates.contains(termVariations.fetchTermApplicaDate())) {
 
                         if (overlappings.contains(termVariations.fetchTermApplicaDate())) {
@@ -805,9 +799,8 @@ public class LoanScheduleAssembler {
                     if (termVariations.fetchTermApplicaDate().isEqual(lastDate)) {
                         lastDate = termVariations.fetchDateValue();
                     }
-                break;
-                case PRINCIPAL_AMOUNT:
-                case EMI_AMOUNT:
+                }
+                case PRINCIPAL_AMOUNT, EMI_AMOUNT -> {
                     if (!graceApplicable.isBefore(termVariations.fetchTermApplicaDate())) {
                         baseDataValidator.reset().failWithCodeNoParameterAddedToErrorCode(
                                 "variable.schedule.amount.update.not.allowed.before.grace.period", "Loan schedule modify request invalid");
@@ -820,11 +813,9 @@ public class LoanScheduleAssembler {
                         baseDataValidator.reset().failWithCodeNoParameterAddedToErrorCode(
                                 "variable.schedule.amount.update.not.allowed.for.last.period", "Loan schedule modify request invalid");
                     }
-                break;
-
-                default:
-                break;
-
+                }
+                default -> {
+                }
             }
 
         }
@@ -883,30 +874,25 @@ public class LoanScheduleAssembler {
 
         for (LoanTermVariations loanTermVariations : variations) {
             switch (loanTermVariations.getTermType()) {
-                case EMI_AMOUNT:
-                case PRINCIPAL_AMOUNT:
-                    amountVariations.put(loanTermVariations.fetchTermApplicaDate(), loanTermVariations);
-                break;
-                case DUE_DATE:
+                case EMI_AMOUNT, PRINCIPAL_AMOUNT -> amountVariations.put(loanTermVariations.fetchTermApplicaDate(), loanTermVariations);
+                case DUE_DATE -> {
                     dueDateVariations.put(loanTermVariations.fetchDateValue(), loanTermVariations);
                     adjustDueDateVariations.put(loanTermVariations.fetchTermApplicaDate(), loanTermVariations.fetchDateValue());
-                break;
-                case INSERT_INSTALLMENT:
+                }
+                case INSERT_INSTALLMENT -> {
                     insertVariations.put(loanTermVariations.fetchTermApplicaDate(), loanTermVariations);
                     adjustDueDateVariations.put(loanTermVariations.fetchTermApplicaDate(), loanTermVariations.fetchTermApplicaDate());
-                break;
-                case DELETE_INSTALLMENT:
-                    adjustDueDateVariations.put(loanTermVariations.fetchTermApplicaDate(), null);
-                break;
-                default:
-                break;
+                }
+                case DELETE_INSTALLMENT -> adjustDueDateVariations.put(loanTermVariations.fetchTermApplicaDate(), null);
+                default -> {
+                }
             }
         }
         List<LoanTermVariations> retainVariations = new ArrayList<>();
         for (LoanTermVariations loanTermVariations : newVariations) {
             boolean retain = true;
             switch (loanTermVariations.getTermType()) {
-                case DUE_DATE:
+                case DUE_DATE -> {
                     if (amountVariations.containsKey(loanTermVariations.fetchTermApplicaDate())) {
                         amountVariations.get(loanTermVariations.fetchTermApplicaDate())
                                 .setTermApplicableFrom(loanTermVariations.getDateValue());
@@ -924,9 +910,8 @@ public class LoanScheduleAssembler {
                         }
                         retain = false;
                     }
-                break;
-                case EMI_AMOUNT:
-                case PRINCIPAL_AMOUNT:
+                }
+                case EMI_AMOUNT, PRINCIPAL_AMOUNT -> {
                     if (amountVariations.containsKey(loanTermVariations.fetchTermApplicaDate())) {
                         amountVariations.get(loanTermVariations.fetchTermApplicaDate()).setDecimalValue(loanTermVariations.getTermValue());
                         retain = false;
@@ -934,8 +919,8 @@ public class LoanScheduleAssembler {
                         insertVariations.get(loanTermVariations.fetchTermApplicaDate()).setDecimalValue(loanTermVariations.getTermValue());
                         retain = false;
                     }
-                break;
-                case DELETE_INSTALLMENT:
+                }
+                case DELETE_INSTALLMENT -> {
                     if (amountVariations.containsKey(loanTermVariations.fetchTermApplicaDate())) {
                         variations.remove(amountVariations.get(loanTermVariations.fetchTermApplicaDate()));
 
@@ -946,9 +931,9 @@ public class LoanScheduleAssembler {
                     if (dueDateVariations.containsKey(loanTermVariations.fetchTermApplicaDate())) {
                         variations.remove(amountVariations.get(loanTermVariations.fetchTermApplicaDate()));
                     }
-                break;
-                default:
-                break;
+                }
+                default -> {
+                }
             }
             if (retain) {
                 retainVariations.add(loanTermVariations);

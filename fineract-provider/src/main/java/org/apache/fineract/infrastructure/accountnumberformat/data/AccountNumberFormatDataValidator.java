@@ -119,28 +119,12 @@ public class AccountNumberFormatDataValidator {
         Set<AccountNumberPrefixType> validAccountNumberPrefixes = new HashSet<>();
 
         switch (entityAccountType) {
-            case CLIENT:
-                validAccountNumberPrefixes = AccountNumberFormatEnumerations.accountNumberPrefixesForClientAccounts;
-            break;
-
-            case LOAN:
-                validAccountNumberPrefixes = AccountNumberFormatEnumerations.accountNumberPrefixesForLoanAccounts;
-            break;
-
-            case SAVINGS:
-                validAccountNumberPrefixes = AccountNumberFormatEnumerations.accountNumberPrefixesForSavingsAccounts;
-            break;
-
-            case CENTER:
-                validAccountNumberPrefixes = AccountNumberFormatEnumerations.accountNumberPrefixesForCenters;
-            break;
-
-            case GROUP:
-                validAccountNumberPrefixes = AccountNumberFormatEnumerations.accountNumberPrefixesForGroups;
-            break;
-            case SHARES:
-                validAccountNumberPrefixes = Collections.emptySet();
-            break;
+            case CLIENT -> validAccountNumberPrefixes = AccountNumberFormatEnumerations.accountNumberPrefixesForClientAccounts;
+            case LOAN -> validAccountNumberPrefixes = AccountNumberFormatEnumerations.accountNumberPrefixesForLoanAccounts;
+            case SAVINGS -> validAccountNumberPrefixes = AccountNumberFormatEnumerations.accountNumberPrefixesForSavingsAccounts;
+            case CENTER -> validAccountNumberPrefixes = AccountNumberFormatEnumerations.accountNumberPrefixesForCenters;
+            case GROUP -> validAccountNumberPrefixes = AccountNumberFormatEnumerations.accountNumberPrefixesForGroups;
+            case SHARES -> validAccountNumberPrefixes = Collections.emptySet();
         }
 
         Set<Integer> validAccountNumberPrefixValues = new HashSet<>();

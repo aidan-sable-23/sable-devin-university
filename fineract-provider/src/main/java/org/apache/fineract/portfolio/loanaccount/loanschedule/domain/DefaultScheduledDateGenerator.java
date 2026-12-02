@@ -213,23 +213,15 @@ public class DefaultScheduledDateGenerator implements ScheduledDateGenerator {
     public LocalDate getRepaymentPeriodDate(final PeriodFrequencyType frequency, final int repaidEvery, final LocalDate startDate) {
         LocalDate dueRepaymentPeriodDate = startDate;
         switch (frequency) {
-            case DAYS:
-                dueRepaymentPeriodDate = startDate.plusDays(repaidEvery);
-            break;
-            case WEEKS:
-                dueRepaymentPeriodDate = startDate.plusWeeks(repaidEvery);
-            break;
-            case MONTHS:
-                dueRepaymentPeriodDate = startDate.plusMonths(repaidEvery);
-            break;
-            case YEARS:
-                dueRepaymentPeriodDate = startDate.plusYears(repaidEvery);
-            break;
-            case INVALID:
-            break;
-            case WHOLE_TERM:
+            case DAYS -> dueRepaymentPeriodDate = startDate.plusDays(repaidEvery);
+            case WEEKS -> dueRepaymentPeriodDate = startDate.plusWeeks(repaidEvery);
+            case MONTHS -> dueRepaymentPeriodDate = startDate.plusMonths(repaidEvery);
+            case YEARS -> dueRepaymentPeriodDate = startDate.plusYears(repaidEvery);
+            case INVALID -> {
+            }
+            case WHOLE_TERM -> {
                 LOG.error("TODO Implement getRepaymentPeriodDate for WHOLE_TERM");
-            break;
+            }
         }
         return dueRepaymentPeriodDate;
     }
@@ -239,39 +231,39 @@ public class DefaultScheduledDateGenerator implements ScheduledDateGenerator {
             final LocalDate date) {
         boolean isScheduledDate = false;
         switch (frequency) {
-            case DAYS:
+            case DAYS -> {
                 int diff = Math.toIntExact(ChronoUnit.DAYS.between(startDate, date));
                 isScheduledDate = (diff % repaidEvery) == 0;
-            break;
-            case WEEKS:
+            }
+            case WEEKS -> {
                 int weekDiff = Math.toIntExact(ChronoUnit.WEEKS.between(startDate, date));
                 isScheduledDate = (weekDiff % repaidEvery) == 0;
                 if (isScheduledDate) {
                     LocalDate modifiedDate = startDate.plusWeeks(weekDiff);
                     isScheduledDate = modifiedDate.isEqual(date);
                 }
-            break;
-            case MONTHS:
+            }
+            case MONTHS -> {
                 int monthDiff = Math.toIntExact(ChronoUnit.MONTHS.between(startDate, date));
                 isScheduledDate = (monthDiff % repaidEvery) == 0;
                 if (isScheduledDate) {
                     LocalDate modifiedDate = startDate.plusMonths(monthDiff);
                     isScheduledDate = modifiedDate.isEqual(date);
                 }
-            break;
-            case YEARS:
+            }
+            case YEARS -> {
                 int yearDiff = Math.toIntExact(ChronoUnit.YEARS.between(startDate, date));
                 isScheduledDate = (yearDiff % repaidEvery) == 0;
                 if (isScheduledDate) {
                     LocalDate modifiedDate = startDate.plusYears(yearDiff);
                     isScheduledDate = modifiedDate.isEqual(date);
                 }
-            break;
-            case INVALID:
-            break;
-            case WHOLE_TERM:
+            }
+            case INVALID -> {
+            }
+            case WHOLE_TERM -> {
                 LOG.error("TODO Implement isDateFallsInSchedule for WHOLE_TERM");
-            break;
+            }
         }
         return isScheduledDate;
     }
@@ -284,13 +276,9 @@ public class DefaultScheduledDateGenerator implements ScheduledDateGenerator {
         LocalDate idealDisbursementDate = null;
 
         switch (repaymentPeriodFrequencyType) {
-            case DAYS:
-                idealDisbursementDate = firstRepaymentDate.minusDays(repaidEvery);
-            break;
-            case WEEKS:
-                idealDisbursementDate = firstRepaymentDate.minusWeeks(repaidEvery);
-            break;
-            case MONTHS:
+            case DAYS -> idealDisbursementDate = firstRepaymentDate.minusDays(repaidEvery);
+            case WEEKS -> idealDisbursementDate = firstRepaymentDate.minusWeeks(repaidEvery);
+            case MONTHS -> {
                 if (loanCalendar == null) {
                     idealDisbursementDate = firstRepaymentDate.minusMonths(repaidEvery);
                 } else {
@@ -300,15 +288,13 @@ public class DefaultScheduledDateGenerator implements ScheduledDateGenerator {
                             holidayDetailDTO.getWorkingDays(), loanApplicationTerms.isSkipRepaymentOnFirstDayofMonth(),
                             loanApplicationTerms.getNumberOfdays());
                 }
-            break;
-            case YEARS:
-                idealDisbursementDate = firstRepaymentDate.minusYears(repaidEvery);
-            break;
-            case INVALID:
-            break;
-            case WHOLE_TERM:
+            }
+            case YEARS -> idealDisbursementDate = firstRepaymentDate.minusYears(repaidEvery);
+            case INVALID -> {
+            }
+            case WHOLE_TERM -> {
                 LOG.error("TODO Implement repaymentPeriodFrequencyType for WHOLE_TERM");
-            break;
+            }
         }
 
         return idealDisbursementDate;

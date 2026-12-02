@@ -66,60 +66,59 @@ public class ErrorHandler extends RuntimeException {
      */
     public static ErrorInfo handler(final RuntimeException exception) {
 
-        if (exception instanceof AbstractPlatformDomainRuleException) {
+        if (exception instanceof AbstractPlatformDomainRuleException ruleException) {
             PlatformDomainRuleExceptionMapper mapper = new PlatformDomainRuleExceptionMapper();
-            final String errorBody = jsonHelper.toJson(mapper.toResponse((AbstractPlatformDomainRuleException) exception).getEntity());
+            final String errorBody = jsonHelper.toJson(mapper.toResponse(ruleException).getEntity());
             return new ErrorInfo(500, 9999, errorBody);
-        } else if (exception instanceof AbstractPlatformResourceNotFoundException) {
+        } else if (exception instanceof AbstractPlatformResourceNotFoundException foundException) {
 
             final PlatformResourceNotFoundExceptionMapper mapper = new PlatformResourceNotFoundExceptionMapper();
-            final String errorBody = jsonHelper
-                    .toJson(mapper.toResponse((AbstractPlatformResourceNotFoundException) exception).getEntity());
+            final String errorBody = jsonHelper.toJson(mapper.toResponse(foundException).getEntity());
 
             return new ErrorInfo(404, 1001, errorBody);
 
-        } else if (exception instanceof UnsupportedParameterException) {
+        } else if (exception instanceof UnsupportedParameterException parameterException) {
 
             final UnsupportedParameterExceptionMapper mapper = new UnsupportedParameterExceptionMapper();
-            final String errorBody = jsonHelper.toJson(mapper.toResponse((UnsupportedParameterException) exception).getEntity());
+            final String errorBody = jsonHelper.toJson(mapper.toResponse(parameterException).getEntity());
 
             return new ErrorInfo(400, 2001, errorBody);
 
-        } else if (exception instanceof PlatformApiDataValidationException) {
+        } else if (exception instanceof PlatformApiDataValidationException validationException) {
 
             final PlatformApiDataValidationExceptionMapper mapper = new PlatformApiDataValidationExceptionMapper();
-            final String errorBody = jsonHelper.toJson(mapper.toResponse((PlatformApiDataValidationException) exception).getEntity());
+            final String errorBody = jsonHelper.toJson(mapper.toResponse(validationException).getEntity());
 
             return new ErrorInfo(400, 2002, errorBody);
 
-        } else if (exception instanceof PlatformDataIntegrityException) {
+        } else if (exception instanceof PlatformDataIntegrityException integrityException) {
 
             final PlatformDataIntegrityExceptionMapper mapper = new PlatformDataIntegrityExceptionMapper();
-            final String errorBody = jsonHelper.toJson(mapper.toResponse((PlatformDataIntegrityException) exception).getEntity());
+            final String errorBody = jsonHelper.toJson(mapper.toResponse(integrityException).getEntity());
 
             return new ErrorInfo(403, 3001, errorBody);
 
-        } else if (exception instanceof LinkedAccountRequiredException) {
+        } else if (exception instanceof LinkedAccountRequiredException requiredException1) {
 
             final PlatformDomainRuleExceptionMapper mapper = new PlatformDomainRuleExceptionMapper();
-            final String errorBody = jsonHelper.toJson(mapper.toResponse((LinkedAccountRequiredException) exception).getEntity());
+            final String errorBody = jsonHelper.toJson(mapper.toResponse(requiredException1).getEntity());
 
             return new ErrorInfo(403, 3002, errorBody);
 
-        } else if (exception instanceof MultiDisbursementDataRequiredException) {
+        } else if (exception instanceof MultiDisbursementDataRequiredException requiredException) {
 
             final PlatformDomainRuleExceptionMapper mapper = new PlatformDomainRuleExceptionMapper();
-            final String errorBody = jsonHelper.toJson(mapper.toResponse((MultiDisbursementDataRequiredException) exception).getEntity());
+            final String errorBody = jsonHelper.toJson(mapper.toResponse(requiredException).getEntity());
 
             return new ErrorInfo(403, 3003, errorBody);
 
         } else if (exception instanceof TransactionException) {
             return new ErrorInfo(400, 4001, "{\"Exception\": " + exception.getMessage() + "}");
 
-        } else if (exception instanceof PlatformInternalServerException) {
+        } else if (exception instanceof PlatformInternalServerException serverException) {
 
             final PlatformInternalServerExceptionMapper mapper = new PlatformInternalServerExceptionMapper();
-            final String errorBody = jsonHelper.toJson(mapper.toResponse((PlatformInternalServerException) exception).getEntity());
+            final String errorBody = jsonHelper.toJson(mapper.toResponse(serverException).getEntity());
 
             return new ErrorInfo(500, 5001, errorBody);
         } else if (exception instanceof NonTransientDataAccessException) {

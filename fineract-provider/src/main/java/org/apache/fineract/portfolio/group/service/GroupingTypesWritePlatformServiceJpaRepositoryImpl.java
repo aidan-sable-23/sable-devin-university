@@ -732,14 +732,14 @@ public class GroupingTypesWritePlatformServiceJpaRepositoryImpl implements Group
 
         String levelName = "Invalid";
         switch (groupLevel) {
-            case CENTER:
+            case CENTER -> {
                 levelName = "Center";
-            break;
-            case GROUP:
+            }
+            case GROUP -> {
                 levelName = "Group";
-            break;
-            case INVALID:
-            break;
+            }
+            case INVALID -> {
+            }
         }
 
         String errorMessageForUser = null;

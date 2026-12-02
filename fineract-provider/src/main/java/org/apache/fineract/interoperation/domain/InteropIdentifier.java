@@ -134,11 +134,9 @@ public class InteropIdentifier extends AbstractPersistableCustom {
         if (this == o) {
             return true;
         }
-        if (o == null || !(o instanceof InteropIdentifier)) {
+        if (o == null || !(o instanceof InteropIdentifier that)) {
             return false;
         }
-
-        InteropIdentifier that = (InteropIdentifier) o;
 
         if (!account.equals(that.account)) {
             return false;

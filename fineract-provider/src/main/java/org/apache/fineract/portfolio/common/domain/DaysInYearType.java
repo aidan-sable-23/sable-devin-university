@@ -70,18 +70,10 @@ public enum DaysInYearType {
         DaysInYearType repaymentFrequencyType = DaysInYearType.INVALID;
         if (type != null) {
             switch (type) {
-                case 1:
-                    repaymentFrequencyType = DaysInYearType.ACTUAL;
-                break;
-                case 360:
-                    repaymentFrequencyType = DaysInYearType.DAYS_360;
-                break;
-                case 364:
-                    repaymentFrequencyType = DaysInYearType.DAYS_364;
-                break;
-                case 365:
-                    repaymentFrequencyType = DaysInYearType.DAYS_365;
-                break;
+                case 1 -> repaymentFrequencyType = DaysInYearType.ACTUAL;
+                case 360 -> repaymentFrequencyType = DaysInYearType.DAYS_360;
+                case 364 -> repaymentFrequencyType = DaysInYearType.DAYS_364;
+                case 365 -> repaymentFrequencyType = DaysInYearType.DAYS_365;
             }
         }
         return repaymentFrequencyType;

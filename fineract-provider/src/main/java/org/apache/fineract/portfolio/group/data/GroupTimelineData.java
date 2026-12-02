@@ -70,10 +70,9 @@ public class GroupTimelineData implements Serializable {
         if (this == o) {
             return true;
         }
-        if (!(o instanceof GroupTimelineData)) {
+        if (!(o instanceof GroupTimelineData that)) {
             return false;
         }
-        GroupTimelineData that = (GroupTimelineData) o;
         return Objects.equals(submittedOnDate, that.submittedOnDate) && Objects.equals(submittedByUsername, that.submittedByUsername)
                 && Objects.equals(submittedByFirstname, that.submittedByFirstname)
                 && Objects.equals(submittedByLastname, that.submittedByLastname) && Objects.equals(activatedOnDate, that.activatedOnDate)

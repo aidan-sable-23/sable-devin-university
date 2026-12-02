@@ -67,10 +67,9 @@ public class LoanDisbursementDetails extends AbstractPersistableCustom {
 
     @Override
     public boolean equals(final Object obj) {
-        if (!(obj instanceof LoanDisbursementDetails)) {
+        if (!(obj instanceof LoanDisbursementDetails loanDisbursementDetails)) {
             return false;
         }
-        final LoanDisbursementDetails loanDisbursementDetails = (LoanDisbursementDetails) obj;
         if ((loanDisbursementDetails.principal.equals(this.principal)
                 && loanDisbursementDetails.expectedDisbursementDate.compareTo(this.expectedDisbursementDate) == 0) ? Boolean.TRUE
                         : Boolean.FALSE) {

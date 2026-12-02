@@ -1075,10 +1075,9 @@ public final class SavingsAccountData implements Serializable {
         if (obj == this) {
             return true;
         }
-        if (!(obj instanceof SavingsAccountData)) {
+        if (!(obj instanceof SavingsAccountData rhs)) {
             return false;
         }
-        final SavingsAccountData rhs = (SavingsAccountData) obj;
         return new EqualsBuilder().append(this.id, rhs.id).append(this.accountNo, rhs.accountNo).isEquals();
     }
 

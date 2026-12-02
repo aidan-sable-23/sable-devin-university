@@ -93,10 +93,9 @@ public class PortfolioAccountData implements Serializable {
         if (obj == this) {
             return true;
         }
-        if (!(obj instanceof PortfolioAccountData)) {
+        if (!(obj instanceof PortfolioAccountData rhs)) {
             return false;
         }
-        final PortfolioAccountData rhs = (PortfolioAccountData) obj;
         return new EqualsBuilder().append(this.id, rhs.id).append(this.accountNo, rhs.accountNo).append(this.productId, rhs.productId)
                 .append(this.productName, rhs.productName).isEquals();
     }

@@ -32,22 +32,13 @@ public enum TellerStatus {
 
     public static TellerStatus fromInt(final Integer statusValue) {
 
-        TellerStatus status = TellerStatus.INVALID;
-        switch (statusValue) {
-            case 100:
-                status = TellerStatus.PENDING;
-            break;
-            case 300:
-                status = TellerStatus.ACTIVE;
-            break;
-            case 400:
-                status = TellerStatus.INACTIVE;
-            break;
-            case 600:
-                status = TellerStatus.CLOSED;
-            break;
-        }
-        return status;
+        return switch (statusValue) {
+            case 100 -> TellerStatus.PENDING;
+            case 300 -> TellerStatus.ACTIVE;
+            case 400 -> TellerStatus.INACTIVE;
+            case 600 -> TellerStatus.CLOSED;
+            default -> TellerStatus.INVALID;
+        };
     }
 
     TellerStatus(final Integer value, final String code) {

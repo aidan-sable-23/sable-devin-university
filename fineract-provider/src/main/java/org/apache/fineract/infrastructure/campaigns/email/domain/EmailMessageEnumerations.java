@@ -34,27 +34,26 @@ public final class EmailMessageEnumerations {
         EnumOptionData optionData = new EnumOptionData(EmailMessageStatusType.INVALID.getValue().longValue(),
                 EmailMessageStatusType.INVALID.getCode(), "Invalid");
         switch (status) {
-            case INVALID:
+            case INVALID -> {
                 optionData = new EnumOptionData(EmailMessageStatusType.INVALID.getValue().longValue(),
                         EmailMessageStatusType.INVALID.getCode(), "Invalid");
-            break;
-            case PENDING:
+            }
+            case PENDING -> {
                 optionData = new EnumOptionData(EmailMessageStatusType.PENDING.getValue().longValue(),
                         EmailMessageStatusType.PENDING.getCode(), "Pending");
-            break;
-            case SENT:
+            }
+            case SENT -> {
                 optionData = new EnumOptionData(EmailMessageStatusType.SENT.getValue().longValue(), EmailMessageStatusType.SENT.getCode(),
                         "Sent");
-            break;
-            case DELIVERED:
+            }
+            case DELIVERED -> {
                 optionData = new EnumOptionData(EmailMessageStatusType.DELIVERED.getValue().longValue(),
                         EmailMessageStatusType.DELIVERED.getCode(), "Delivered");
-            break;
-            case FAILED:
+            }
+            case FAILED -> {
                 optionData = new EnumOptionData(EmailMessageStatusType.FAILED.getValue().longValue(),
                         EmailMessageStatusType.FAILED.getCode(), "Failed");
-            break;
-
+            }
         }
 
         return optionData;

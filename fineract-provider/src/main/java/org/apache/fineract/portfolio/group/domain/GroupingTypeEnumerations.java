@@ -34,30 +34,30 @@ public final class GroupingTypeEnumerations {
         EnumOptionData optionData = new EnumOptionData(GroupingTypeStatus.INVALID.getValue().longValue(),
                 GroupingTypeStatus.INVALID.getCode(), "Invalid");
         switch (status) {
-            case INVALID:
+            case INVALID -> {
                 optionData = new EnumOptionData(GroupingTypeStatus.INVALID.getValue().longValue(), GroupingTypeStatus.INVALID.getCode(),
                         "Invalid");
-            break;
-            case PENDING:
+            }
+            case PENDING -> {
                 optionData = new EnumOptionData(GroupingTypeStatus.PENDING.getValue().longValue(), GroupingTypeStatus.PENDING.getCode(),
                         "Pending");
-            break;
-            case ACTIVE:
+            }
+            case ACTIVE -> {
                 optionData = new EnumOptionData(GroupingTypeStatus.ACTIVE.getValue().longValue(), GroupingTypeStatus.ACTIVE.getCode(),
                         "Active");
-            break;
-            case CLOSED:
+            }
+            case CLOSED -> {
                 optionData = new EnumOptionData(GroupingTypeStatus.CLOSED.getValue().longValue(), GroupingTypeStatus.CLOSED.getCode(),
                         "Closed");
-            break;
-            case TRANSFER_IN_PROGRESS:
+            }
+            case TRANSFER_IN_PROGRESS -> {
                 optionData = new EnumOptionData(GroupingTypeStatus.TRANSFER_IN_PROGRESS.getValue().longValue(),
                         GroupingTypeStatus.TRANSFER_IN_PROGRESS.getCode(), "Transfer in progress");
-            break;
-            case TRANSFER_ON_HOLD:
+            }
+            case TRANSFER_ON_HOLD -> {
                 optionData = new EnumOptionData(GroupingTypeStatus.TRANSFER_ON_HOLD.getValue().longValue(),
                         GroupingTypeStatus.TRANSFER_ON_HOLD.getCode(), "Transfer on hold");
-            break;
+            }
         }
 
         return optionData;

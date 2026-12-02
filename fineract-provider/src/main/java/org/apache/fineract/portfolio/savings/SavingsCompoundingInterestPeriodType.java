@@ -72,33 +72,17 @@ public enum SavingsCompoundingInterestPeriodType {
         SavingsCompoundingInterestPeriodType repaymentFrequencyType = SavingsCompoundingInterestPeriodType.INVALID;
         if (type != null) {
             switch (type) {
-                case 1:
-                    repaymentFrequencyType = SavingsCompoundingInterestPeriodType.DAILY;
-                break;
-                case 2:
-                // repaymentFrequencyType =
-                // SavingsCompoundingInterestPeriodType.WEEKLY;
-                break;
-                case 3:
-                // repaymentFrequencyType =
-                // SavingsCompoundingInterestPeriodType.BIWEEKLY;
-                break;
-                case 4:
-                    repaymentFrequencyType = SavingsCompoundingInterestPeriodType.MONTHLY;
-                break;
-                case 5:
-                    repaymentFrequencyType = SavingsCompoundingInterestPeriodType.QUATERLY;
-                break;
-                case 6:
-                    repaymentFrequencyType = SavingsCompoundingInterestPeriodType.BI_ANNUAL;
-                break;
-                case 7:
-                    repaymentFrequencyType = SavingsCompoundingInterestPeriodType.ANNUAL;
-                break;
-                case 8:
-                // repaymentFrequencyType =
-                // SavingsCompoundingInterestPeriodType.NO_COMPOUNDING_SIMPLE_INTEREST;
-                break;
+                case 1 -> repaymentFrequencyType = SavingsCompoundingInterestPeriodType.DAILY;
+                case 2 -> {
+                }
+                case 3 -> {
+                }
+                case 4 -> repaymentFrequencyType = SavingsCompoundingInterestPeriodType.MONTHLY;
+                case 5 -> repaymentFrequencyType = SavingsCompoundingInterestPeriodType.QUATERLY;
+                case 6 -> repaymentFrequencyType = SavingsCompoundingInterestPeriodType.BI_ANNUAL;
+                case 7 -> repaymentFrequencyType = SavingsCompoundingInterestPeriodType.ANNUAL;
+                case 8 -> {
+                }
             }
         }
         return repaymentFrequencyType;

@@ -128,27 +128,26 @@ public class FineractEntityDataValidator {
     public void checkForEntity(String relId, Long fromId, Long toId) {
 
         switch (relId) {
-            case "1":
+            case "1" -> {
                 checkForOffice(fromId);
                 checkForLoanProducts(toId);
-            break;
-            case "2":
+            }
+            case "2" -> {
                 checkForOffice(fromId);
                 checkForSavingsProducts(toId);
-            break;
-            case "3":
+            }
+            case "3" -> {
                 checkForOffice(fromId);
                 checkForCharges(toId);
-            break;
-            case "4":
+            }
+            case "4" -> {
                 checkForRoles(fromId);
                 checkForLoanProducts(toId);
-            break;
-            case "5":
+            }
+            case "5" -> {
                 checkForRoles(fromId);
                 checkForSavingsProducts(toId);
-            break;
-
+            }
         }
 
     }

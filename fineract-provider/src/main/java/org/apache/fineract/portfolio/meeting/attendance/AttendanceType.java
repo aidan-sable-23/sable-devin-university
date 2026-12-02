@@ -54,25 +54,14 @@ public enum AttendanceType {
             return AttendanceType.INVALID;
         }
 
-        AttendanceType attendanceType = AttendanceType.INVALID;
-        switch (attendanceTypeId) {
-            case 1:
-                attendanceType = AttendanceType.PRESENT;
-            break;
-            case 2:
-                attendanceType = AttendanceType.ABSENT;
-            break;
-            case 3:
-                attendanceType = AttendanceType.APPROVED;
-            break;
-            case 4:
-                attendanceType = AttendanceType.LEAVE;
-            break;
-            case 5:
-                attendanceType = AttendanceType.LATE;
-            break;
-        }
-        return attendanceType;
+        return switch (attendanceTypeId) {
+            case 1 -> AttendanceType.PRESENT;
+            case 2 -> AttendanceType.ABSENT;
+            case 3 -> AttendanceType.APPROVED;
+            case 4 -> AttendanceType.LEAVE;
+            case 5 -> AttendanceType.LATE;
+            default -> AttendanceType.INVALID;
+        };
     }
 
 }

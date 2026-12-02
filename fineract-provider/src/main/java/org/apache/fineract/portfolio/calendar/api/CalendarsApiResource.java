@@ -241,27 +241,17 @@ public class CalendarsApiResource {
     private CommandWrapper getResourceDetails(final CalendarEntityType type, final Long entityId) {
         CommandWrapperBuilder resourceDetails = new CommandWrapperBuilder();
         switch (type) {
-            case CENTERS:
-                resourceDetails.withGroupId(entityId);
-            break;
-            case CLIENTS:
-                resourceDetails.withClientId(entityId);
-            break;
-            case GROUPS:
-                resourceDetails.withGroupId(entityId);
-            break;
-            case LOANS:
-                resourceDetails.withLoanId(entityId);
-            break;
-            case SAVINGS:
-                resourceDetails.withSavingsId(entityId);
-            break;
-            case INVALID:
-            break;
-            case LOAN_RECALCULATION_REST_DETAIL:
-            break;
-            default:
-            break;
+            case CENTERS -> resourceDetails.withGroupId(entityId);
+            case CLIENTS -> resourceDetails.withClientId(entityId);
+            case GROUPS -> resourceDetails.withGroupId(entityId);
+            case LOANS -> resourceDetails.withLoanId(entityId);
+            case SAVINGS -> resourceDetails.withSavingsId(entityId);
+            case INVALID -> {
+            }
+            case LOAN_RECALCULATION_REST_DETAIL -> {
+            }
+            default -> {
+            }
         }
         return resourceDetails.build();
     }

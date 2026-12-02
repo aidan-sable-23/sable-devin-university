@@ -252,21 +252,11 @@ public class DepositAccountTermAndPreClosure extends AbstractPersistableCustom {
 
         final SavingsPeriodFrequencyType depositPeriodFrequencyType = periodFrequencyType;
         switch (depositPeriodFrequencyType) {
-            case DAYS:
-                actualDepositPeriod = Math.toIntExact(ChronoUnit.DAYS.between(depositFromDate, interestPostingUpToDate));
-            break;
-            case WEEKS:
-                actualDepositPeriod = Math.toIntExact(ChronoUnit.WEEKS.between(depositFromDate, interestPostingUpToDate));
-            break;
-            case MONTHS:
-                actualDepositPeriod = Math.toIntExact(ChronoUnit.MONTHS.between(depositFromDate, interestPostingUpToDate));
-            break;
-            case YEARS:
-                actualDepositPeriod = Math.toIntExact(ChronoUnit.YEARS.between(depositFromDate, interestPostingUpToDate));
-            break;
-            case INVALID:
-                actualDepositPeriod = this.depositPeriod;// default value
-            break;
+            case DAYS -> actualDepositPeriod = Math.toIntExact(ChronoUnit.DAYS.between(depositFromDate, interestPostingUpToDate));
+            case WEEKS -> actualDepositPeriod = Math.toIntExact(ChronoUnit.WEEKS.between(depositFromDate, interestPostingUpToDate));
+            case MONTHS -> actualDepositPeriod = Math.toIntExact(ChronoUnit.MONTHS.between(depositFromDate, interestPostingUpToDate));
+            case YEARS -> actualDepositPeriod = Math.toIntExact(ChronoUnit.YEARS.between(depositFromDate, interestPostingUpToDate));
+            case INVALID -> actualDepositPeriod = this.depositPeriod;
         }
         return actualDepositPeriod;
     }

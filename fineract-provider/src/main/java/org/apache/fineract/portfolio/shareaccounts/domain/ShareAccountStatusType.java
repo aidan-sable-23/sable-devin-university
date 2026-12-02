@@ -35,25 +35,14 @@ public enum ShareAccountStatusType {
 
     public static ShareAccountStatusType fromInt(final Integer type) {
 
-        ShareAccountStatusType enumeration = ShareAccountStatusType.INVALID;
-        switch (type) {
-            case 100:
-                enumeration = ShareAccountStatusType.SUBMITTED_AND_PENDING_APPROVAL;
-            break;
-            case 200:
-                enumeration = ShareAccountStatusType.APPROVED;
-            break;
-            case 300:
-                enumeration = ShareAccountStatusType.ACTIVE;
-            break;
-            case 500:
-                enumeration = ShareAccountStatusType.REJECTED;
-            break;
-            case 600:
-                enumeration = ShareAccountStatusType.CLOSED;
-            break;
-        }
-        return enumeration;
+        return switch (type) {
+            case 100 -> ShareAccountStatusType.SUBMITTED_AND_PENDING_APPROVAL;
+            case 200 -> ShareAccountStatusType.APPROVED;
+            case 300 -> ShareAccountStatusType.ACTIVE;
+            case 500 -> ShareAccountStatusType.REJECTED;
+            case 600 -> ShareAccountStatusType.CLOSED;
+            default -> ShareAccountStatusType.INVALID;
+        };
     }
 
     ShareAccountStatusType(final Integer value, final String code) {

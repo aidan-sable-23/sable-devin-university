@@ -55,8 +55,8 @@ public abstract class AbstractPlatformException extends RuntimeException {
 
     private static Throwable findThrowableCause(Object[] defaultUserMessageArgs) {
         for (Object defaultUserMessageArg : defaultUserMessageArgs) {
-            if (defaultUserMessageArg instanceof Throwable) {
-                return (Throwable) defaultUserMessageArg;
+            if (defaultUserMessageArg instanceof Throwable throwable) {
+                return throwable;
             }
         }
         return null;

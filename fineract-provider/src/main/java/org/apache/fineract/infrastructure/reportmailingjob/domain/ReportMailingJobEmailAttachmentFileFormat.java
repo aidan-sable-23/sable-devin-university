@@ -38,20 +38,11 @@ public enum ReportMailingJobEmailAttachmentFileFormat {
         ReportMailingJobEmailAttachmentFileFormat emailAttachmentFileFormat = INVALID;
 
         switch (value) {
-            case "xls":
-                emailAttachmentFileFormat = XLS;
-            break;
-
-            case "pdf":
-                emailAttachmentFileFormat = PDF;
-            break;
-
-            case "csv":
-                emailAttachmentFileFormat = CSV;
-            break;
-
-            default:
-            break;
+            case "xls" -> emailAttachmentFileFormat = XLS;
+            case "pdf" -> emailAttachmentFileFormat = PDF;
+            case "csv" -> emailAttachmentFileFormat = CSV;
+            default -> {
+            }
         }
 
         return emailAttachmentFileFormat;
@@ -61,20 +52,11 @@ public enum ReportMailingJobEmailAttachmentFileFormat {
         ReportMailingJobEmailAttachmentFileFormat emailAttachmentFileFormat = INVALID;
 
         switch (id) {
-            case 1:
-                emailAttachmentFileFormat = XLS;
-            break;
-
-            case 2:
-                emailAttachmentFileFormat = PDF;
-            break;
-
-            case 3:
-                emailAttachmentFileFormat = CSV;
-            break;
-
-            default:
-            break;
+            case 1 -> emailAttachmentFileFormat = XLS;
+            case 2 -> emailAttachmentFileFormat = PDF;
+            case 3 -> emailAttachmentFileFormat = CSV;
+            default -> {
+            }
         }
 
         return emailAttachmentFileFormat;

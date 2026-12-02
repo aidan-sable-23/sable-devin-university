@@ -41,19 +41,12 @@ public enum CampaignType {
     }
 
     public static CampaignType fromInt(final Integer typeValue) {
-        CampaignType type = null;
-        switch (typeValue) {
-            case 0:
-                type = INVALID;
-            break;
-            case 1:
-                type = SMS;
-            break;
-            case 2:
-                type = NOTIFICATION;
-            break;
-        }
-        return type;
+        return switch (typeValue) {
+            case 0 -> INVALID;
+            case 1 -> SMS;
+            case 2 -> NOTIFICATION;
+            default -> null;
+        };
     }
 
     public static EnumOptionData campaignType(final Integer campaignTypeId) {
@@ -64,16 +57,16 @@ public enum CampaignType {
         EnumOptionData optionData = new EnumOptionData(CampaignType.INVALID.getValue().longValue(), CampaignType.INVALID.getCode(),
                 "Invalid");
         switch (campaignType) {
-            case INVALID:
+            case INVALID -> {
                 optionData = new EnumOptionData(CampaignType.INVALID.getValue().longValue(), CampaignType.INVALID.getCode(), "Invalid");
-            break;
-            case SMS:
+            }
+            case SMS -> {
                 optionData = new EnumOptionData(CampaignType.SMS.getValue().longValue(), CampaignType.SMS.getCode(), "SMS");
-            break;
-            case NOTIFICATION:
+            }
+            case NOTIFICATION -> {
                 optionData = new EnumOptionData(CampaignType.NOTIFICATION.getValue().longValue(), CampaignType.NOTIFICATION.getCode(),
                         "NOTIFICATION");
-            break;
+            }
         }
         return optionData;
     }

@@ -956,22 +956,14 @@ public class ShareAccountDataSerializer {
         LocalDate lockinDate = purchaseDate;
         if (periodType != null) {
             switch (periodType) {
-                case INVALID: // It never comes in to this state.
-                break;
-                case DAYS:
-                    lockinDate = purchaseDate.plusDays(lockinPeriod);
-                break;
-                case WEEKS:
-                    lockinDate = purchaseDate.plusWeeks(lockinPeriod);
-                break;
-                case MONTHS:
-                    lockinDate = purchaseDate.plusMonths(lockinPeriod);
-                break;
-                case YEARS:
-                    lockinDate = purchaseDate.plusYears(lockinPeriod);
-                break;
-                case WHOLE_TERM: // Never comes in to this state.
-                break;
+                case INVALID -> {
+                }
+                case DAYS -> lockinDate = purchaseDate.plusDays(lockinPeriod);
+                case WEEKS -> lockinDate = purchaseDate.plusWeeks(lockinPeriod);
+                case MONTHS -> lockinDate = purchaseDate.plusMonths(lockinPeriod);
+                case YEARS -> lockinDate = purchaseDate.plusYears(lockinPeriod);
+                case WHOLE_TERM -> {
+                }
             }
         }
         return lockinDate;

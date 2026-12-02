@@ -40,24 +40,24 @@ public final class InterestIncentivesEnumerations {
                 InterestIncentiveAttributeName.INVALID.getCode(), "Invalid");
 
         switch (type) {
-            case INVALID:
-            break;
-            case AGE:
+            case INVALID -> {
+            }
+            case AGE -> {
                 nameOptionData = new EnumOptionData(InterestIncentiveAttributeName.AGE.getValue().longValue(),
                         InterestIncentiveAttributeName.AGE.getCode(), "age");
-            break;
-            case GENDER:
+            }
+            case GENDER -> {
                 nameOptionData = new EnumOptionData(InterestIncentiveAttributeName.GENDER.getValue().longValue(),
                         InterestIncentiveAttributeName.GENDER.getCode(), "Gender");
-            break;
-            case CLIENT_TYPE:
+            }
+            case CLIENT_TYPE -> {
                 nameOptionData = new EnumOptionData(InterestIncentiveAttributeName.CLIENT_TYPE.getValue().longValue(),
                         InterestIncentiveAttributeName.CLIENT_TYPE.getCode(), "Client Type");
-            break;
-            case CLIENT_CLASSIFICATION:
+            }
+            case CLIENT_CLASSIFICATION -> {
                 nameOptionData = new EnumOptionData(InterestIncentiveAttributeName.CLIENT_CLASSIFICATION.getValue().longValue(),
                         InterestIncentiveAttributeName.CLIENT_CLASSIFICATION.getCode(), "Client Classification");
-            break;
+            }
         }
 
         return nameOptionData;
@@ -82,16 +82,16 @@ public final class InterestIncentivesEnumerations {
                 InterestIncentiveEntityType.INVALID.getCode(), "Invalid");
 
         switch (type) {
-            case INVALID:
-            break;
-            case ACCOUNT:
+            case INVALID -> {
+            }
+            case ACCOUNT -> {
                 nameOptionData = new EnumOptionData(InterestIncentiveEntityType.ACCOUNT.getValue().longValue(),
                         InterestIncentiveEntityType.ACCOUNT.getCode(), "account");
-            break;
-            case CUSTOMER:
+            }
+            case CUSTOMER -> {
                 nameOptionData = new EnumOptionData(InterestIncentiveEntityType.CUSTOMER.getValue().longValue(),
                         InterestIncentiveEntityType.CUSTOMER.getCode(), "Customer");
-            break;
+            }
         }
 
         return nameOptionData;
@@ -116,16 +116,16 @@ public final class InterestIncentivesEnumerations {
                 InterestIncentiveType.INVALID.getCode(), "Invalid");
 
         switch (type) {
-            case INVALID:
-            break;
-            case FIXED:
+            case INVALID -> {
+            }
+            case FIXED -> {
                 nameOptionData = new EnumOptionData(InterestIncentiveType.FIXED.getValue().longValue(),
                         InterestIncentiveType.FIXED.getCode(), "Fixed");
-            break;
-            case INCENTIVE:
+            }
+            case INCENTIVE -> {
                 nameOptionData = new EnumOptionData(InterestIncentiveType.INCENTIVE.getValue().longValue(),
                         InterestIncentiveType.INCENTIVE.getCode(), "Incentive");
-            break;
+            }
         }
 
         return nameOptionData;

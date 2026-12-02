@@ -80,17 +80,11 @@ public enum RecalculationFrequencyType {
     public boolean isSameFrequency(final PeriodFrequencyType frequencyType) {
         boolean isSameFre = false;
         switch (this) {
-            case DAILY:
-                isSameFre = frequencyType.isDaily();
-            break;
-            case MONTHLY:
-                isSameFre = frequencyType.isMonthly();
-            break;
-            case WEEKLY:
-                isSameFre = frequencyType.isWeekly();
-            break;
-            default:
-            break;
+            case DAILY -> isSameFre = frequencyType.isDaily();
+            case MONTHLY -> isSameFre = frequencyType.isMonthly();
+            case WEEKLY -> isSameFre = frequencyType.isWeekly();
+            default -> {
+            }
         }
 
         return isSameFre;

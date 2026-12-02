@@ -34,82 +34,81 @@ public class DefaultLoanLifecycleStateMachine implements LoanLifecycleStateMachi
         LoanStatus newState = from;
 
         switch (loanEvent) {
-            case LOAN_CREATED:
+            case LOAN_CREATED -> {
                 if (from == null) {
                     newState = stateOf(LoanStatus.SUBMITTED_AND_PENDING_APPROVAL, this.allowedLoanStatuses);
                 }
-            break;
-            case LOAN_REJECTED:
+            }
+            case LOAN_REJECTED -> {
                 if (from.hasStateOf(LoanStatus.SUBMITTED_AND_PENDING_APPROVAL)) {
                     newState = stateOf(LoanStatus.REJECTED, this.allowedLoanStatuses);
                 }
-            break;
-            case LOAN_APPROVED:
+            }
+            case LOAN_APPROVED -> {
                 if (from.hasStateOf(LoanStatus.SUBMITTED_AND_PENDING_APPROVAL)) {
                     newState = stateOf(LoanStatus.APPROVED, this.allowedLoanStatuses);
                 }
-            break;
-            case LOAN_WITHDRAWN:
+            }
+            case LOAN_WITHDRAWN -> {
                 if (anyOfAllowedWhenComingFrom(from, LoanStatus.SUBMITTED_AND_PENDING_APPROVAL)) {
                     newState = stateOf(LoanStatus.WITHDRAWN_BY_CLIENT, this.allowedLoanStatuses);
                 }
-            break;
-            case LOAN_DISBURSED:
+            }
+            case LOAN_DISBURSED -> {
                 if (from.hasStateOf(LoanStatus.APPROVED)) {
                     newState = stateOf(LoanStatus.ACTIVE, this.allowedLoanStatuses);
                 }
-            break;
-            case LOAN_APPROVAL_UNDO:
+            }
+            case LOAN_APPROVAL_UNDO -> {
                 if (from.hasStateOf(LoanStatus.APPROVED)) {
                     newState = stateOf(LoanStatus.SUBMITTED_AND_PENDING_APPROVAL, this.allowedLoanStatuses);
                 }
-            break;
-            case LOAN_DISBURSAL_UNDO:
+            }
+            case LOAN_DISBURSAL_UNDO -> {
                 if (anyOfAllowedWhenComingFrom(from, LoanStatus.ACTIVE)) {
                     newState = stateOf(LoanStatus.APPROVED, this.allowedLoanStatuses);
                 }
-            break;
-            case LOAN_CHARGE_PAYMENT:
-            case LOAN_REPAYMENT_OR_WAIVER:
+            }
+            case LOAN_CHARGE_PAYMENT, LOAN_REPAYMENT_OR_WAIVER -> {
                 if (anyOfAllowedWhenComingFrom(from, LoanStatus.ACTIVE, LoanStatus.CLOSED_OBLIGATIONS_MET, LoanStatus.OVERPAID)) {
                     newState = stateOf(LoanStatus.ACTIVE, this.allowedLoanStatuses);
                 } else {
                     newState = from;
                 }
-            break;
-            case REPAID_IN_FULL:
+            }
+            case REPAID_IN_FULL -> {
                 if (anyOfAllowedWhenComingFrom(from, LoanStatus.ACTIVE, LoanStatus.OVERPAID)) {
                     newState = stateOf(LoanStatus.CLOSED_OBLIGATIONS_MET, this.allowedLoanStatuses);
                 }
-            break;
-            case WRITE_OFF_OUTSTANDING:
+            }
+            case WRITE_OFF_OUTSTANDING -> {
                 if (anyOfAllowedWhenComingFrom(from, LoanStatus.ACTIVE)) {
                     newState = stateOf(LoanStatus.CLOSED_WRITTEN_OFF, this.allowedLoanStatuses);
                 }
-            break;
-            case LOAN_RESCHEDULE:
+            }
+            case LOAN_RESCHEDULE -> {
                 if (anyOfAllowedWhenComingFrom(from, LoanStatus.ACTIVE)) {
                     newState = stateOf(LoanStatus.CLOSED_RESCHEDULE_OUTSTANDING_AMOUNT, this.allowedLoanStatuses);
                 }
-            break;
-            case INTERST_REBATE_OWED:
+            }
+            case INTERST_REBATE_OWED -> {
                 if (anyOfAllowedWhenComingFrom(from, LoanStatus.CLOSED_OBLIGATIONS_MET)) {
                     newState = stateOf(LoanStatus.CLOSED_OBLIGATIONS_MET, this.allowedLoanStatuses);
                 }
-            break;
-            case LOAN_OVERPAYMENT:
+            }
+            case LOAN_OVERPAYMENT -> {
                 if (anyOfAllowedWhenComingFrom(from, LoanStatus.CLOSED_OBLIGATIONS_MET, LoanStatus.ACTIVE)) {
                     newState = stateOf(LoanStatus.OVERPAID, this.allowedLoanStatuses);
                 }
-            break;
-            case LOAN_CLOSED:
-            break;
-            case WRITE_OFF_OUTSTANDING_UNDO:
-            break;
-            case LOAN_CREDIT_BALANCE_REFUND:
-            break;
-            default:
-            break;
+            }
+            case LOAN_CLOSED -> {
+            }
+            case WRITE_OFF_OUTSTANDING_UNDO -> {
+            }
+            case LOAN_CREDIT_BALANCE_REFUND -> {
+            }
+            default -> {
+            }
         }
 
         return newState;

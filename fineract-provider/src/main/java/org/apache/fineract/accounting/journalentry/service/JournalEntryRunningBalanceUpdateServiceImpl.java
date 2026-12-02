@@ -224,31 +224,31 @@ public class JournalEntryRunningBalanceUpdateServiceImpl implements JournalEntry
         JournalEntryType entryType = JournalEntryType.fromInt(entry.getEntryType().getId().intValue());
         boolean isIncrease = false;
         switch (accounttype) {
-            case ASSET:
+            case ASSET -> {
                 if (entryType.isDebitType()) {
                     isIncrease = true;
                 }
-            break;
-            case EQUITY:
+            }
+            case EQUITY -> {
                 if (entryType.isCreditType()) {
                     isIncrease = true;
                 }
-            break;
-            case EXPENSE:
+            }
+            case EXPENSE -> {
                 if (entryType.isDebitType()) {
                     isIncrease = true;
                 }
-            break;
-            case INCOME:
+            }
+            case INCOME -> {
                 if (entryType.isCreditType()) {
                     isIncrease = true;
                 }
-            break;
-            case LIABILITY:
+            }
+            case LIABILITY -> {
                 if (entryType.isCreditType()) {
                     isIncrease = true;
                 }
-            break;
+            }
         }
         if (isIncrease) {
             runningBalance = runningBalance.add(entry.getAmount());

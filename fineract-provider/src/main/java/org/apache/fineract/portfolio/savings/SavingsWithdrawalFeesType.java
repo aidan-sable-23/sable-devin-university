@@ -56,15 +56,10 @@ public enum SavingsWithdrawalFeesType {
 
     public static SavingsWithdrawalFeesType fromInt(final Integer type) {
 
-        SavingsWithdrawalFeesType withdrawalFeeType = SavingsWithdrawalFeesType.INVALID;
-        switch (type) {
-            case 1:
-                withdrawalFeeType = FLAT;
-            break;
-            case 2:
-                withdrawalFeeType = PERCENT_OF_AMOUNT;
-            break;
-        }
-        return withdrawalFeeType;
+        return switch (type) {
+            case 1 -> FLAT;
+            case 2 -> PERCENT_OF_AMOUNT;
+            default -> SavingsWithdrawalFeesType.INVALID;
+        };
     }
 }

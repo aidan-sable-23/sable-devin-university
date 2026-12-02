@@ -58,10 +58,9 @@ public class PaymentDetailData implements Serializable {
         if (this == o) {
             return true;
         }
-        if (!(o instanceof PaymentDetailData)) {
+        if (!(o instanceof PaymentDetailData that)) {
             return false;
         }
-        PaymentDetailData that = (PaymentDetailData) o;
         return Objects.equals(id, that.id) && Objects.equals(paymentType, that.paymentType)
                 && Objects.equals(accountNumber, that.accountNumber) && Objects.equals(checkNumber, that.checkNumber)
                 && Objects.equals(routingCode, that.routingCode) && Objects.equals(receiptNumber, that.receiptNumber)

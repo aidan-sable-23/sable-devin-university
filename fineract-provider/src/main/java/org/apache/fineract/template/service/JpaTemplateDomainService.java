@@ -87,15 +87,11 @@ public class JpaTemplateDomainService implements TemplateDomainService {
         template.setText(command.stringValueOfParameterNamed(PROPERTY_TEXT));
         template.setEntity(TemplateEntity.values()[command.integerValueSansLocaleOfParameterNamed(PROPERTY_ENTITY)]);
         final int templateTypeId = command.integerValueSansLocaleOfParameterNamed(PROPERTY_TYPE);
-        TemplateType type = null;
-        switch (templateTypeId) {
-            case 0:
-                type = TemplateType.DOCUMENT;
-            break;
-            case 2:
-                type = TemplateType.SMS;
-            break;
-        }
+        TemplateType type = switch (templateTypeId) {
+            case 0 -> TemplateType.DOCUMENT;
+            case 2 -> TemplateType.SMS;
+            default -> null;
+        };
         template.setType(type);
 
         final JsonArray array = command.arrayOfParameterNamed("mappers");

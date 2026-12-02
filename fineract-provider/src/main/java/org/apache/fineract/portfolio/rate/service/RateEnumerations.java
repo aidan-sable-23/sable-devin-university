@@ -33,16 +33,10 @@ public final class RateEnumerations {
     }
 
     public static EnumOptionData rateAppliesTo(final RateAppliesTo type) {
-        EnumOptionData optionData = null;
-        switch (type) {
-            case LOAN:
-                optionData = new EnumOptionData(RateAppliesTo.LOAN.getValue().longValue(), RateAppliesTo.LOAN.getCode(), "Loan");
-            break;
-            default:
-                optionData = new EnumOptionData(RateAppliesTo.INVALID.getValue().longValue(), RateAppliesTo.INVALID.getCode(), "Invalid");
-            break;
-        }
-        return optionData;
+        return switch (type) {
+            case LOAN -> new EnumOptionData(RateAppliesTo.LOAN.getValue().longValue(), RateAppliesTo.LOAN.getCode(), "Loan");
+            default -> new EnumOptionData(RateAppliesTo.INVALID.getValue().longValue(), RateAppliesTo.INVALID.getCode(), "Invalid");
+        };
     }
 
 }

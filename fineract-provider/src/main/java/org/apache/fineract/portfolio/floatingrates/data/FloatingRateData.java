@@ -112,10 +112,9 @@ public class FloatingRateData implements Comparable<FloatingRateData>, Serializa
         if (obj == this) {
             return true;
         }
-        if (!(obj instanceof FloatingRateData)) {
+        if (!(obj instanceof FloatingRateData rhs)) {
             return false;
         }
-        final FloatingRateData rhs = (FloatingRateData) obj;
         return new EqualsBuilder() //
                 .append(this.id, rhs.id) //
                 .append(this.name, rhs.name) //

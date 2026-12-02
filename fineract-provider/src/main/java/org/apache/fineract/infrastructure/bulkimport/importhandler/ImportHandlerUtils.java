@@ -279,11 +279,9 @@ public final class ImportHandlerUtils {
     }
 
     public static String getErrorMessage(RuntimeException re) {
-        if (re instanceof AbstractPlatformException) {
-            AbstractPlatformException abstractPlatformException = (AbstractPlatformException) re;
+        if (re instanceof AbstractPlatformException abstractPlatformException) {
             return abstractPlatformException.getDefaultUserMessage();
-        } else if (re instanceof UnsupportedParameterException) {
-            UnsupportedParameterException unsupportedParameterException = (UnsupportedParameterException) re;
+        } else if (re instanceof UnsupportedParameterException unsupportedParameterException) {
             return getErrorList(unsupportedParameterException.getUnsupportedParameters());
         } else {
             if (re.getMessage() != null) {

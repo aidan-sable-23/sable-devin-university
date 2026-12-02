@@ -167,9 +167,9 @@ public class ProductToGLAccountMappingWritePlatformServiceImpl implements Produc
         final AccountingRuleType accountingRuleType = AccountingRuleType.fromInt(accountingRuleTypeId);
 
         switch (accountingRuleType) {
-            case NONE:
-            break;
-            case CASH_BASED:
+            case NONE -> {
+            }
+            case CASH_BASED -> {
                 // asset
                 this.savingsProductToGLAccountMappingHelper.saveSavingsToAssetAccountMapping(element,
                         SavingProductAccountingParams.SAVINGS_REFERENCE.getValue(), savingProductId,
@@ -226,9 +226,9 @@ public class ProductToGLAccountMappingWritePlatformServiceImpl implements Produc
                 // advanced accounting mappings
                 this.savingsProductToGLAccountMappingHelper.savePaymentChannelToFundSourceMappings(command, element, savingProductId, null);
                 this.savingsProductToGLAccountMappingHelper.saveChargesToIncomeAccountMappings(command, element, savingProductId, null);
-            break;
-            default:
-            break;
+            }
+            default -> {
+            }
         }
 
     }
@@ -244,9 +244,9 @@ public class ProductToGLAccountMappingWritePlatformServiceImpl implements Produc
         final AccountingRuleType accountingRuleType = AccountingRuleType.fromInt(accountingRuleTypeId);
 
         switch (accountingRuleType) {
-            case NONE:
-            break;
-            case CASH_BASED:
+            case NONE -> {
+            }
+            case CASH_BASED -> {
                 // asset
                 this.shareProductToGLAccountMappingHelper.saveSharesToAssetAccountMapping(element,
                         SharesProductAccountingParams.SHARES_REFERENCE.getValue(), shareProductId,
@@ -270,9 +270,9 @@ public class ProductToGLAccountMappingWritePlatformServiceImpl implements Produc
                 // advanced accounting mappings
                 this.savingsProductToGLAccountMappingHelper.savePaymentChannelToFundSourceMappings(command, element, shareProductId, null);
                 this.savingsProductToGLAccountMappingHelper.saveChargesToIncomeAccountMappings(command, element, shareProductId, null);
-            break;
-            default:
-            break;
+            }
+            default -> {
+            }
         }
 
     }

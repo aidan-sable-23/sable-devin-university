@@ -35,25 +35,14 @@ public enum GroupingTypeStatus {
 
     public static GroupingTypeStatus fromInt(final Integer statusValue) {
 
-        GroupingTypeStatus enumeration = GroupingTypeStatus.INVALID;
-        switch (statusValue) {
-            case 100:
-                enumeration = GroupingTypeStatus.PENDING;
-            break;
-            case 300:
-                enumeration = GroupingTypeStatus.ACTIVE;
-            break;
-            case 303:
-                enumeration = GroupingTypeStatus.TRANSFER_IN_PROGRESS;
-            break;
-            case 304:
-                enumeration = GroupingTypeStatus.TRANSFER_ON_HOLD;
-            break;
-            case 600:
-                enumeration = GroupingTypeStatus.CLOSED;
-            break;
-        }
-        return enumeration;
+        return switch (statusValue) {
+            case 100 -> GroupingTypeStatus.PENDING;
+            case 300 -> GroupingTypeStatus.ACTIVE;
+            case 303 -> GroupingTypeStatus.TRANSFER_IN_PROGRESS;
+            case 304 -> GroupingTypeStatus.TRANSFER_ON_HOLD;
+            case 600 -> GroupingTypeStatus.CLOSED;
+            default -> GroupingTypeStatus.INVALID;
+        };
     }
 
     GroupingTypeStatus(final Integer value, final String code) {

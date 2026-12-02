@@ -97,10 +97,9 @@ public final class IndividualClientData {
 
     @Override
     public boolean equals(final Object obj) {
-        if (!(obj instanceof IndividualClientData)) {
+        if (!(obj instanceof IndividualClientData clientData)) {
             return false;
         }
-        final IndividualClientData clientData = (IndividualClientData) obj;
         return clientData.clientId.compareTo(this.clientId) == 0;
     }
 

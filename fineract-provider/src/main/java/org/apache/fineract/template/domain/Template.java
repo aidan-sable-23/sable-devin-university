@@ -80,15 +80,11 @@ public class Template extends AbstractPersistableCustom {
         final String text = command.stringValueOfParameterNamed("text");
         final TemplateEntity entity = TemplateEntity.values()[command.integerValueSansLocaleOfParameterNamed("entity")];
         final int templateTypeId = command.integerValueSansLocaleOfParameterNamed("type");
-        TemplateType type = null;
-        switch (templateTypeId) {
-            case 0:
-                type = TemplateType.DOCUMENT;
-            break;
-            case 2:
-                type = TemplateType.SMS;
-            break;
-        }
+        TemplateType type = switch (templateTypeId) {
+            case 0 -> TemplateType.DOCUMENT;
+            case 2 -> TemplateType.SMS;
+            default -> null;
+        };
 
         final JsonArray array = command.arrayOfParameterNamed("mappers");
 

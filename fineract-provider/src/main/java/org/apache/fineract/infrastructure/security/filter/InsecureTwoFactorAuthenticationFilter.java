@@ -68,8 +68,7 @@ public class InsecureTwoFactorAuthenticationFilter extends TwoFactorAuthenticati
                 UsernamePasswordAuthenticationToken updatedAuthentication = new UsernamePasswordAuthenticationToken(
                         authentication.getPrincipal(), authentication.getCredentials(), updatedAuthorities);
                 context.setAuthentication(updatedAuthentication);
-            } else if (authentication instanceof FineractJwtAuthenticationToken) {
-                FineractJwtAuthenticationToken fineractJwtAuthenticationToken = (FineractJwtAuthenticationToken) authentication;
+            } else if (authentication instanceof FineractJwtAuthenticationToken fineractJwtAuthenticationToken) {
                 FineractJwtAuthenticationToken updatedAuthentication = new FineractJwtAuthenticationToken(
                         fineractJwtAuthenticationToken.getToken(), (Collection<GrantedAuthority>) updatedAuthorities,
                         (UserDetails) authentication.getPrincipal());

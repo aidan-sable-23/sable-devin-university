@@ -112,18 +112,13 @@ public enum CalendarFrequencyType {
      * @return CalendarFrequencyType
      */
     public static CalendarFrequencyType from(final PeriodFrequencyType periodFrequencyType) {
-        switch (periodFrequencyType) {
-            case DAYS:
-                return CalendarFrequencyType.DAILY;
-            case WEEKS:
-                return CalendarFrequencyType.WEEKLY;
-            case MONTHS:
-                return CalendarFrequencyType.MONTHLY;
-            case YEARS:
-                return CalendarFrequencyType.YEARLY;
-            default:
-                return CalendarFrequencyType.INVALID;
-        }
+        return switch (periodFrequencyType) {
+            case DAYS -> CalendarFrequencyType.DAILY;
+            case WEEKS -> CalendarFrequencyType.WEEKLY;
+            case MONTHS -> CalendarFrequencyType.MONTHLY;
+            case YEARS -> CalendarFrequencyType.YEARLY;
+            default -> CalendarFrequencyType.INVALID;
+        };
     }
 
     /**
@@ -133,17 +128,12 @@ public enum CalendarFrequencyType {
      * @return
      */
     public static PeriodFrequencyType from(final CalendarFrequencyType frequencyType) {
-        switch (frequencyType) {
-            case DAILY:
-                return PeriodFrequencyType.DAYS;
-            case WEEKLY:
-                return PeriodFrequencyType.WEEKS;
-            case MONTHLY:
-                return PeriodFrequencyType.MONTHS;
-            case YEARLY:
-                return PeriodFrequencyType.YEARS;
-            default:
-                return PeriodFrequencyType.INVALID;
-        }
+        return switch (frequencyType) {
+            case DAILY -> PeriodFrequencyType.DAYS;
+            case WEEKLY -> PeriodFrequencyType.WEEKS;
+            case MONTHLY -> PeriodFrequencyType.MONTHS;
+            case YEARLY -> PeriodFrequencyType.YEARS;
+            default -> PeriodFrequencyType.INVALID;
+        };
     }
 }

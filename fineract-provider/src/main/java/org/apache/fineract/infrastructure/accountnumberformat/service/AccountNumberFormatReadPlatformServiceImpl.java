@@ -130,24 +130,13 @@ public class AccountNumberFormatReadPlatformServiceImpl implements AccountNumber
             EntityAccountType entityAccountType) {
         Set<AccountNumberPrefixType> accountNumberPrefixTypesSet = new HashSet<>();
         switch (entityAccountType) {
-            case CLIENT:
-                accountNumberPrefixTypesSet = AccountNumberFormatEnumerations.accountNumberPrefixesForClientAccounts;
-            break;
-            case LOAN:
-                accountNumberPrefixTypesSet = AccountNumberFormatEnumerations.accountNumberPrefixesForLoanAccounts;
-            break;
-            case SAVINGS:
-                accountNumberPrefixTypesSet = AccountNumberFormatEnumerations.accountNumberPrefixesForSavingsAccounts;
-            break;
-            case CENTER:
-                accountNumberPrefixTypesSet = AccountNumberFormatEnumerations.accountNumberPrefixesForCenters;
-            break;
-            case GROUP:
-                accountNumberPrefixTypesSet = AccountNumberFormatEnumerations.accountNumberPrefixesForGroups;
-            break;
-            case SHARES:
-            // SHARES has no prefix
-            break;
+            case CLIENT -> accountNumberPrefixTypesSet = AccountNumberFormatEnumerations.accountNumberPrefixesForClientAccounts;
+            case LOAN -> accountNumberPrefixTypesSet = AccountNumberFormatEnumerations.accountNumberPrefixesForLoanAccounts;
+            case SAVINGS -> accountNumberPrefixTypesSet = AccountNumberFormatEnumerations.accountNumberPrefixesForSavingsAccounts;
+            case CENTER -> accountNumberPrefixTypesSet = AccountNumberFormatEnumerations.accountNumberPrefixesForCenters;
+            case GROUP -> accountNumberPrefixTypesSet = AccountNumberFormatEnumerations.accountNumberPrefixesForGroups;
+            case SHARES -> {
+            }
         }
 
         Object[] array = accountNumberPrefixTypesSet.toArray();

@@ -42,18 +42,11 @@ public enum CommandProcessingResultType {
     }
 
     public static CommandProcessingResultType fromInt(final Integer typeValue) {
-        CommandProcessingResultType type = CommandProcessingResultType.INVALID;
-        switch (typeValue) {
-            case 1:
-                type = PROCESSED;
-            break;
-            case 2:
-                type = AWAITING_APPROVAL;
-            break;
-            case 3:
-                type = REJECTED;
-            break;
-        }
-        return type;
+        return switch (typeValue) {
+            case 1 -> PROCESSED;
+            case 2 -> AWAITING_APPROVAL;
+            case 3 -> REJECTED;
+            default -> CommandProcessingResultType.INVALID;
+        };
     }
 }

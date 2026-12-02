@@ -96,15 +96,15 @@ public class RuntimeDelegatingCacheManager implements CacheManager {
         final boolean distributedCacheEnabled = !ehcacheEnabled;
 
         switch (toCacheType) {
-            case INVALID:
-            break;
-            case NO_CACHE:
+            case INVALID -> {
+            }
+            case NO_CACHE -> {
                 if (!noCacheEnabled) {
                     changes.put(CacheApiConstants.cacheTypeParameter, toCacheType.getValue());
                 }
                 this.currentCacheManager = this.noOpCacheManager;
-            break;
-            case SINGLE_NODE:
+            }
+            case SINGLE_NODE -> {
                 if (!ehcacheEnabled) {
                     changes.put(CacheApiConstants.cacheTypeParameter, toCacheType.getValue());
                     clearEhCache();
@@ -114,12 +114,12 @@ public class RuntimeDelegatingCacheManager implements CacheManager {
                 if (this.currentCacheManager.getCacheNames().size() == 0) {
                     LOG.error("No caches configured for activated CacheManager {}", this.currentCacheManager);
                 }
-            break;
-            case MULTI_NODE:
+            }
+            case MULTI_NODE -> {
                 if (!distributedCacheEnabled) {
                     changes.put(CacheApiConstants.cacheTypeParameter, toCacheType.getValue());
                 }
-            break;
+            }
         }
 
         return changes;

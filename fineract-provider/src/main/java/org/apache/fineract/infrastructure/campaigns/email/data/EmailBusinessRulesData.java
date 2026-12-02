@@ -80,11 +80,9 @@ public class EmailBusinessRulesData {
         if (this == o) {
             return true;
         }
-        if (o == null || !(o instanceof EmailBusinessRulesData)) {
+        if (o == null || !(o instanceof EmailBusinessRulesData that)) {
             return false;
         }
-
-        EmailBusinessRulesData that = (EmailBusinessRulesData) o;
 
         return reportId != null ? reportId.equals(that.reportId) : that.reportId == null;
 

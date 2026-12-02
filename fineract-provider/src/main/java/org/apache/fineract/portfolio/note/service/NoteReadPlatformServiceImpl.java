@@ -112,31 +112,31 @@ public class NoteReadPlatformServiceImpl implements NoteReadPlatformService {
     public static String getResourceCondition(final NoteType noteType, List<Object> paramList) {
         String conditionSql = "";
         switch (noteType) {
-            case CLIENT:
+            case CLIENT -> {
                 paramList.add(NoteType.CLIENT.getValue());
                 conditionSql = " n.client_id = ? and note_type_enum = ?";
-            break;
-            case LOAN:
+            }
+            case LOAN -> {
                 paramList.add(NoteType.LOAN.getValue());
                 paramList.add(NoteType.LOAN_TRANSACTION.getValue());
                 conditionSql = " n.loan_id = ? and ( n.note_type_enum = ? or n.note_type_enum = ? )";
-            break;
-            case LOAN_TRANSACTION:
+            }
+            case LOAN_TRANSACTION -> {
                 conditionSql = " n.loan_transaction_id = ? ";
-            break;
-            case SAVING_ACCOUNT:
+            }
+            case SAVING_ACCOUNT -> {
                 paramList.add(NoteType.SAVING_ACCOUNT.getValue());
                 paramList.add(NoteType.SAVINGS_TRANSACTION.getValue());
                 conditionSql = " n.saving_account_id = ? and ( n.note_type_enum = ? or n.note_type_enum = ? ) ";
-            break;
-            case SAVINGS_TRANSACTION:
+            }
+            case SAVINGS_TRANSACTION -> {
                 conditionSql = " n.savings_account_transaction_id = ? ";
-            break;
-            case GROUP:
+            }
+            case GROUP -> {
                 conditionSql = " n.group_id = ? ";
-            break;
-            default:
-            break;
+            }
+            default -> {
+            }
         }
 
         return conditionSql;

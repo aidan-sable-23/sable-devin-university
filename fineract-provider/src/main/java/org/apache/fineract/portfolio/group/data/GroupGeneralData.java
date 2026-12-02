@@ -402,10 +402,9 @@ public class GroupGeneralData implements Serializable {
         if (this == o) {
             return true;
         }
-        if (!(o instanceof GroupGeneralData)) {
+        if (!(o instanceof GroupGeneralData that)) {
             return false;
         }
-        GroupGeneralData that = (GroupGeneralData) o;
         return Objects.equals(id, that.id) && Objects.equals(accountNo, that.accountNo) && Objects.equals(name, that.name)
                 && Objects.equals(externalId, that.externalId) && Objects.equals(status, that.status) && Objects.equals(active, that.active)
                 && Objects.equals(activationDate, that.activationDate) && Objects.equals(officeId, that.officeId)

@@ -58,10 +58,9 @@ public class ExternalServicePropertiesPK implements Serializable {
         if (obj == this) {
             return true;
         }
-        if (!(obj instanceof ExternalServicePropertiesPK)) {
+        if (!(obj instanceof ExternalServicePropertiesPK rhs)) {
             return false;
         }
-        final ExternalServicePropertiesPK rhs = (ExternalServicePropertiesPK) obj;
         return new EqualsBuilder() //
                 .append(this.externalServiceId, rhs.externalServiceId) //
                 .append(this.name, rhs.name) //

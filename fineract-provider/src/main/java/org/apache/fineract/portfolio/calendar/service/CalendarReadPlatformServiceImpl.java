@@ -394,25 +394,22 @@ public class CalendarReadPlatformServiceImpl implements CalendarReadPlatformServ
         String conditionSql = "";
 
         switch (calendarEntityType) {
-            case CLIENTS:
+            case CLIENTS -> {
                 // TODO : AA : do we need to propagate to top level parent in
                 // hierarchy?
                 conditionSql = " and ci.entity_id in (select gc.group_id from m_client c join m_group_client gc "
                         + " on c.id=gc.client_id where c.id = ? ) ";
-            break;
-
-            case GROUPS:
+            }
+            case GROUPS -> {
                 // TODO : AA: add parent hierarchy for groups
                 conditionSql = " and ci.entity_id in (select g.parent_id from m_group g where g.id = ? ) ";
-            break;
-
-            case LOANS:
+            }
+            case LOANS -> {
                 // TODO : AA: do we need parent hierarchy calendars for loans?
                 conditionSql = " and ci.entity_id = ?  ";
-            break;
-
-            default:
-            break;
+            }
+            default -> {
+            }
         }
 
         return conditionSql;

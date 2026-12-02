@@ -33,26 +33,16 @@ public final class HolidayEnumerations {
     }
 
     public static EnumOptionData holidayStatusType(final HolidayStatusType type) {
-        EnumOptionData optionData = null;
-        switch (type) {
-            case INVALID:
-                optionData = new EnumOptionData(HolidayStatusType.INVALID.getValue().longValue(), HolidayStatusType.INVALID.getCode(),
-                        "Invalid");
-            break;
-            case PENDING_FOR_ACTIVATION:
-                optionData = new EnumOptionData(HolidayStatusType.PENDING_FOR_ACTIVATION.getValue().longValue(),
-                        HolidayStatusType.PENDING_FOR_ACTIVATION.getCode(), "Pending for activation");
-            break;
-            case ACTIVE:
-                optionData = new EnumOptionData(HolidayStatusType.ACTIVE.getValue().longValue(), HolidayStatusType.ACTIVE.getCode(),
-                        "Active");
-            break;
-            case DELETED:
-                optionData = new EnumOptionData(HolidayStatusType.DELETED.getValue().longValue(), HolidayStatusType.DELETED.getCode(),
-                        "Deleted");
-            break;
-        }
-        return optionData;
+        return switch (type) {
+            case INVALID ->
+                new EnumOptionData(HolidayStatusType.INVALID.getValue().longValue(), HolidayStatusType.INVALID.getCode(), "Invalid");
+            case PENDING_FOR_ACTIVATION -> new EnumOptionData(HolidayStatusType.PENDING_FOR_ACTIVATION.getValue().longValue(),
+                    HolidayStatusType.PENDING_FOR_ACTIVATION.getCode(), "Pending for activation");
+            case ACTIVE ->
+                new EnumOptionData(HolidayStatusType.ACTIVE.getValue().longValue(), HolidayStatusType.ACTIVE.getCode(), "Active");
+            case DELETED ->
+                new EnumOptionData(HolidayStatusType.DELETED.getValue().longValue(), HolidayStatusType.DELETED.getCode(), "Deleted");
+        };
     }
 
     public static EnumOptionData rescheduleType(final int id) {
@@ -60,21 +50,13 @@ public final class HolidayEnumerations {
     }
 
     public static EnumOptionData rescheduleType(final RescheduleType type) {
-        EnumOptionData optionData = null;
-        switch (type) {
-            case RESCHEDULETONEXTREPAYMENTDATE:
-                optionData = new EnumOptionData(RescheduleType.RESCHEDULETONEXTREPAYMENTDATE.getValue().longValue(),
-                        RescheduleType.RESCHEDULETONEXTREPAYMENTDATE.getCode(), "Reschedule to next repayment date");
-            break;
-            case RESCHEDULETOSPECIFICDATE:
-                optionData = new EnumOptionData(RescheduleType.RESCHEDULETOSPECIFICDATE.getValue().longValue(),
-                        RescheduleType.RESCHEDULETOSPECIFICDATE.getCode(), "Reschedule to specified date");
-            break;
+        return switch (type) {
+            case RESCHEDULETONEXTREPAYMENTDATE -> new EnumOptionData(RescheduleType.RESCHEDULETONEXTREPAYMENTDATE.getValue().longValue(),
+                    RescheduleType.RESCHEDULETONEXTREPAYMENTDATE.getCode(), "Reschedule to next repayment date");
+            case RESCHEDULETOSPECIFICDATE -> new EnumOptionData(RescheduleType.RESCHEDULETOSPECIFICDATE.getValue().longValue(),
+                    RescheduleType.RESCHEDULETOSPECIFICDATE.getCode(), "Reschedule to specified date");
 
-            default:
-                optionData = new EnumOptionData(RescheduleType.INVALID.getValue().longValue(), RescheduleType.INVALID.getCode(), "Invalid");
-            break;
-        }
-        return optionData;
+            default -> new EnumOptionData(RescheduleType.INVALID.getValue().longValue(), RescheduleType.INVALID.getCode(), "Invalid");
+        };
     }
 }

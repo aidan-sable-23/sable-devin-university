@@ -110,28 +110,26 @@ public final class ResultsetColumnHeaderData implements Serializable {
 
     private void adjustColumnTypes() {
         switch (this.columnType) {
-            case "NEWDECIMAL":
+            case "NEWDECIMAL" -> {
                 this.columnType = "DECIMAL";
-            break;
-            case "CLOB":
-            case "ENUM":
-            case "SET":
+            }
+            case "CLOB", "ENUM", "SET" -> {
                 this.columnType = "varchar";
-            break;
-            case "LONGLONG":
+            }
+            case "LONGLONG" -> {
                 this.columnType = "bigint";
-            break;
-            case "SHORT":
+            }
+            case "SHORT" -> {
                 this.columnType = "smallint";
-            break;
-            case "TINY":
+            }
+            case "TINY" -> {
                 this.columnType = "tinyint";
-            break;
-            case "INT24":
+            }
+            case "INT24" -> {
                 this.columnType = "int";
-            break;
-            default:
-            break;
+            }
+            default -> {
+            }
         }
     }
 

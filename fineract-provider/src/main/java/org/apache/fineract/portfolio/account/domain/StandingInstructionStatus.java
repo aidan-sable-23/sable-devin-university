@@ -33,19 +33,12 @@ public enum StandingInstructionStatus {
 
     public static StandingInstructionStatus fromInt(final Integer statusValue) {
 
-        StandingInstructionStatus enumeration = StandingInstructionStatus.INVALID;
-        switch (statusValue) {
-            case 1:
-                enumeration = StandingInstructionStatus.ACTIVE;
-            break;
-            case 2:
-                enumeration = StandingInstructionStatus.DISABLED;
-            break;
-            case 3:
-                enumeration = StandingInstructionStatus.DELETED;
-            break;
-        }
-        return enumeration;
+        return switch (statusValue) {
+            case 1 -> StandingInstructionStatus.ACTIVE;
+            case 2 -> StandingInstructionStatus.DISABLED;
+            case 3 -> StandingInstructionStatus.DELETED;
+            default -> StandingInstructionStatus.INVALID;
+        };
     }
 
     StandingInstructionStatus(final Integer value, final String code) {

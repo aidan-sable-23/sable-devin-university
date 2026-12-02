@@ -42,28 +42,28 @@ public final class InterestRateChartEnumerations {
                 PeriodFrequencyType.INVALID.getCode(), "Invalid");
 
         switch (type) {
-            case INVALID:
-            break;
-            case DAYS:
+            case INVALID -> {
+            }
+            case DAYS -> {
                 optionData = new EnumOptionData(PeriodFrequencyType.DAYS.getValue().longValue(), PeriodFrequencyType.DAYS.getCode(),
                         "Days");
-            break;
-            case WEEKS:
+            }
+            case WEEKS -> {
                 optionData = new EnumOptionData(PeriodFrequencyType.WEEKS.getValue().longValue(), PeriodFrequencyType.WEEKS.getCode(),
                         "Weeks");
-            break;
-            case MONTHS:
+            }
+            case MONTHS -> {
                 optionData = new EnumOptionData(PeriodFrequencyType.MONTHS.getValue().longValue(), PeriodFrequencyType.MONTHS.getCode(),
                         "Months");
-            break;
-            case YEARS:
+            }
+            case YEARS -> {
                 optionData = new EnumOptionData(PeriodFrequencyType.YEARS.getValue().longValue(), PeriodFrequencyType.YEARS.getCode(),
                         "Years");
-            break;
-            case WHOLE_TERM:
+            }
+            case WHOLE_TERM -> {
                 optionData = new EnumOptionData(PeriodFrequencyType.WHOLE_TERM.getValue().longValue(),
                         PeriodFrequencyType.WHOLE_TERM.getCode(), "Whole Term");
-            break;
+            }
         }
 
         return optionData;

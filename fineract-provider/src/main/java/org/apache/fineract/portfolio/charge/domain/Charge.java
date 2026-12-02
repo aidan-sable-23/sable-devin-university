@@ -757,10 +757,9 @@ public class Charge extends AbstractPersistableCustom {
         if (this == o) {
             return true;
         }
-        if (!(o instanceof Charge)) {
+        if (!(o instanceof Charge other)) {
             return false;
         }
-        Charge other = (Charge) o;
         return Objects.equals(name, other.name) && Objects.equals(amount, other.amount) && Objects.equals(currencyCode, other.currencyCode)
                 && Objects.equals(chargeAppliesTo, other.chargeAppliesTo) && Objects.equals(chargeTimeType, other.chargeTimeType)
                 && Objects.equals(chargeCalculation, other.chargeCalculation) && Objects.equals(chargePaymentMode, other.chargePaymentMode)

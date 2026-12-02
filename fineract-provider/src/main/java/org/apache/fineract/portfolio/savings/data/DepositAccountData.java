@@ -338,10 +338,9 @@ public class DepositAccountData {
         if (obj == this) {
             return true;
         }
-        if (!(obj instanceof DepositAccountData)) {
+        if (!(obj instanceof DepositAccountData rhs)) {
             return false;
         }
-        final DepositAccountData rhs = (DepositAccountData) obj;
         return new EqualsBuilder().append(this.id, rhs.id).append(this.accountNo, rhs.accountNo).isEquals();
     }
 

@@ -528,10 +528,9 @@ public final class FixedDepositAccountData extends DepositAccountData {
         if (obj == this) {
             return true;
         }
-        if (!(obj instanceof FixedDepositAccountData)) {
+        if (!(obj instanceof FixedDepositAccountData rhs)) {
             return false;
         }
-        final FixedDepositAccountData rhs = (FixedDepositAccountData) obj;
         return new EqualsBuilder().append(this.id, rhs.id).append(this.accountNo, rhs.accountNo).isEquals();
     }
 

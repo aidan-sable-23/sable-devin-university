@@ -164,22 +164,22 @@ public class ClientCharge extends AbstractPersistableCustom {
 
     private void populateDerivedFields(final BigDecimal amount) {
         switch (ChargeCalculationType.fromInt(this.chargeCalculation)) {
-            case INVALID:
+            case INVALID -> {
                 this.amount = null;
                 this.amountPaid = null;
                 this.amountOutstanding = BigDecimal.ZERO;
                 this.amountWaived = null;
                 this.amountWrittenOff = null;
-            break;
-            case FLAT:
+            }
+            case FLAT -> {
                 this.amount = amount;
                 this.amountPaid = null;
                 this.amountOutstanding = amount;
                 this.amountWaived = null;
                 this.amountWrittenOff = null;
-            break;
-            default:
-            break;
+            }
+            default -> {
+            }
         }
     }
 

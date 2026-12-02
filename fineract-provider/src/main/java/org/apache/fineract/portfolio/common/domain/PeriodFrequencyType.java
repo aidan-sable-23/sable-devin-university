@@ -50,21 +50,11 @@ public enum PeriodFrequencyType {
         PeriodFrequencyType repaymentFrequencyType = PeriodFrequencyType.INVALID;
         if (frequency != null) {
             switch (frequency) {
-                case 0:
-                    repaymentFrequencyType = PeriodFrequencyType.DAYS;
-                break;
-                case 1:
-                    repaymentFrequencyType = PeriodFrequencyType.WEEKS;
-                break;
-                case 2:
-                    repaymentFrequencyType = PeriodFrequencyType.MONTHS;
-                break;
-                case 3:
-                    repaymentFrequencyType = PeriodFrequencyType.YEARS;
-                break;
-                case 4:
-                    repaymentFrequencyType = PeriodFrequencyType.WHOLE_TERM;
-                break;
+                case 0 -> repaymentFrequencyType = PeriodFrequencyType.DAYS;
+                case 1 -> repaymentFrequencyType = PeriodFrequencyType.WEEKS;
+                case 2 -> repaymentFrequencyType = PeriodFrequencyType.MONTHS;
+                case 3 -> repaymentFrequencyType = PeriodFrequencyType.YEARS;
+                case 4 -> repaymentFrequencyType = PeriodFrequencyType.WHOLE_TERM;
             }
         }
         return repaymentFrequencyType;

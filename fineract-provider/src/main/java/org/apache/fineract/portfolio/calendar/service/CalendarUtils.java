@@ -93,30 +93,19 @@ public final class CalendarUtils {
         Temporal adjustedVal = date;
         if (frequencyType.isMonthly() && seedDate.get(ChronoField.DAY_OF_MONTH) > 28 && date.get(ChronoField.DAY_OF_MONTH) > 28) {
             switch (date.get(ChronoField.MONTH_OF_YEAR)) {
-                case 2:
+                case 2 -> {
                     if (IsoChronology.INSTANCE.isLeapYear(date.get(ChronoField.YEAR))) {
                         adjustedVal = date.with(ChronoField.DAY_OF_MONTH, 29);
                     }
-                break;
-                case 4:
-                case 6:
-                case 9:
-                case 11:
+                }
+                case 4, 6, 9, 11 -> {
                     if (seedDate.get(ChronoField.DAY_OF_MONTH) > 30) {
                         adjustedVal = date.with(ChronoField.DAY_OF_MONTH, 30);
                     } else {
                         adjustedVal = date.with(ChronoField.DAY_OF_MONTH, seedDate.get(ChronoField.DAY_OF_MONTH));
                     }
-                break;
-                case 1:
-                case 3:
-                case 5:
-                case 7:
-                case 8:
-                case 10:
-                case 12:
-                    adjustedVal = date.with(ChronoField.DAY_OF_MONTH, seedDate.get(ChronoField.DAY_OF_MONTH));
-                break;
+                }
+                case 1, 3, 5, 7, 8, 10, 12 -> adjustedVal = date.with(ChronoField.DAY_OF_MONTH, seedDate.get(ChronoField.DAY_OF_MONTH));
             }
         }
         return adjustedVal;

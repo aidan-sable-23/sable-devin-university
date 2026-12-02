@@ -32,19 +32,12 @@ public enum HolidayStatusType {
     private final String code;
 
     public static HolidayStatusType fromInt(final Integer type) {
-        HolidayStatusType enumeration = HolidayStatusType.INVALID;
-        switch (type) {
-            case 100:
-                enumeration = HolidayStatusType.PENDING_FOR_ACTIVATION;
-            break;
-            case 300:
-                enumeration = HolidayStatusType.ACTIVE;
-            break;
-            case 600:
-                enumeration = HolidayStatusType.DELETED;
-            break;
-        }
-        return enumeration;
+        return switch (type) {
+            case 100 -> HolidayStatusType.PENDING_FOR_ACTIVATION;
+            case 300 -> HolidayStatusType.ACTIVE;
+            case 600 -> HolidayStatusType.DELETED;
+            default -> HolidayStatusType.INVALID;
+        };
     }
 
     HolidayStatusType(final Integer value, final String code) {

@@ -32,27 +32,15 @@ public final class LendingStrategyEnumerations {
     }
 
     public static EnumOptionData lendingStrategy(final LendingStrategy type) {
-        EnumOptionData optionData = null;
-        switch (type) {
-            case INDIVIDUAL_LOAN:
-                optionData = new EnumOptionData(type.getId().longValue(), type.getCode(), "Individual loan");
-            break;
-            case GROUP_LOAN:
-                optionData = new EnumOptionData(type.getId().longValue(), type.getCode(), "Group loan");
-            break;
-            case JOINT_LIABILITY_LOAN:
-                optionData = new EnumOptionData(type.getId().longValue(), type.getCode(), "Joint liability loan");
-            break;
-            case LINKED_LOAN:
-                optionData = new EnumOptionData(type.getId().longValue(), type.getCode(), "Linked loan");
-            break;
+        return switch (type) {
+            case INDIVIDUAL_LOAN -> new EnumOptionData(type.getId().longValue(), type.getCode(), "Individual loan");
+            case GROUP_LOAN -> new EnumOptionData(type.getId().longValue(), type.getCode(), "Group loan");
+            case JOINT_LIABILITY_LOAN -> new EnumOptionData(type.getId().longValue(), type.getCode(), "Joint liability loan");
+            case LINKED_LOAN -> new EnumOptionData(type.getId().longValue(), type.getCode(), "Linked loan");
 
-            default:
-                optionData = new EnumOptionData(LendingStrategy.INVALID.getId().longValue(), LendingStrategy.INVALID.getCode(), "Invalid");
-            break;
+            default -> new EnumOptionData(LendingStrategy.INVALID.getId().longValue(), LendingStrategy.INVALID.getCode(), "Invalid");
 
-        }
-        return optionData;
+        };
     }
 
 }

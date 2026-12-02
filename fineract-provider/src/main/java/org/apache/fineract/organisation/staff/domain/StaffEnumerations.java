@@ -34,20 +34,20 @@ public final class StaffEnumerations {
         EnumOptionData optionData = new EnumOptionData(StaffOrganisationalRoleType.INVALID.getValue().longValue(),
                 StaffOrganisationalRoleType.INVALID.getCode(), "Invalid");
         switch (type) {
-            case PROGRAM_DIRECTOR:
+            case PROGRAM_DIRECTOR -> {
                 optionData = new EnumOptionData(type.getValue().longValue(), type.getCode(), "Program Director");
-            break;
-            case BRANCH_MANAGER:
+            }
+            case BRANCH_MANAGER -> {
                 optionData = new EnumOptionData(type.getValue().longValue(), type.getCode(), "Branch Manager");
-            break;
-            case FIELD_OFFICER_COORDINATOR:
+            }
+            case FIELD_OFFICER_COORDINATOR -> {
                 optionData = new EnumOptionData(type.getValue().longValue(), type.getCode(), "Field Officer Coordinator");
-            break;
-            case FIELD_OFFICER:
+            }
+            case FIELD_OFFICER -> {
                 optionData = new EnumOptionData(type.getValue().longValue(), type.getCode(), "Field Officer");
-            break;
-            case INVALID:
-            break;
+            }
+            case INVALID -> {
+            }
         }
         return optionData;
     }

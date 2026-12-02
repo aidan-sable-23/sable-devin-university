@@ -233,33 +233,32 @@ public class NotesApiResource {
         CommandWrapperBuilder resourceDetails = new CommandWrapperBuilder();
         String resourceNameForPermissions = "INVALIDNOTE";
         switch (type) {
-            case CLIENT:
+            case CLIENT -> {
                 resourceNameForPermissions = "CLIENTNOTE";
                 resourceDetails.withClientId(resourceId);
-            break;
-            case LOAN:
+            }
+            case LOAN -> {
                 resourceNameForPermissions = "LOANNOTE";
                 resourceDetails.withLoanId(resourceId);
-            break;
-            case LOAN_TRANSACTION:
+            }
+            case LOAN_TRANSACTION -> {
                 resourceNameForPermissions = "LOANTRANSACTIONNOTE";
                 // updating loanId, to distinguish saving transaction note and
                 // loan transaction note as we are using subEntityId for both.
                 resourceDetails.withLoanId(resourceId);
                 resourceDetails.withSubEntityId(resourceId);
-            break;
-            case SAVING_ACCOUNT:
+            }
+            case SAVING_ACCOUNT -> {
                 resourceNameForPermissions = "SAVINGNOTE";
                 resourceDetails.withSavingsId(resourceId);
-            break;
-            case GROUP:
+            }
+            case GROUP -> {
                 resourceNameForPermissions = "GROUPNOTE";
                 resourceDetails.withGroupId(resourceId);
-            break;
-            default:
+            }
+            default -> {
                 resourceNameForPermissions = "INVALIDNOTE";
-            break;
-
+            }
         }
 
         return resourceDetails.withEntityName(resourceNameForPermissions).build();

@@ -34,24 +34,23 @@ public final class NoteEnumerations {
     public static EnumOptionData noteType(final NoteType type) {
         EnumOptionData optionData = null;
         switch (type) {
-            case CLIENT:
+            case CLIENT -> {
                 optionData = new EnumOptionData(type.getValue().longValue(), type.getCode(), "Client note");
-            break;
-            case LOAN:
+            }
+            case LOAN -> {
                 optionData = new EnumOptionData(type.getValue().longValue(), type.getCode(), "Loan note");
-            break;
-            case LOAN_TRANSACTION:
+            }
+            case LOAN_TRANSACTION -> {
                 optionData = new EnumOptionData(type.getValue().longValue(), type.getCode(), "Loan transaction note");
-            break;
-            case SAVING_ACCOUNT:
+            }
+            case SAVING_ACCOUNT -> {
                 optionData = new EnumOptionData(type.getValue().longValue(), type.getCode(), "Saving account note");
-            break;
-            case GROUP:
+            }
+            case GROUP -> {
                 optionData = new EnumOptionData(type.getValue().longValue(), type.getCode(), "Group note");
-            break;
-            default:
-            break;
-
+            }
+            default -> {
+            }
         }
         return optionData;
     }

@@ -55,22 +55,13 @@ public enum DepositAccountType {
             return DepositAccountType.INVALID;
         }
 
-        DepositAccountType depositAccountType = DepositAccountType.INVALID;
-        switch (transactionType) {
-            case 100:
-                depositAccountType = DepositAccountType.SAVINGS_DEPOSIT;
-            break;
-            case 200:
-                depositAccountType = DepositAccountType.FIXED_DEPOSIT;
-            break;
-            case 300:
-                depositAccountType = DepositAccountType.RECURRING_DEPOSIT;
-            break;
-            case 400:
-                depositAccountType = DepositAccountType.CURRENT_DEPOSIT;
-            break;
-        }
-        return depositAccountType;
+        return switch (transactionType) {
+            case 100 -> DepositAccountType.SAVINGS_DEPOSIT;
+            case 200 -> DepositAccountType.FIXED_DEPOSIT;
+            case 300 -> DepositAccountType.RECURRING_DEPOSIT;
+            case 400 -> DepositAccountType.CURRENT_DEPOSIT;
+            default -> DepositAccountType.INVALID;
+        };
     }
 
     public boolean isSavingsDeposit() {
@@ -96,24 +87,12 @@ public enum DepositAccountType {
 
     public String resourceName() {
 
-        String resourceName = "INVALID";
-
-        switch (this) {
-            case FIXED_DEPOSIT:
-                resourceName = DepositsApiConstants.FIXED_DEPOSIT_ACCOUNT_RESOURCE_NAME;
-            break;
-            case RECURRING_DEPOSIT:
-                resourceName = DepositsApiConstants.RECURRING_DEPOSIT_ACCOUNT_RESOURCE_NAME;
-            break;
-            case SAVINGS_DEPOSIT:
-                resourceName = DepositsApiConstants.SAVINGS_ACCOUNT_RESOURCE_NAME;
-            break;
-            default:
-                resourceName = "INVALID";
-            break;
-        }
-
-        return resourceName;
+        return switch (this) {
+            case FIXED_DEPOSIT -> DepositsApiConstants.FIXED_DEPOSIT_ACCOUNT_RESOURCE_NAME;
+            case RECURRING_DEPOSIT -> DepositsApiConstants.RECURRING_DEPOSIT_ACCOUNT_RESOURCE_NAME;
+            case SAVINGS_DEPOSIT -> DepositsApiConstants.SAVINGS_ACCOUNT_RESOURCE_NAME;
+            default -> "INVALID";
+        };
     }
 
     public boolean isInvalid() {

@@ -30,13 +30,10 @@ public enum LoanSubStatus {
 
     public static LoanSubStatus fromInt(final Integer statusValue) {
 
-        LoanSubStatus enumeration = LoanSubStatus.INVALID;
-        switch (statusValue) {
-            case 100:
-                enumeration = LoanSubStatus.FORECLOSED;
-            break;
-        }
-        return enumeration;
+        return switch (statusValue) {
+            case 100 -> LoanSubStatus.FORECLOSED;
+            default -> LoanSubStatus.INVALID;
+        };
     }
 
     LoanSubStatus(final Integer value, final String code) {
@@ -66,16 +63,10 @@ public enum LoanSubStatus {
 
     public static EnumOptionData loanSubStatusEnum(final LoanSubStatus type) {
         final String codePrefix = "loanSubStatus.";
-        EnumOptionData optionData = null;
-        switch (type) {
-            case FORECLOSED:
-                optionData = new EnumOptionData(LoanSubStatus.FORECLOSED.getValue().longValue(),
-                        codePrefix + LoanSubStatus.FORECLOSED.getCode(), "Foreclosed");
-            break;
-            default:
-                optionData = new EnumOptionData(LoanSubStatus.INVALID.getValue().longValue(), LoanSubStatus.INVALID.getCode(), "Invalid");
-            break;
-        }
-        return optionData;
+        return switch (type) {
+            case FORECLOSED -> new EnumOptionData(LoanSubStatus.FORECLOSED.getValue().longValue(),
+                    codePrefix + LoanSubStatus.FORECLOSED.getCode(), "Foreclosed");
+            default -> new EnumOptionData(LoanSubStatus.INVALID.getValue().longValue(), LoanSubStatus.INVALID.getCode(), "Invalid");
+        };
     }
 }

@@ -40,23 +40,15 @@ public final class DepositAccountUtils {
         LocalDate nextDepositDate = lastDepositDate;
 
         switch (frequency) {
-            case DAYS:
-                nextDepositDate = lastDepositDate.plusDays(recurringEvery);
-            break;
-            case WEEKS:
-                nextDepositDate = lastDepositDate.plusWeeks(recurringEvery);
-            break;
-            case MONTHS:
-                nextDepositDate = lastDepositDate.plusMonths(recurringEvery);
-            break;
-            case YEARS:
-                nextDepositDate = lastDepositDate.plusYears(recurringEvery);
-            break;
-            case INVALID:
-            break;
-            case WHOLE_TERM:
+            case DAYS -> nextDepositDate = lastDepositDate.plusDays(recurringEvery);
+            case WEEKS -> nextDepositDate = lastDepositDate.plusWeeks(recurringEvery);
+            case MONTHS -> nextDepositDate = lastDepositDate.plusMonths(recurringEvery);
+            case YEARS -> nextDepositDate = lastDepositDate.plusYears(recurringEvery);
+            case INVALID -> {
+            }
+            case WHOLE_TERM -> {
                 LOG.error("TODO Implement calculateNextDepositDate for WHOLE_TERM");
-            break;
+            }
         }
         return nextDepositDate;
     }

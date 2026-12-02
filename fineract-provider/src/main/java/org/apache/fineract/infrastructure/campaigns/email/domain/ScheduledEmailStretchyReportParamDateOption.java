@@ -46,23 +46,16 @@ public enum ScheduledEmailStretchyReportParamDateOption {
      * @return
      */
     public static ScheduledEmailStretchyReportParamDateOption instance(final String value) {
-        ScheduledEmailStretchyReportParamDateOption scheduledEmailStretchyReportParamDateOption = INVALID;
-
-        switch (value) {
-            case "today":
-                scheduledEmailStretchyReportParamDateOption = TODAY;
-            break;
+        return switch (value) {
+            case "today" -> TODAY;
 
             // case "yesterday":
             // scheduledEmailStretchyReportParamDateOption = YESTERDAY;
             // break;
 
-            case "tomorrow":
-                scheduledEmailStretchyReportParamDateOption = TOMORROW;
-            break;
-        }
-
-        return scheduledEmailStretchyReportParamDateOption;
+            case "tomorrow" -> TOMORROW;
+            default -> INVALID;
+        };
     }
 
     /**
@@ -70,23 +63,16 @@ public enum ScheduledEmailStretchyReportParamDateOption {
      * @return
      */
     public static ScheduledEmailStretchyReportParamDateOption instance(final Integer id) {
-        ScheduledEmailStretchyReportParamDateOption scheduledEmailStretchyReportParamDateOption = INVALID;
-
-        switch (id) {
-            case 1:
-                scheduledEmailStretchyReportParamDateOption = TODAY;
-            break;
+        return switch (id) {
+            case 1 -> TODAY;
 
             // case 2:
             // scheduledEmailStretchyReportParamDateOption = YESTERDAY;
             // break;
 
-            case 3:
-                scheduledEmailStretchyReportParamDateOption = TOMORROW;
-            break;
-        }
-
-        return scheduledEmailStretchyReportParamDateOption;
+            case 3 -> TOMORROW;
+            default -> INVALID;
+        };
     }
 
     /**

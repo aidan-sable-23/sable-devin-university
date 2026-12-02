@@ -31,25 +31,14 @@ public enum SmsMessageStatusType {
 
     public static SmsMessageStatusType fromInt(final Integer statusValue) {
 
-        SmsMessageStatusType enumeration = SmsMessageStatusType.INVALID;
-        switch (statusValue) {
-            case 100:
-                enumeration = SmsMessageStatusType.PENDING;
-            break;
-            case 150:
-                enumeration = SmsMessageStatusType.WAITING_FOR_DELIVERY_REPORT;
-            break;
-            case 200:
-                enumeration = SmsMessageStatusType.SENT;
-            break;
-            case 300:
-                enumeration = SmsMessageStatusType.DELIVERED;
-            break;
-            case 400:
-                enumeration = SmsMessageStatusType.FAILED;
-            break;
-        }
-        return enumeration;
+        return switch (statusValue) {
+            case 100 -> SmsMessageStatusType.PENDING;
+            case 150 -> SmsMessageStatusType.WAITING_FOR_DELIVERY_REPORT;
+            case 200 -> SmsMessageStatusType.SENT;
+            case 300 -> SmsMessageStatusType.DELIVERED;
+            case 400 -> SmsMessageStatusType.FAILED;
+            default -> SmsMessageStatusType.INVALID;
+        };
     }
 
     SmsMessageStatusType(final Integer value, final String code) {

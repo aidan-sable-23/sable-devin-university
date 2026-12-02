@@ -91,10 +91,9 @@ public class TrialBalance extends AbstractPersistableCustom {
 
     @Override
     public boolean equals(Object obj) {
-        if (!(obj instanceof TrialBalance)) {
+        if (!(obj instanceof TrialBalance other)) {
             return false;
         }
-        TrialBalance other = (TrialBalance) obj;
         return (Objects.equals(other.officeId, officeId) && Objects.equals(other.glAccountId, glAccountId)
                 && Objects.equals(other.amount, amount) && other.entryDate.compareTo(entryDate) == 0) ? Boolean.TRUE
                         : (Boolean.FALSE && other.transactionDate.compareTo(transactionDate) == 0) ? Boolean.TRUE

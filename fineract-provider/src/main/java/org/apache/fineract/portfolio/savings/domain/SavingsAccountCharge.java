@@ -251,7 +251,7 @@ public class SavingsAccountCharge extends AbstractPersistableCustom {
     private void populateDerivedFields(final BigDecimal transactionAmount, final BigDecimal chargeAmount) {
 
         switch (ChargeCalculationType.fromInt(this.chargeCalculation)) {
-            case INVALID:
+            case INVALID -> {
                 this.percentage = null;
                 this.amount = null;
                 this.amountPercentageAppliedTo = null;
@@ -259,8 +259,8 @@ public class SavingsAccountCharge extends AbstractPersistableCustom {
                 this.amountOutstanding = BigDecimal.ZERO;
                 this.amountWaived = null;
                 this.amountWrittenOff = null;
-            break;
-            case FLAT:
+            }
+            case FLAT -> {
                 this.percentage = null;
                 this.amount = chargeAmount;
                 this.amountPercentageAppliedTo = null;
@@ -268,8 +268,8 @@ public class SavingsAccountCharge extends AbstractPersistableCustom {
                 this.amountOutstanding = chargeAmount;
                 this.amountWaived = null;
                 this.amountWrittenOff = null;
-            break;
-            case PERCENT_OF_AMOUNT:
+            }
+            case PERCENT_OF_AMOUNT -> {
                 this.percentage = chargeAmount;
                 this.amountPercentageAppliedTo = transactionAmount;
                 this.amount = percentageOf(this.amountPercentageAppliedTo, this.percentage);
@@ -277,8 +277,8 @@ public class SavingsAccountCharge extends AbstractPersistableCustom {
                 this.amountOutstanding = calculateOutstanding();
                 this.amountWaived = null;
                 this.amountWrittenOff = null;
-            break;
-            case PERCENT_OF_AMOUNT_AND_INTEREST:
+            }
+            case PERCENT_OF_AMOUNT_AND_INTEREST -> {
                 this.percentage = null;
                 this.amount = null;
                 this.amountPercentageAppliedTo = null;
@@ -286,8 +286,8 @@ public class SavingsAccountCharge extends AbstractPersistableCustom {
                 this.amountOutstanding = BigDecimal.ZERO;
                 this.amountWaived = null;
                 this.amountWrittenOff = null;
-            break;
-            case PERCENT_OF_INTEREST:
+            }
+            case PERCENT_OF_INTEREST -> {
                 this.percentage = null;
                 this.amount = null;
                 this.amountPercentageAppliedTo = null;
@@ -295,8 +295,8 @@ public class SavingsAccountCharge extends AbstractPersistableCustom {
                 this.amountOutstanding = BigDecimal.ZERO;
                 this.amountWaived = null;
                 this.amountWrittenOff = null;
-            break;
-            case PERCENT_OF_DISBURSEMENT_AMOUNT:
+            }
+            case PERCENT_OF_DISBURSEMENT_AMOUNT -> {
                 this.percentage = null;
                 this.amount = null;
                 this.amountPercentageAppliedTo = null;
@@ -304,7 +304,7 @@ public class SavingsAccountCharge extends AbstractPersistableCustom {
                 this.amountOutstanding = BigDecimal.ZERO;
                 this.amountWaived = null;
                 this.amountWrittenOff = null;
-            break;
+            }
         }
     }
 
@@ -410,32 +410,30 @@ public class SavingsAccountCharge extends AbstractPersistableCustom {
 
         if (amount != null) {
             switch (ChargeCalculationType.fromInt(this.chargeCalculation)) {
-                case INVALID:
-                break;
-                case FLAT:
-                    this.amount = amount;
-                break;
-                case PERCENT_OF_AMOUNT:
+                case INVALID -> {
+                }
+                case FLAT -> this.amount = amount;
+                case PERCENT_OF_AMOUNT -> {
                     this.percentage = amount;
                     this.amountPercentageAppliedTo = transactionAmount;
                     this.amount = percentageOf(this.amountPercentageAppliedTo, this.percentage);
                     this.amountOutstanding = calculateOutstanding();
-                break;
-                case PERCENT_OF_AMOUNT_AND_INTEREST:
+                }
+                case PERCENT_OF_AMOUNT_AND_INTEREST -> {
                     this.percentage = amount;
                     this.amount = null;
                     this.amountPercentageAppliedTo = null;
                     this.amountOutstanding = null;
-                break;
-                case PERCENT_OF_INTEREST:
+                }
+                case PERCENT_OF_INTEREST -> {
                     this.percentage = amount;
                     this.amount = null;
                     this.amountPercentageAppliedTo = null;
                     this.amountOutstanding = null;
-                break;
-                case PERCENT_OF_DISBURSEMENT_AMOUNT:
+                }
+                case PERCENT_OF_DISBURSEMENT_AMOUNT -> {
                     LOG.error("TODO Implement update ChargeCalculationType for PERCENT_OF_DISBURSEMENT_AMOUNT");
-                break;
+                }
             }
         }
     }
@@ -484,33 +482,33 @@ public class SavingsAccountCharge extends AbstractPersistableCustom {
             actualChanges.put(localeParamName, localeAsInput);
 
             switch (ChargeCalculationType.fromInt(this.chargeCalculation)) {
-                case INVALID:
-                break;
-                case FLAT:
+                case INVALID -> {
+                }
+                case FLAT -> {
                     this.amount = newValue;
                     this.amountOutstanding = calculateOutstanding();
-                break;
-                case PERCENT_OF_AMOUNT:
+                }
+                case PERCENT_OF_AMOUNT -> {
                     this.percentage = newValue;
                     this.amountPercentageAppliedTo = null;
                     this.amount = percentageOf(this.amountPercentageAppliedTo, this.percentage);
                     this.amountOutstanding = calculateOutstanding();
-                break;
-                case PERCENT_OF_AMOUNT_AND_INTEREST:
+                }
+                case PERCENT_OF_AMOUNT_AND_INTEREST -> {
                     this.percentage = newValue;
                     this.amount = null;
                     this.amountPercentageAppliedTo = null;
                     this.amountOutstanding = null;
-                break;
-                case PERCENT_OF_INTEREST:
+                }
+                case PERCENT_OF_INTEREST -> {
                     this.percentage = newValue;
                     this.amount = null;
                     this.amountPercentageAppliedTo = null;
                     this.amountOutstanding = null;
-                break;
-                case PERCENT_OF_DISBURSEMENT_AMOUNT:
+                }
+                case PERCENT_OF_DISBURSEMENT_AMOUNT -> {
                     LOG.error("TODO Implement update ChargeCalculationType for PERCENT_OF_DISBURSEMENT_AMOUNT");
-                break;
+                }
             }
         }
 
@@ -748,10 +746,9 @@ public class SavingsAccountCharge extends AbstractPersistableCustom {
         if (this == o) {
             return true;
         }
-        if (!(o instanceof SavingsAccountCharge)) {
+        if (!(o instanceof SavingsAccountCharge that)) {
             return false;
         }
-        SavingsAccountCharge that = (SavingsAccountCharge) o;
         return ((penaltyCharge == that.penaltyCharge) && (paid == that.paid) && (waived == that.waived) && (status == that.status)
                 && Objects.equals(savingsAccount, that.savingsAccount) && Objects.equals(charge, that.charge)
                 && Objects.equals(chargeTime, that.chargeTime) && dueDate.compareTo(that.dueDate) == 0)

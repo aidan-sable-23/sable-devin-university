@@ -85,59 +85,25 @@ public enum ChargeTimeType {
     public static ChargeTimeType fromInt(final Integer chargeTime) {
         ChargeTimeType chargeTimeType = ChargeTimeType.INVALID;
         if (chargeTime != null) {
-            switch (chargeTime) {
-                case 1:
-                    chargeTimeType = DISBURSEMENT;
-                break;
-                case 2:
-                    chargeTimeType = SPECIFIED_DUE_DATE;
-                break;
-                case 3:
-                    chargeTimeType = SAVINGS_ACTIVATION;
-                break;
-                case 4:
-                    chargeTimeType = SAVINGS_CLOSURE;
-                break;
-                case 5:
-                    chargeTimeType = WITHDRAWAL_FEE;
-                break;
-                case 6:
-                    chargeTimeType = ANNUAL_FEE;
-                break;
-                case 7:
-                    chargeTimeType = MONTHLY_FEE;
-                break;
-                case 8:
-                    chargeTimeType = INSTALMENT_FEE;
-                break;
-                case 9:
-                    chargeTimeType = OVERDUE_INSTALLMENT;
-                break;
-                case 10:
-                    chargeTimeType = OVERDRAFT_FEE;
-                break;
-                case 11:
-                    chargeTimeType = WEEKLY_FEE;
-                break;
-                case 12:
-                    chargeTimeType = TRANCHE_DISBURSEMENT;
-                break;
-                case 13:
-                    chargeTimeType = SHAREACCOUNT_ACTIVATION;
-                break;
-                case 14:
-                    chargeTimeType = SHARE_PURCHASE;
-                break;
-                case 15:
-                    chargeTimeType = SHARE_REDEEM;
-                break;
-                case 16:
-                    chargeTimeType = SAVINGS_NOACTIVITY_FEE;
-                break;
-                default:
-                    chargeTimeType = INVALID;
-                break;
-            }
+            chargeTimeType = switch (chargeTime) {
+                case 1 -> DISBURSEMENT;
+                case 2 -> SPECIFIED_DUE_DATE;
+                case 3 -> SAVINGS_ACTIVATION;
+                case 4 -> SAVINGS_CLOSURE;
+                case 5 -> WITHDRAWAL_FEE;
+                case 6 -> ANNUAL_FEE;
+                case 7 -> MONTHLY_FEE;
+                case 8 -> INSTALMENT_FEE;
+                case 9 -> OVERDUE_INSTALLMENT;
+                case 10 -> OVERDRAFT_FEE;
+                case 11 -> WEEKLY_FEE;
+                case 12 -> TRANCHE_DISBURSEMENT;
+                case 13 -> SHAREACCOUNT_ACTIVATION;
+                case 14 -> SHARE_PURCHASE;
+                case 15 -> SHARE_REDEEM;
+                case 16 -> SAVINGS_NOACTIVITY_FEE;
+                default -> INVALID;
+            };
         }
         return chargeTimeType;
     }

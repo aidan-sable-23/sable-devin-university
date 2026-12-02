@@ -66,11 +66,9 @@ public class AppUserClientMapping extends AbstractPersistableCustom {
             return true;
         }
 
-        if (!(obj instanceof AppUserClientMapping)) {
+        if (!(obj instanceof AppUserClientMapping that)) {
             return false;
         }
-
-        AppUserClientMapping that = (AppUserClientMapping) obj;
 
         return null == this.client.getId() ? false : this.client.getId().equals(that.client.getId());
     }

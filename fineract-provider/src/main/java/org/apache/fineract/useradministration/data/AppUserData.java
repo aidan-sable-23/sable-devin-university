@@ -146,11 +146,9 @@ public final class AppUserData {
         if (this == o) {
             return true;
         }
-        if (o == null || !(o instanceof AppUserData)) {
+        if (o == null || !(o instanceof AppUserData that)) {
             return false;
         }
-
-        AppUserData that = (AppUserData) o;
 
         if (id != null ? !id.equals(that.id) : that.id != null) {
             return false;

@@ -77,10 +77,9 @@ public class SelfAccountTemplateData implements Comparable<SelfAccountTemplateDa
         if (obj == this) {
             return true;
         }
-        if (!(obj instanceof SelfAccountTemplateData)) {
+        if (!(obj instanceof SelfAccountTemplateData rhs)) {
             return false;
         }
-        final SelfAccountTemplateData rhs = (SelfAccountTemplateData) obj;
         return new EqualsBuilder() //
                 .append(this.accountId, rhs.accountId) //
                 .append(this.accountType.getValue(), rhs.accountType.getValue()) //

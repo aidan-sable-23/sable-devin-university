@@ -64,64 +64,27 @@ public enum SavingsAccountTransactionType {
             return SavingsAccountTransactionType.INVALID;
         }
 
-        SavingsAccountTransactionType savingsAccountTransactionType = SavingsAccountTransactionType.INVALID;
-        switch (transactionType) {
-            case 1:
-                savingsAccountTransactionType = SavingsAccountTransactionType.DEPOSIT;
-            break;
-            case 2:
-                savingsAccountTransactionType = SavingsAccountTransactionType.WITHDRAWAL;
-            break;
-            case 3:
-                savingsAccountTransactionType = SavingsAccountTransactionType.INTEREST_POSTING;
-            break;
-            case 4:
-                savingsAccountTransactionType = SavingsAccountTransactionType.WITHDRAWAL_FEE;
-            break;
-            case 5:
-                savingsAccountTransactionType = SavingsAccountTransactionType.ANNUAL_FEE;
-            break;
-            case 6:
-                savingsAccountTransactionType = SavingsAccountTransactionType.WAIVE_CHARGES;
-            break;
-            case 7:
-                savingsAccountTransactionType = SavingsAccountTransactionType.PAY_CHARGE;
-            break;
-            case 8:
-                savingsAccountTransactionType = SavingsAccountTransactionType.DIVIDEND_PAYOUT;
-            break;
-            case 12:
-                savingsAccountTransactionType = SavingsAccountTransactionType.INITIATE_TRANSFER;
-            break;
-            case 13:
-                savingsAccountTransactionType = SavingsAccountTransactionType.APPROVE_TRANSFER;
-            break;
-            case 14:
-                savingsAccountTransactionType = SavingsAccountTransactionType.WITHDRAW_TRANSFER;
-            break;
-            case 15:
-                savingsAccountTransactionType = SavingsAccountTransactionType.REJECT_TRANSFER;
-            break;
-            case 16:
-                savingsAccountTransactionType = SavingsAccountTransactionType.WRITTEN_OFF;
-            break;
-            case 17:
-                savingsAccountTransactionType = SavingsAccountTransactionType.OVERDRAFT_INTEREST;
-            break;
-            case 18:
-                savingsAccountTransactionType = SavingsAccountTransactionType.WITHHOLD_TAX;
-            break;
-            case 19:
-                savingsAccountTransactionType = SavingsAccountTransactionType.ESCHEAT;
-            break;
-            case 20:
-                savingsAccountTransactionType = SavingsAccountTransactionType.AMOUNT_HOLD;
-            break;
-            case 21:
-                savingsAccountTransactionType = SavingsAccountTransactionType.AMOUNT_RELEASE;
-            break;
-        }
-        return savingsAccountTransactionType;
+        return switch (transactionType) {
+            case 1 -> SavingsAccountTransactionType.DEPOSIT;
+            case 2 -> SavingsAccountTransactionType.WITHDRAWAL;
+            case 3 -> SavingsAccountTransactionType.INTEREST_POSTING;
+            case 4 -> SavingsAccountTransactionType.WITHDRAWAL_FEE;
+            case 5 -> SavingsAccountTransactionType.ANNUAL_FEE;
+            case 6 -> SavingsAccountTransactionType.WAIVE_CHARGES;
+            case 7 -> SavingsAccountTransactionType.PAY_CHARGE;
+            case 8 -> SavingsAccountTransactionType.DIVIDEND_PAYOUT;
+            case 12 -> SavingsAccountTransactionType.INITIATE_TRANSFER;
+            case 13 -> SavingsAccountTransactionType.APPROVE_TRANSFER;
+            case 14 -> SavingsAccountTransactionType.WITHDRAW_TRANSFER;
+            case 15 -> SavingsAccountTransactionType.REJECT_TRANSFER;
+            case 16 -> SavingsAccountTransactionType.WRITTEN_OFF;
+            case 17 -> SavingsAccountTransactionType.OVERDRAFT_INTEREST;
+            case 18 -> SavingsAccountTransactionType.WITHHOLD_TAX;
+            case 19 -> SavingsAccountTransactionType.ESCHEAT;
+            case 20 -> SavingsAccountTransactionType.AMOUNT_HOLD;
+            case 21 -> SavingsAccountTransactionType.AMOUNT_RELEASE;
+            default -> SavingsAccountTransactionType.INVALID;
+        };
     }
 
     public boolean isDeposit() {

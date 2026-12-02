@@ -31,37 +31,23 @@ public final class WorkingDaysEnumerations {
     }
 
     public static EnumOptionData repaymentRescheduleType(final RepaymentRescheduleType type) {
-        EnumOptionData optionData = null;
-        switch (type) {
-            case INVALID:
-                optionData = new EnumOptionData(RepaymentRescheduleType.INVALID.getValue().longValue(),
-                        RepaymentRescheduleType.INVALID.getCode(), "invalid");
-            break;
+        return switch (type) {
+            case INVALID -> new EnumOptionData(RepaymentRescheduleType.INVALID.getValue().longValue(),
+                    RepaymentRescheduleType.INVALID.getCode(), "invalid");
 
-            case SAME_DAY:
-                optionData = new EnumOptionData(RepaymentRescheduleType.SAME_DAY.getValue().longValue(),
-                        RepaymentRescheduleType.SAME_DAY.getCode(), "same day");
+            case SAME_DAY -> new EnumOptionData(RepaymentRescheduleType.SAME_DAY.getValue().longValue(),
+                    RepaymentRescheduleType.SAME_DAY.getCode(), "same day");
+            case MOVE_TO_NEXT_WORKING_DAY -> new EnumOptionData(RepaymentRescheduleType.MOVE_TO_NEXT_WORKING_DAY.getValue().longValue(),
+                    RepaymentRescheduleType.MOVE_TO_NEXT_WORKING_DAY.getCode(), "move to next working day");
 
-            break;
-            case MOVE_TO_NEXT_WORKING_DAY:
-                optionData = new EnumOptionData(RepaymentRescheduleType.MOVE_TO_NEXT_WORKING_DAY.getValue().longValue(),
-                        RepaymentRescheduleType.MOVE_TO_NEXT_WORKING_DAY.getCode(), "move to next working day");
-            break;
-
-            case MOVE_TO_NEXT_REPAYMENT_MEETING_DAY:
-                optionData = new EnumOptionData(RepaymentRescheduleType.MOVE_TO_NEXT_REPAYMENT_MEETING_DAY.getValue().longValue(),
+            case MOVE_TO_NEXT_REPAYMENT_MEETING_DAY ->
+                new EnumOptionData(RepaymentRescheduleType.MOVE_TO_NEXT_REPAYMENT_MEETING_DAY.getValue().longValue(),
                         RepaymentRescheduleType.MOVE_TO_NEXT_REPAYMENT_MEETING_DAY.getCode(), "move to next repayment meeting day");
-            break;
-            case MOVE_TO_PREVIOUS_WORKING_DAY:
-                optionData = new EnumOptionData(RepaymentRescheduleType.MOVE_TO_PREVIOUS_WORKING_DAY.getValue().longValue(),
+            case MOVE_TO_PREVIOUS_WORKING_DAY ->
+                new EnumOptionData(RepaymentRescheduleType.MOVE_TO_PREVIOUS_WORKING_DAY.getValue().longValue(),
                         RepaymentRescheduleType.MOVE_TO_PREVIOUS_WORKING_DAY.getCode(), "move to previous working day");
-            break;
-            case MOVE_TO_NEXT_MEETING_DAY:
-                optionData = new EnumOptionData(RepaymentRescheduleType.MOVE_TO_NEXT_MEETING_DAY.getValue().longValue(),
-                        RepaymentRescheduleType.MOVE_TO_NEXT_MEETING_DAY.getCode(), "move to next meeting day");
-            break;
-        }
-
-        return optionData;
+            case MOVE_TO_NEXT_MEETING_DAY -> new EnumOptionData(RepaymentRescheduleType.MOVE_TO_NEXT_MEETING_DAY.getValue().longValue(),
+                    RepaymentRescheduleType.MOVE_TO_NEXT_MEETING_DAY.getCode(), "move to next meeting day");
+        };
     }
 }

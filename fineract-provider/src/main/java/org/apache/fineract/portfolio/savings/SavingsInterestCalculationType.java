@@ -79,12 +79,8 @@ public enum SavingsInterestCalculationType {
         SavingsInterestCalculationType repaymentFrequencyType = SavingsInterestCalculationType.INVALID;
         if (type != null) {
             switch (type) {
-                case 1:
-                    repaymentFrequencyType = SavingsInterestCalculationType.DAILY_BALANCE;
-                break;
-                case 2:
-                    repaymentFrequencyType = SavingsInterestCalculationType.AVERAGE_DAILY_BALANCE;
-                break;
+                case 1 -> repaymentFrequencyType = SavingsInterestCalculationType.DAILY_BALANCE;
+                case 2 -> repaymentFrequencyType = SavingsInterestCalculationType.AVERAGE_DAILY_BALANCE;
             }
         }
         return repaymentFrequencyType;
