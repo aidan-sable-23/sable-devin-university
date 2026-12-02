@@ -128,7 +128,7 @@ public class TwoFactorServiceImpl implements TwoFactorService {
     public TFAccessToken createAccessTokenFromOTP(final AppUser user, final String otpToken) {
 
         OTPRequest otpRequest = otpRequestRepository.getOTPRequestForUser(user);
-        if (otpRequest == null || !otpRequest.isValid() || !otpRequest.token().equalsIgnoreCase(otpToken)) {
+        if (otpRequest == null || !otpRequest.isValid() || !otpRequest.getToken().equalsIgnoreCase(otpToken)) {
             throw new OTPTokenInvalidException();
         }
 
@@ -136,7 +136,7 @@ public class TwoFactorServiceImpl implements TwoFactorService {
 
         String token = accessTokenGenerationService.generateRandomToken();
         int liveTime;
-        if (otpRequest.metadata().extendedAccessToken()) {
+        if (otpRequest.getMetadata().isExtendedAccessToken()) {
             liveTime = configurationService.getAccessTokenExtendedLiveTime();
         } else {
             liveTime = configurationService.getAccessTokenLiveTime();
