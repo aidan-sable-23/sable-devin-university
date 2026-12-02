@@ -18,7 +18,6 @@
  */
 package org.apache.fineract.infrastructure.core.exceptionmapper;
 
-import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.Response.Status;
 import jakarta.ws.rs.ext.ExceptionMapper;
@@ -46,6 +45,6 @@ public class PlatformInternalServerExceptionMapper implements ExceptionMapper<Pl
         log.warn("Exception: {}, Message: {}", exception.getClass().getName(), exception.getMessage());
         final ApiGlobalErrorResponse notFoundErrorResponse = ApiGlobalErrorResponse.serverSideError(exception.getGlobalisationMessageCode(),
                 exception.getDefaultUserMessage(), exception.getDefaultUserMessageArgs());
-        return Response.status(Status.INTERNAL_SERVER_ERROR).entity(notFoundErrorResponse).type(MediaType.APPLICATION_JSON).build();
+        return ErrorResponses.of(Status.INTERNAL_SERVER_ERROR, notFoundErrorResponse);
     }
 }

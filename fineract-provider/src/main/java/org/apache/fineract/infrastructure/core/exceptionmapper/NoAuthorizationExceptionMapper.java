@@ -18,7 +18,6 @@
  */
 package org.apache.fineract.infrastructure.core.exceptionmapper;
 
-import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.Response.Status;
 import jakarta.ws.rs.ext.ExceptionMapper;
@@ -48,7 +47,6 @@ public class NoAuthorizationExceptionMapper implements ExceptionMapper<NoAuthori
         // "Authenticated - but not authorized":
         final String defaultUserMessage = exception.getMessage();
         log.warn("Exception: {}, Message: {}", exception.getClass().getName(), defaultUserMessage);
-        return Response.status(Status.FORBIDDEN).entity(ApiGlobalErrorResponse.unAuthorized(defaultUserMessage))
-                .type(MediaType.APPLICATION_JSON).build();
+        return ErrorResponses.of(Status.FORBIDDEN, ApiGlobalErrorResponse.unAuthorized(defaultUserMessage));
     }
 }

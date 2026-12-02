@@ -18,7 +18,6 @@
  */
 package org.apache.fineract.infrastructure.core.exceptionmapper;
 
-import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.Response.Status;
 import jakarta.ws.rs.ext.ExceptionMapper;
@@ -48,6 +47,6 @@ public class PlatformDataIntegrityExceptionMapper implements ExceptionMapper<Pla
         final ApiGlobalErrorResponse dataIntegrityError = ApiGlobalErrorResponse.dataIntegrityError(exception.getGlobalisationMessageCode(),
                 exception.getDefaultUserMessage(), exception.getParameterName(), exception.getDefaultUserMessageArgs());
 
-        return Response.status(Status.FORBIDDEN).entity(dataIntegrityError).type(MediaType.APPLICATION_JSON).build();
+        return ErrorResponses.of(Status.FORBIDDEN, dataIntegrityError);
     }
 }

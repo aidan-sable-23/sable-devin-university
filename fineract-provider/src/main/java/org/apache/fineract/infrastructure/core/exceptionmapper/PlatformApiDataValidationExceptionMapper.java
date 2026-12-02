@@ -18,7 +18,6 @@
  */
 package org.apache.fineract.infrastructure.core.exceptionmapper;
 
-import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.Response.Status;
 import jakarta.ws.rs.ext.ExceptionMapper;
@@ -48,6 +47,6 @@ public class PlatformApiDataValidationExceptionMapper implements ExceptionMapper
         final ApiGlobalErrorResponse dataValidationErrorResponse = ApiGlobalErrorResponse
                 .badClientRequest(exception.getGlobalisationMessageCode(), exception.getDefaultUserMessage(), exception.getErrors());
 
-        return Response.status(Status.BAD_REQUEST).entity(dataValidationErrorResponse).type(MediaType.APPLICATION_JSON).build();
+        return ErrorResponses.of(Status.BAD_REQUEST, dataValidationErrorResponse);
     }
 }

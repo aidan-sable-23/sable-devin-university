@@ -18,7 +18,6 @@
  */
 package org.apache.fineract.infrastructure.core.exceptionmapper;
 
-import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.Response.Status;
 import jakarta.ws.rs.ext.ExceptionMapper;
@@ -43,7 +42,6 @@ public class UnAuthenticatedUserExceptionMapper implements ExceptionMapper<UnAut
     public Response toResponse(@SuppressWarnings("unused") final UnAuthenticatedUserException exception) {
         // Status code 401 really reads as: "Unauthenticated":
         log.warn("Exception: {}, Message: {}", exception.getClass().getName(), exception.getMessage());
-        return Response.status(Status.UNAUTHORIZED).entity(ApiGlobalErrorResponse.unAuthenticated()).type(MediaType.APPLICATION_JSON)
-                .build();
+        return ErrorResponses.of(Status.UNAUTHORIZED, ApiGlobalErrorResponse.unAuthenticated());
     }
 }

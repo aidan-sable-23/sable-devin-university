@@ -19,7 +19,6 @@
 package org.apache.fineract.infrastructure.core.exceptionmapper;
 
 import com.google.gson.JsonSyntaxException;
-import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.core.Response.Status;
 import jakarta.ws.rs.ext.ExceptionMapper;
@@ -46,6 +45,6 @@ public class JsonSyntaxExceptionMapper implements ExceptionMapper<JsonSyntaxExce
 
         final ApiParameterError error = ApiParameterError.generalError(globalisationMessageCode, defaultUserMessage);
 
-        return Response.status(Status.BAD_REQUEST).entity(error).type(MediaType.APPLICATION_JSON).build();
+        return ErrorResponses.of(Status.BAD_REQUEST, error);
     }
 }
