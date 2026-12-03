@@ -12,7 +12,7 @@ def list_tasks():
     if errors:
         return jsonify({"errors": errors}), 400
     items = tasks.list_tasks(**query.dict())
-    total = tasks.count_tasks(project_id=query.project_id, status=query.status, assignee_id=query.assignee_id)
+    total = tasks.count_tasks(project_id=query.project_id, status=query.status, assignee_id=query.assignee_id, q=query.q)
     return jsonify({"items": items, "total": total, "offset": query.offset, "limit": query.limit})
 
 

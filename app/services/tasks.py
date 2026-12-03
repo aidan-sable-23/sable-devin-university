@@ -10,7 +10,14 @@ SORT_COLUMNS = {
 }
 
 
-def list_tasks(project_id=None, status=None, assignee_id=None, limit=None, offset=0, sort="created_at"):
+def _add_search(clauses, params, q):
+    if q:
+        pattern = "%" + q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
+        clauses.append("(title LIKE ? ESCAPE '\\' OR description LIKE ? ESCAPE '\\')")
+        params.extend([pattern, pattern])
+
+
+def list_tasks(project_id=None, status=None, assignee_id=None, limit=None, offset=0, sort="created_at", q=None):
     clauses, params = [], []
     if project_id is not None:
         clauses.append("project_id = ?")
@@ -21,6 +28,7 @@ def list_tasks(project_id=None, status=None, assignee_id=None, limit=None, offse
     if assignee_id is not None:
         clauses.append("assignee_id = ?")
         params.append(assignee_id)
+    _add_search(clauses, params, q)
 
     where = f"WHERE {' AND '.join(clauses)}" if clauses else ""
     descending = sort.startswith("-")
@@ -35,7 +43,7 @@ def list_tasks(project_id=None, status=None, assignee_id=None, limit=None, offse
     return tasks[offset : offset + limit + 1]
 
 
-def count_tasks(project_id=None, status=None, assignee_id=None):
+def count_tasks(project_id=None, status=None, assignee_id=None, q=None):
     clauses, params = [], []
     if project_id is not None:
         clauses.append("project_id = ?")
@@ -46,6 +54,7 @@ def count_tasks(project_id=None, status=None, assignee_id=None):
     if assignee_id is not None:
         clauses.append("assignee_id = ?")
         params.append(assignee_id)
+    _add_search(clauses, params, q)
     where = f"WHERE {' AND '.join(clauses)}" if clauses else ""
     return get_db().execute(f"SELECT COUNT(*) FROM tasks {where}", params).fetchone()[0]
 
