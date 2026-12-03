@@ -99,3 +99,24 @@ button {
 @media (max-width: 720px) {
   .layout { grid-template-columns: 1fr; }
 }
+
+:root { color-scheme: light dark; }
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #141416;
+    --panel: #1e1e21;
+    --text: #ececf0;
+    --muted: #9a9aa2;
+    --line: #34343a;
+    --accent: #5b7ff0;
+    --high: #fb923c;
+    --medium: #facc15;
+    --low: #a3e635;
+  }
+  .badge { background: #2a2a2f; }
+  button, .new-task input, .new-task select, .filters select {
+    background: var(--panel);
+    color: var(--text);
+  }
+}
