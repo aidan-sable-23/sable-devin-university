@@ -72,7 +72,7 @@ dependencies {
             'com.squareup.retrofit2:converter-gson',
             'jakarta.activation:jakarta.activation-api',
             'jakarta.mail:jakarta.mail-api',
-            'org.eclipse.angus:jakarta.mail',
+            'org.eclipse.angus:angus-mail',
 
             'org.springdoc:springdoc-openapi-starter-webmvc-ui',
             'org.mapstruct:mapstruct',

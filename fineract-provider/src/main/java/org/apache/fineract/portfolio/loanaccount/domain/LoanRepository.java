@@ -28,31 +28,23 @@ import org.springframework.data.repository.query.Param;
 
 public interface LoanRepository extends JpaRepository<Loan, Long>, JpaSpecificationExecutor<Loan> {
 
-    String FIND_GROUP_LOANS_DISBURSED_AFTER = "select l from Loan l where ( l.actualDisbursementDate IS NOT NULL and l.actualDisbursementDate > :disbursementDate) and "
-            + "l.group.id = :groupId and l.loanType = :loanType order by l.actualDisbursementDate";
-
     String FIND_CLIENT_OR_JLG_LOANS_DISBURSED_AFTER = "select l from Loan l where (l.actualDisbursementDate IS NOT NULL and l.actualDisbursementDate > :disbursementDate) and "
             + "l.client.id = :clientId order by l.actualDisbursementDate";
 
-    String FIND_MAX_GROUP_LOAN_COUNTER_QUERY = "Select MAX(l.loanCounter) from Loan l where l.group.id = :groupId "
-            + "and l.loanType = :loanType";
+    // "group" is a reserved word in Spring Data JPA's EQL parser, so queries on Loan.group are native or derived.
+    String FIND_MAX_GROUP_LOAN_COUNTER_QUERY = "select max(l.loan_counter) from m_loan l where l.group_id = :groupId "
+            + "and l.loan_type_enum = :loanType";
 
-    String FIND_MAX_GROUP_LOAN_PRODUCT_COUNTER_QUERY = "Select MAX(l.loanProductCounter) from Loan l where "
-            + "l.group.id = :groupId and l.loanType = :loanType and l.loanProduct.id = :productId";
+    String FIND_MAX_GROUP_LOAN_PRODUCT_COUNTER_QUERY = "select max(l.loan_product_counter) from m_loan l where "
+            + "l.group_id = :groupId and l.loan_type_enum = :loanType and l.product_id = :productId";
 
     String FIND_MAX_CLIENT_OR_JLG_LOAN_COUNTER_QUERY = "Select MAX(l.loanCounter) from Loan l where " + "l.client.id = :clientId";
 
     String FIND_MAX_CLIENT_OR_JLG_LOAN_PRODUCT_COUNTER_QUERY = "Select MAX(l.loanProductCounter) from Loan l where "
             + "l.client.id = :clientId and l.loanProduct.id = :productId";
 
-    String FIND_GROUP_LOANS_TO_UPDATE = "select l from Loan l where l.loanCounter > :loanCounter and "
-            + "l.group.id = :groupId and l.loanType = :groupLoanType order by l.loanCounter";
-
     String FIND_CLIENT_OR_JLG_LOANS_TO_UPDATE = "select l from Loan l where l.loanCounter > :loanCounter and "
             + "l.client.id = :clientId order by l.loanCounter";
-
-    String FIND_GROUP_LOANS_TO_UPDATE_LOANPRODUCT_COUNTER = "select l from Loan l where l.loanProductCounter > :loanProductCounter"
-            + " and l.group.id = :groupId and l.loanType = :groupLoanType and l.loanCounter is NULL order by l.loanProductCounter";
 
     String FIND_CLIENT_LOANS_TO_UPDATE_LOANPRODUCT_COUNTER = "select l from Loan l where l.loanProductCounter > :loanProductCounter"
             + " and l.client.id = :clientId and l.loanCounter is NULL order by l.loanProductCounter";
@@ -60,8 +52,8 @@ public interface LoanRepository extends JpaRepository<Loan, Long>, JpaSpecificat
     String FIND_ACTIVE_LOANS_PRODUCT_IDS_BY_CLIENT = "Select loan.loanProduct.id from Loan loan where "
             + "loan.client.id = :clientId and loan.loanStatus = :loanStatus group by loan.loanProduct.id";
 
-    String FIND_ACTIVE_LOANS_PRODUCT_IDS_BY_GROUP = "Select loan.loanProduct.id from Loan loan where "
-            + "loan.group.id = :groupId and loan.loanStatus = :loanStatus and loan.client.id is NULL group by loan.loanProduct.id";
+    String FIND_ACTIVE_LOANS_PRODUCT_IDS_BY_GROUP = "select l.product_id from m_loan l where "
+            + "l.group_id = :groupId and l.loan_status_id = :loanStatus and l.client_id is null group by l.product_id";
 
     String DOES_CLIENT_HAVE_NON_CLOSED_LOANS = "select case when (count (loan) > 0) then 'true' else 'false' end from Loan loan where loan.client.id = :clientId and loan.loanStatus in (100,200,300,303,304,700)";
 
@@ -73,17 +65,21 @@ public interface LoanRepository extends JpaRepository<Loan, Long>, JpaSpecificat
 
     String FIND_BY_ACCOUNT_NUMBER = "select loan from Loan loan where loan.accountNumber = :accountNumber";
 
-    @Query(FIND_GROUP_LOANS_DISBURSED_AFTER)
-    List<Loan> getGroupLoansDisbursedAfter(@Param("disbursementDate") LocalDate disbursementDate, @Param("groupId") Long groupId,
-            @Param("loanType") Integer loanType);
+    default List<Loan> getGroupLoansDisbursedAfter(LocalDate disbursementDate, Long groupId, Integer loanType) {
+        return findByActualDisbursementDateGreaterThanAndGroup_IdAndLoanTypeOrderByActualDisbursementDate(disbursementDate, groupId,
+                loanType);
+    }
+
+    List<Loan> findByActualDisbursementDateGreaterThanAndGroup_IdAndLoanTypeOrderByActualDisbursementDate(LocalDate disbursementDate,
+            Long groupId, Integer loanType);
 
     @Query(FIND_CLIENT_OR_JLG_LOANS_DISBURSED_AFTER)
     List<Loan> getClientOrJLGLoansDisbursedAfter(@Param("disbursementDate") LocalDate disbursementDate, @Param("clientId") Long clientId);
 
-    @Query(FIND_MAX_GROUP_LOAN_COUNTER_QUERY)
+    @Query(value = FIND_MAX_GROUP_LOAN_COUNTER_QUERY, nativeQuery = true)
     Integer getMaxGroupLoanCounter(@Param("groupId") Long groupId, @Param("loanType") Integer loanType);
 
-    @Query(FIND_MAX_GROUP_LOAN_PRODUCT_COUNTER_QUERY)
+    @Query(value = FIND_MAX_GROUP_LOAN_PRODUCT_COUNTER_QUERY, nativeQuery = true)
     Integer getMaxGroupLoanProductCounter(@Param("productId") Long productId, @Param("groupId") Long groupId,
             @Param("loanType") Integer loanType);
 
@@ -93,33 +89,48 @@ public interface LoanRepository extends JpaRepository<Loan, Long>, JpaSpecificat
     @Query(FIND_MAX_CLIENT_OR_JLG_LOAN_PRODUCT_COUNTER_QUERY)
     Integer getMaxClientOrJLGLoanProductCounter(@Param("productId") Long productId, @Param("clientId") Long clientId);
 
-    @Query(FIND_GROUP_LOANS_TO_UPDATE)
-    List<Loan> getGroupLoansToUpdateLoanCounter(@Param("loanCounter") Integer loanCounter, @Param("groupId") Long groupId,
-            @Param("groupLoanType") Integer groupLoanType);
+    default List<Loan> getGroupLoansToUpdateLoanCounter(Integer loanCounter, Long groupId, Integer groupLoanType) {
+        return findByLoanCounterGreaterThanAndGroup_IdAndLoanTypeOrderByLoanCounter(loanCounter, groupId, groupLoanType);
+    }
+
+    List<Loan> findByLoanCounterGreaterThanAndGroup_IdAndLoanTypeOrderByLoanCounter(Integer loanCounter, Long groupId,
+            Integer groupLoanType);
 
     @Query(FIND_CLIENT_OR_JLG_LOANS_TO_UPDATE)
     List<Loan> getClientOrJLGLoansToUpdateLoanCounter(@Param("loanCounter") Integer loanCounter, @Param("clientId") Long clientId);
 
-    @Query(FIND_GROUP_LOANS_TO_UPDATE_LOANPRODUCT_COUNTER)
-    List<Loan> getGroupLoansToUpdateLoanProductCounter(@Param("loanProductCounter") Integer loanProductCounter,
-            @Param("groupId") Long groupId, @Param("groupLoanType") Integer groupLoanType);
+    default List<Loan> getGroupLoansToUpdateLoanProductCounter(Integer loanProductCounter, Long groupId, Integer groupLoanType) {
+        return findByLoanProductCounterGreaterThanAndGroup_IdAndLoanTypeAndLoanCounterIsNullOrderByLoanProductCounter(loanProductCounter,
+                groupId, groupLoanType);
+    }
+
+    List<Loan> findByLoanProductCounterGreaterThanAndGroup_IdAndLoanTypeAndLoanCounterIsNullOrderByLoanProductCounter(
+            Integer loanProductCounter, Long groupId, Integer groupLoanType);
 
     @Query(FIND_CLIENT_LOANS_TO_UPDATE_LOANPRODUCT_COUNTER)
     List<Loan> getClientLoansToUpdateLoanProductCounter(@Param("loanProductCounter") Integer loanProductCounter,
             @Param("clientId") Long clientId);
 
-    @Query("select loan from Loan loan where loan.client.id = :clientId and loan.group.id = :groupId")
-    List<Loan> findByClientIdAndGroupId(@Param("clientId") Long clientId, @Param("groupId") Long groupId);
+    default List<Loan> findByClientIdAndGroupId(Long clientId, Long groupId) {
+        return findByClient_IdAndGroup_Id(clientId, groupId);
+    }
 
-    @Query("select loan from Loan loan where loan.client.id = :clientId and loan.group.id = :groupId and loan.loanStatus IN :loanStatuses")
-    List<Loan> findByClientIdAndGroupIdAndLoanStatus(@Param("clientId") Long clientId, @Param("groupId") Long groupId,
-            @Param("loanStatuses") Collection<Integer> loanStatuses);
+    List<Loan> findByClient_IdAndGroup_Id(Long clientId, Long groupId);
+
+    default List<Loan> findByClientIdAndGroupIdAndLoanStatus(Long clientId, Long groupId, Collection<Integer> loanStatuses) {
+        return findByClient_IdAndGroup_IdAndLoanStatusIn(clientId, groupId, loanStatuses);
+    }
+
+    List<Loan> findByClient_IdAndGroup_IdAndLoanStatusIn(Long clientId, Long groupId, Collection<Integer> loanStatuses);
 
     @Query("select loan from Loan loan where loan.client.id = :clientId")
     List<Loan> findLoanByClientId(@Param("clientId") Long clientId);
 
-    @Query("select loan from Loan loan where loan.group.id = :groupId and loan.client.id is null")
-    List<Loan> findByGroupId(@Param("groupId") Long groupId);
+    default List<Loan> findByGroupId(Long groupId) {
+        return findByGroup_IdAndClient_IdIsNull(groupId);
+    }
+
+    List<Loan> findByGroup_IdAndClient_IdIsNull(Long groupId);
 
     @Query("select loan from Loan loan where loan.glim.id = :glimId")
     List<Loan> findByGlimId(@Param("glimId") Long glimId);
@@ -135,15 +146,17 @@ public interface LoanRepository extends JpaRepository<Loan, Long>, JpaSpecificat
     List<Loan> findByClientOfficeIdsAndLoanStatus(@Param("officeIds") Collection<Long> officeIds,
             @Param("loanStatuses") Collection<Integer> loanStatuses);
 
-    @Query("select loan from Loan loan where loan.group.office.id IN :officeIds and loan.loanStatus IN :loanStatuses")
-    List<Loan> findByGroupOfficeIdsAndLoanStatus(@Param("officeIds") Collection<Long> officeIds,
-            @Param("loanStatuses") Collection<Integer> loanStatuses);
+    default List<Loan> findByGroupOfficeIdsAndLoanStatus(Collection<Long> officeIds, Collection<Integer> loanStatuses) {
+        return findByGroup_Office_IdInAndLoanStatusIn(officeIds, loanStatuses);
+    }
+
+    List<Loan> findByGroup_Office_IdInAndLoanStatusIn(Collection<Long> officeIds, Collection<Integer> loanStatuses);
 
     /*** FIXME: Add more appropriate names for the query ***/
     @Query(FIND_ACTIVE_LOANS_PRODUCT_IDS_BY_CLIENT)
     List<Long> findActiveLoansLoanProductIdsByClient(@Param("clientId") Long clientId, @Param("loanStatus") Integer loanStatus);
 
-    @Query(FIND_ACTIVE_LOANS_PRODUCT_IDS_BY_GROUP)
+    @Query(value = FIND_ACTIVE_LOANS_PRODUCT_IDS_BY_GROUP, nativeQuery = true)
     List<Long> findActiveLoansLoanProductIdsByGroup(@Param("groupId") Long groupId, @Param("loanStatus") Integer loanStatus);
 
     @Query(DOES_CLIENT_HAVE_NON_CLOSED_LOANS)

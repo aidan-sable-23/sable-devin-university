@@ -58,6 +58,7 @@ configurations {
         exclude module: 'bcprov-jdk14'
         exclude module: 'bctsp-jdk14'
         exclude module: 'c3p0'
+        exclude group: 'commons-logging', module: 'commons-logging' // spring-jcl provides the commons-logging API
         exclude module: 'stax-api'
         exclude module: 'jaxb-api'
         exclude module: 'jaxb-impl'
