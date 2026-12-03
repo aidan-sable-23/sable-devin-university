@@ -18,16 +18,20 @@
  */
 package org.apache.fineract.accounting.journalentry.domain;
 
+import jakarta.persistence.EntityManager;
 import java.util.List;
-import javax.persistence.EntityManager;
-import javax.persistence.PersistenceContext;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 @Repository
 public class JournalEntryRepositoryImpl implements JournalEntryRepositoryCustom {
 
-    @PersistenceContext
-    private EntityManager entityManager;
+    private final EntityManager entityManager;
+
+    @Autowired
+    public JournalEntryRepositoryImpl(final EntityManager entityManager) {
+        this.entityManager = entityManager;
+    }
 
     @Override
     @SuppressWarnings("unchecked")

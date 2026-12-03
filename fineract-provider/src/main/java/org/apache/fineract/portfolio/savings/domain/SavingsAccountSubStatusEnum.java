@@ -37,24 +37,12 @@ public enum SavingsAccountSubStatusEnum {
         SavingsAccountSubStatusEnum enumeration = SavingsAccountSubStatusEnum.NONE;
         if (null != type) {
             switch (type) {
-                case 100:
-                    enumeration = SavingsAccountSubStatusEnum.INACTIVE;
-                break;
-                case 200:
-                    enumeration = SavingsAccountSubStatusEnum.DORMANT;
-                break;
-                case 300:
-                    enumeration = SavingsAccountSubStatusEnum.ESCHEAT;
-                break;
-                case 400:
-                    enumeration = SavingsAccountSubStatusEnum.BLOCK;
-                break;
-                case 500:
-                    enumeration = SavingsAccountSubStatusEnum.BLOCK_CREDIT;
-                break;
-                case 600:
-                    enumeration = SavingsAccountSubStatusEnum.BLOCK_DEBIT;
-                break;
+                case 100 -> enumeration = SavingsAccountSubStatusEnum.INACTIVE;
+                case 200 -> enumeration = SavingsAccountSubStatusEnum.DORMANT;
+                case 300 -> enumeration = SavingsAccountSubStatusEnum.ESCHEAT;
+                case 400 -> enumeration = SavingsAccountSubStatusEnum.BLOCK;
+                case 500 -> enumeration = SavingsAccountSubStatusEnum.BLOCK_CREDIT;
+                case 600 -> enumeration = SavingsAccountSubStatusEnum.BLOCK_DEBIT;
             }
         }
         return enumeration;

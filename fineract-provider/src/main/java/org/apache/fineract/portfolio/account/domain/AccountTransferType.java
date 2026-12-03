@@ -34,22 +34,13 @@ public enum AccountTransferType {
 
     public static AccountTransferType fromInt(final Integer statusValue) {
 
-        AccountTransferType enumeration = AccountTransferType.INVALID;
-        switch (statusValue) {
-            case 1:
-                enumeration = AccountTransferType.ACCOUNT_TRANSFER;
-            break;
-            case 2:
-                enumeration = AccountTransferType.LOAN_REPAYMENT;
-            break;
-            case 3:
-                enumeration = AccountTransferType.CHARGE_PAYMENT;
-            break;
-            case 4:
-                enumeration = AccountTransferType.INTEREST_TRANSFER;
-            break;
-        }
-        return enumeration;
+        return switch (statusValue) {
+            case 1 -> AccountTransferType.ACCOUNT_TRANSFER;
+            case 2 -> AccountTransferType.LOAN_REPAYMENT;
+            case 3 -> AccountTransferType.CHARGE_PAYMENT;
+            case 4 -> AccountTransferType.INTEREST_TRANSFER;
+            default -> AccountTransferType.INVALID;
+        };
     }
 
     AccountTransferType(final Integer value, final String code) {

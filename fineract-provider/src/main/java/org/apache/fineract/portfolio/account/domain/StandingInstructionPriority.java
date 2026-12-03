@@ -34,22 +34,13 @@ public enum StandingInstructionPriority {
 
     public static StandingInstructionPriority fromInt(final Integer statusValue) {
 
-        StandingInstructionPriority enumeration = StandingInstructionPriority.INVALID;
-        switch (statusValue) {
-            case 1:
-                enumeration = StandingInstructionPriority.URGENT;
-            break;
-            case 2:
-                enumeration = StandingInstructionPriority.HIGH;
-            break;
-            case 3:
-                enumeration = StandingInstructionPriority.MEDIUM;
-            break;
-            case 4:
-                enumeration = StandingInstructionPriority.LOW;
-            break;
-        }
-        return enumeration;
+        return switch (statusValue) {
+            case 1 -> StandingInstructionPriority.URGENT;
+            case 2 -> StandingInstructionPriority.HIGH;
+            case 3 -> StandingInstructionPriority.MEDIUM;
+            case 4 -> StandingInstructionPriority.LOW;
+            default -> StandingInstructionPriority.INVALID;
+        };
     }
 
     StandingInstructionPriority(final Integer value, final String code) {

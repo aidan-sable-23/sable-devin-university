@@ -19,10 +19,10 @@
 
 package org.apache.fineract.infrastructure.core.config;
 
-import javax.annotation.PostConstruct;
-import javax.ws.rs.ApplicationPath;
-import javax.ws.rs.Path;
-import javax.ws.rs.ext.Provider;
+import jakarta.annotation.PostConstruct;
+import jakarta.ws.rs.ApplicationPath;
+import jakarta.ws.rs.Path;
+import jakarta.ws.rs.ext.Provider;
 import org.glassfish.jersey.server.ResourceConfig;
 import org.glassfish.jersey.server.ServerProperties;
 import org.slf4j.Logger;
@@ -37,13 +37,14 @@ public class JerseyConfig extends ResourceConfig {
 
     private static final Logger LOG = LoggerFactory.getLogger(JerseyConfig.class);
 
-    JerseyConfig() {
+    private final ApplicationContext appCtx;
+
+    @Autowired
+    JerseyConfig(final ApplicationContext appCtx) {
+        this.appCtx = appCtx;
         register(org.glassfish.jersey.media.multipart.MultiPartFeature.class);
         property(ServerProperties.WADL_FEATURE_DISABLE, true);
     }
-
-    @Autowired
-    ApplicationContext appCtx;
 
     @PostConstruct
     public void setup() {

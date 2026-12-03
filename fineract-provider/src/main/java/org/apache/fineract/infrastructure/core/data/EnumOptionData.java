@@ -55,10 +55,9 @@ public class EnumOptionData implements Serializable {
         if (this == o) {
             return true;
         }
-        if (!(o instanceof EnumOptionData)) {
+        if (!(o instanceof EnumOptionData that)) {
             return false;
         }
-        EnumOptionData that = (EnumOptionData) o;
         return id.equals(that.id) && code.equals(that.code) && value.equals(that.value);
     }
 

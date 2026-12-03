@@ -44,19 +44,16 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.ResourceAccessException;
-import org.springframework.web.client.RestTemplate;
 
 @Service
 public class SmsCampaignDropdownReadPlatformServiceImpl implements SmsCampaignDropdownReadPlatformService {
 
     private static final Logger LOG = LoggerFactory.getLogger(SmsCampaignDropdownReadPlatformServiceImpl.class);
-    private final RestTemplate restTemplate;
 
     private final SmsConfigUtils smsConfigUtils;
 
     @Autowired
     public SmsCampaignDropdownReadPlatformServiceImpl(final SmsConfigUtils smsConfigUtils) {
-        this.restTemplate = new RestTemplate();
         this.smsConfigUtils = smsConfigUtils;
     }
 
@@ -80,7 +77,7 @@ public class SmsCampaignDropdownReadPlatformServiceImpl implements SmsCampaignDr
         ResponseEntity<Collection<SmsProviderData>> responseOne = null;
 
         try {
-            responseOne = restTemplate.exchange(uri, HttpMethod.GET, entity,
+            responseOne = this.smsConfigUtils.exchange(uri, HttpMethod.GET, entity,
                     new ParameterizedTypeReference<Collection<SmsProviderData>>() {});
         } catch (ResourceAccessException ex) {
             LOG.debug("Mobile service provider {} not available", uri, ex);

@@ -24,10 +24,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 public class InstanceTypeStepDefinitions implements En {
 
-    @Autowired
-    private FineractProperties fineractProperties;
+    private final FineractProperties fineractProperties;
 
-    public InstanceTypeStepDefinitions() {
+    @Autowired
+    public InstanceTypeStepDefinitions(final FineractProperties fineractProperties) {
+        this.fineractProperties = fineractProperties;
         Given("Set every Fineract instance type to false", () -> {
             fineractProperties.getMode().setWriteEnabled(false);
             fineractProperties.getMode().setReadEnabled(false);

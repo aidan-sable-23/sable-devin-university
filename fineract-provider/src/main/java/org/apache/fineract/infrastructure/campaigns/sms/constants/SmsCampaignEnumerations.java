@@ -35,20 +35,20 @@ public final class SmsCampaignEnumerations {
         EnumOptionData optionData = new EnumOptionData(SmsCampaignTriggerType.INVALID.getValue().longValue(),
                 SmsCampaignTriggerType.INVALID.getCode(), "Invalid");
         switch (type) {
-            case INVALID:
-            break;
-            case DIRECT:
+            case INVALID -> {
+            }
+            case DIRECT -> {
                 optionData = new EnumOptionData(SmsCampaignTriggerType.DIRECT.getValue().longValue(),
                         SmsCampaignTriggerType.DIRECT.getCode(), "Direct");
-            break;
-            case SCHEDULE:
+            }
+            case SCHEDULE -> {
                 optionData = new EnumOptionData(SmsCampaignTriggerType.SCHEDULE.getValue().longValue(),
                         SmsCampaignTriggerType.SCHEDULE.getCode(), "Scheduled");
-            break;
-            case TRIGGERED:
+            }
+            case TRIGGERED -> {
                 optionData = new EnumOptionData(SmsCampaignTriggerType.TRIGGERED.getValue().longValue(),
                         SmsCampaignTriggerType.TRIGGERED.getCode(), "Triggered");
-            break;
+            }
         }
         return optionData;
     }
@@ -57,15 +57,15 @@ public final class SmsCampaignEnumerations {
         EnumOptionData optionData = new EnumOptionData(CampaignType.INVALID.getValue().longValue(), CampaignType.INVALID.getCode(),
                 "Invalid");
         switch (type) {
-            case INVALID:
-            break;
-            case SMS:
+            case INVALID -> {
+            }
+            case SMS -> {
                 optionData = new EnumOptionData(CampaignType.SMS.getValue().longValue(), CampaignType.SMS.getCode(), "SMS");
-            break;
-            case NOTIFICATION:
+            }
+            case NOTIFICATION -> {
                 optionData = new EnumOptionData(CampaignType.NOTIFICATION.getValue().longValue(), CampaignType.NOTIFICATION.getCode(),
                         "NOTIFICATION");
-            break;
+            }
         }
         return optionData;
     }

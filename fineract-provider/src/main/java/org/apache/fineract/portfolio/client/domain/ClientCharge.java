@@ -18,14 +18,14 @@
  */
 package org.apache.fineract.portfolio.client.domain;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.JoinColumn;
-import javax.persistence.ManyToOne;
-import javax.persistence.Table;
-import javax.persistence.Transient;
 import org.apache.fineract.infrastructure.core.api.JsonCommand;
 import org.apache.fineract.infrastructure.core.domain.AbstractPersistableCustom;
 import org.apache.fineract.organisation.monetary.domain.MonetaryCurrency;
@@ -164,22 +164,22 @@ public class ClientCharge extends AbstractPersistableCustom {
 
     private void populateDerivedFields(final BigDecimal amount) {
         switch (ChargeCalculationType.fromInt(this.chargeCalculation)) {
-            case INVALID:
+            case INVALID -> {
                 this.amount = null;
                 this.amountPaid = null;
                 this.amountOutstanding = BigDecimal.ZERO;
                 this.amountWaived = null;
                 this.amountWrittenOff = null;
-            break;
-            case FLAT:
+            }
+            case FLAT -> {
                 this.amount = amount;
                 this.amountPaid = null;
                 this.amountOutstanding = amount;
                 this.amountWaived = null;
                 this.amountWrittenOff = null;
-            break;
-            default:
-            break;
+            }
+            default -> {
+            }
         }
     }
 

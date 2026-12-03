@@ -43,29 +43,15 @@ public enum NthDayType {
         NthDayType repaymentFrequencyNthDayType = NthDayType.INVALID;
         if (frequency != null) {
             switch (frequency) {
-                case 1:
-                    repaymentFrequencyNthDayType = NthDayType.ONE;
-                break;
-                case 2:
-                    repaymentFrequencyNthDayType = NthDayType.TWO;
-                break;
-                case 3:
-                    repaymentFrequencyNthDayType = NthDayType.THREE;
-                break;
-                case 4:
-                    repaymentFrequencyNthDayType = NthDayType.FOUR;
-                break;
-                case 5:
-                    repaymentFrequencyNthDayType = NthDayType.FIVE;
-                break;
-                case -1:
-                    repaymentFrequencyNthDayType = NthDayType.LAST;
-                break;
-                case -2:
-                    repaymentFrequencyNthDayType = NthDayType.ONDAY;
-                break;
-                default:
-                break;
+                case 1 -> repaymentFrequencyNthDayType = NthDayType.ONE;
+                case 2 -> repaymentFrequencyNthDayType = NthDayType.TWO;
+                case 3 -> repaymentFrequencyNthDayType = NthDayType.THREE;
+                case 4 -> repaymentFrequencyNthDayType = NthDayType.FOUR;
+                case 5 -> repaymentFrequencyNthDayType = NthDayType.FIVE;
+                case -1 -> repaymentFrequencyNthDayType = NthDayType.LAST;
+                case -2 -> repaymentFrequencyNthDayType = NthDayType.ONDAY;
+                default -> {
+                }
             }
         }
         return repaymentFrequencyNthDayType;

@@ -34,24 +34,14 @@ public class DefaultPaymentPeriodsInOneYearCalculator implements PaymentPeriodsI
 
         Integer paymentPeriodsInOneYear = Integer.valueOf(0);
         switch (repaymentFrequencyType) {
-            case DAYS:
-                paymentPeriodsInOneYear = Integer.valueOf(365);
-            break;
-            case WEEKS:
-                paymentPeriodsInOneYear = Integer.valueOf(52);
-            break;
-            case MONTHS:
-                paymentPeriodsInOneYear = Integer.valueOf(12);
-            break;
-            case YEARS:
-                paymentPeriodsInOneYear = Integer.valueOf(1);
-            break;
-            case INVALID:
-                paymentPeriodsInOneYear = Integer.valueOf(0);
-            break;
-            case WHOLE_TERM:
+            case DAYS -> paymentPeriodsInOneYear = Integer.valueOf(365);
+            case WEEKS -> paymentPeriodsInOneYear = Integer.valueOf(52);
+            case MONTHS -> paymentPeriodsInOneYear = Integer.valueOf(12);
+            case YEARS -> paymentPeriodsInOneYear = Integer.valueOf(1);
+            case INVALID -> paymentPeriodsInOneYear = Integer.valueOf(0);
+            case WHOLE_TERM -> {
                 LOG.error("TODO Implement repaymentFrequencyType for WHOLE_TERM");
-            break;
+            }
         }
         return paymentPeriodsInOneYear;
     }
@@ -83,24 +73,22 @@ public class DefaultPaymentPeriodsInOneYearCalculator implements PaymentPeriodsI
 
         Double fraction = Double.valueOf("0");
         switch (repaymentPeriodFrequencyType) {
-            case DAYS:
-                fraction = numberOfDaysInterestCalculationGrace.doubleValue() * every.doubleValue();
-            break;
-            case WEEKS:
+            case DAYS -> fraction = numberOfDaysInterestCalculationGrace.doubleValue() * every.doubleValue();
+            case WEEKS -> {
                 fraction = numberOfDaysInterestCalculationGrace.doubleValue() / (Double.parseDouble("7.0") * every.doubleValue());
-            break;
-            case MONTHS:
+            }
+            case MONTHS -> {
                 fraction = numberOfDaysInterestCalculationGrace.doubleValue() / (Double.parseDouble("30.0") * every.doubleValue());
-            break;
-            case YEARS:
+            }
+            case YEARS -> {
                 fraction = numberOfDaysInterestCalculationGrace.doubleValue() / (Double.parseDouble("365.0") * every.doubleValue());
-            break;
-            case INVALID:
+            }
+            case INVALID -> {
                 fraction = Double.valueOf("0");
-            break;
-            case WHOLE_TERM:
+            }
+            case WHOLE_TERM -> {
                 LOG.error("TODO Implement repaymentPeriodFrequencyType for WHOLE_TERM");
-            break;
+            }
         }
         return fraction;
     }

@@ -40,20 +40,14 @@ public final class WorkingDaysUtil {
 
         final RepaymentRescheduleType rescheduleType = RepaymentRescheduleType.fromInt(workingDays.getRepaymentReschedulingType());
 
-        switch (rescheduleType) {
-            case INVALID:
-                return date;
-            case SAME_DAY:
-                return date;
-            case MOVE_TO_NEXT_WORKING_DAY:
-                return getOffSetDateIfNonWorkingDay(date.plusDays(1), nextMeetingDate, workingDays);
-            case MOVE_TO_NEXT_REPAYMENT_MEETING_DAY:
-                return nextMeetingDate;
-            case MOVE_TO_PREVIOUS_WORKING_DAY:
-                return getOffSetDateIfNonWorkingDay(date.minusDays(1), nextMeetingDate, workingDays);
-            default:
-                return date;
-        }
+        return switch (rescheduleType) {
+            case INVALID -> date;
+            case SAME_DAY -> date;
+            case MOVE_TO_NEXT_WORKING_DAY -> getOffSetDateIfNonWorkingDay(date.plusDays(1), nextMeetingDate, workingDays);
+            case MOVE_TO_NEXT_REPAYMENT_MEETING_DAY -> nextMeetingDate;
+            case MOVE_TO_PREVIOUS_WORKING_DAY -> getOffSetDateIfNonWorkingDay(date.minusDays(1), nextMeetingDate, workingDays);
+            default -> date;
+        };
     }
 
     public static boolean isWorkingDay(final WorkingDays workingDays, final LocalDate date) {

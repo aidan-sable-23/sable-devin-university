@@ -18,10 +18,10 @@
  */
 package org.apache.fineract.notification.eventandlistener;
 
-import javax.jms.JMSException;
-import javax.jms.Message;
-import javax.jms.ObjectMessage;
-import javax.jms.Session;
+import jakarta.jms.JMSException;
+import jakarta.jms.Message;
+import jakarta.jms.ObjectMessage;
+import jakarta.jms.Session;
 import lombok.RequiredArgsConstructor;
 import org.apache.fineract.infrastructure.core.config.EnableFineractEventListenerCondition;
 import org.apache.fineract.notification.data.NotificationData;
@@ -40,8 +40,8 @@ public class ActiveMQNotificationEventListener implements SessionAwareMessageLis
 
     @Override
     public void onMessage(Message message, Session session) throws JMSException {
-        if (message instanceof ObjectMessage) {
-            NotificationData notificationData = (NotificationData) ((ObjectMessage) message).getObject();
+        if (message instanceof ObjectMessage objectMessage) {
+            NotificationData notificationData = (NotificationData) objectMessage.getObject();
             notificationEventListener.receive(notificationData);
         }
     }

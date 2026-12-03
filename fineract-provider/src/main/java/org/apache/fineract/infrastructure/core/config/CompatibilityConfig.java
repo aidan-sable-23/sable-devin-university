@@ -21,8 +21,8 @@ package org.apache.fineract.infrastructure.core.config;
 
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
+import jakarta.annotation.PostConstruct;
 import java.util.Properties;
-import javax.annotation.PostConstruct;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -39,8 +39,12 @@ public class CompatibilityConfig {
 
     private static final Logger LOG = LoggerFactory.getLogger(CompatibilityConfig.class);
 
+    private final ApplicationContext context;
+
     @Autowired
-    ApplicationContext context;
+    public CompatibilityConfig(final ApplicationContext context) {
+        this.context = context;
+    }
 
     @PostConstruct
     public void init() {

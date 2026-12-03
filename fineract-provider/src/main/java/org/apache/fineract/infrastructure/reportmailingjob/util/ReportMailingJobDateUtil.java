@@ -61,20 +61,11 @@ public final class ReportMailingJobDateUtil {
         String dateAsString = null;
 
         switch (reportMailingJobStretchyReportParamDateOption) {
-            case TODAY:
-                dateAsString = getTodayDateAsString();
-            break;
-
-            case YESTERDAY:
-                dateAsString = getYesterdayDateAsString();
-            break;
-
-            case TOMORROW:
-                dateAsString = getTomorrowDateAsString();
-            break;
-
-            default:
-            break;
+            case TODAY -> dateAsString = getTodayDateAsString();
+            case YESTERDAY -> dateAsString = getYesterdayDateAsString();
+            case TOMORROW -> dateAsString = getTomorrowDateAsString();
+            default -> {
+            }
         }
 
         return dateAsString;

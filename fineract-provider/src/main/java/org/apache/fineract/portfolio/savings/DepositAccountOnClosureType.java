@@ -57,22 +57,13 @@ public enum DepositAccountOnClosureType {
             return DepositAccountOnClosureType.INVALID;
         }
 
-        DepositAccountOnClosureType accountOnClosureType = DepositAccountOnClosureType.INVALID;
-        switch (closureTypeValue) {
-            case 100:
-                accountOnClosureType = DepositAccountOnClosureType.WITHDRAW_DEPOSIT;
-            break;
-            case 200:
-                accountOnClosureType = DepositAccountOnClosureType.TRANSFER_TO_SAVINGS;
-            break;
-            case 300:
-                accountOnClosureType = DepositAccountOnClosureType.REINVEST_PRINCIPAL_AND_INTEREST;
-            break;
-            case 400:
-                accountOnClosureType = DepositAccountOnClosureType.REINVEST_PRINCIPAL_ONLY;
-            break;
-        }
-        return accountOnClosureType;
+        return switch (closureTypeValue) {
+            case 100 -> DepositAccountOnClosureType.WITHDRAW_DEPOSIT;
+            case 200 -> DepositAccountOnClosureType.TRANSFER_TO_SAVINGS;
+            case 300 -> DepositAccountOnClosureType.REINVEST_PRINCIPAL_AND_INTEREST;
+            case 400 -> DepositAccountOnClosureType.REINVEST_PRINCIPAL_ONLY;
+            default -> DepositAccountOnClosureType.INVALID;
+        };
     }
 
     public boolean isWithdarwDeposit() {

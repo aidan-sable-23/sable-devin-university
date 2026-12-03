@@ -98,10 +98,9 @@ public final class CommandContext {
         if (obj == null) {
             return false;
         }
-        if (!(obj instanceof CommandContext)) {
+        if (!(obj instanceof CommandContext other)) {
             return false;
         }
-        CommandContext other = (CommandContext) obj;
         if (this.method == null) {
             if (other.method != null) {
                 return false;

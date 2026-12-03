@@ -35,23 +35,22 @@ public final class SmsCampaignStatusEnumerations {
         EnumOptionData optionData = new EnumOptionData(SmsCampaignStatus.INVALID.getValue().longValue(),
                 SmsCampaignStatus.INVALID.getCode(), "Invalid");
         switch (status) {
-            case INVALID:
+            case INVALID -> {
                 optionData = new EnumOptionData(SmsCampaignStatus.INVALID.getValue().longValue(), SmsCampaignStatus.INVALID.getCode(),
                         "Invalid");
-            break;
-            case PENDING:
+            }
+            case PENDING -> {
                 optionData = new EnumOptionData(SmsCampaignStatus.PENDING.getValue().longValue(), SmsCampaignStatus.PENDING.getCode(),
                         "Pending");
-            break;
-            case ACTIVE:
+            }
+            case ACTIVE -> {
                 optionData = new EnumOptionData(SmsCampaignStatus.ACTIVE.getValue().longValue(), SmsCampaignStatus.ACTIVE.getCode(),
                         "active");
-            break;
-            case CLOSED:
+            }
+            case CLOSED -> {
                 optionData = new EnumOptionData(SmsCampaignStatus.CLOSED.getValue().longValue(), SmsCampaignStatus.CLOSED.getCode(),
                         "closed");
-            break;
-
+            }
         }
 
         return optionData;

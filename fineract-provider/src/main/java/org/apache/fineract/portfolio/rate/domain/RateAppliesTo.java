@@ -43,14 +43,10 @@ public enum RateAppliesTo {
         RateAppliesTo rateAppliesToType = RateAppliesTo.INVALID;
 
         if (rateAppliesTo != null) {
-            switch (rateAppliesTo) {
-                case 1:
-                    rateAppliesToType = LOAN;
-                break;
-                default:
-                    rateAppliesToType = INVALID;
-                break;
-            }
+            rateAppliesToType = switch (rateAppliesTo) {
+                case 1 -> LOAN;
+                default -> INVALID;
+            };
         }
 
         return rateAppliesToType;

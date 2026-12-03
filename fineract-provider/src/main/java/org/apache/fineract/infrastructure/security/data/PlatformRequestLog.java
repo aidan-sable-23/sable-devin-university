@@ -18,10 +18,10 @@
  */
 package org.apache.fineract.infrastructure.security.data;
 
+import jakarta.servlet.http.HttpServletRequest;
 import java.io.IOException;
 import java.util.HashMap;
 import java.util.Map;
-import javax.servlet.http.HttpServletRequest;
 import org.apache.commons.lang3.time.StopWatch;
 
 /**
@@ -47,7 +47,8 @@ public final class PlatformRequestLog {
         parameters.remove("password");
         parameters.remove("_");
 
-        return new PlatformRequestLog(task.getStartTime(), task.getTime(), request.getMethod(), requestUrl, parameters);
+        return new PlatformRequestLog(task.getStartInstant().toEpochMilli(), task.getDuration().toMillis(), request.getMethod(), requestUrl,
+                parameters);
     }
 
     private PlatformRequestLog(final long startTime, final long time, final String method, final String requestUrl,

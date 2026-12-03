@@ -32,16 +32,11 @@ public enum RescheduleType {
     }
 
     public static RescheduleType fromInt(int rescheduleTypeValue) {
-        RescheduleType enumerration = RescheduleType.INVALID;
-        switch (rescheduleTypeValue) {
-            case 1:
-                enumerration = RescheduleType.RESCHEDULETONEXTREPAYMENTDATE;
-            break;
-            case 2:
-                enumerration = RescheduleType.RESCHEDULETOSPECIFICDATE;
-            break;
-        }
-        return enumerration;
+        return switch (rescheduleTypeValue) {
+            case 1 -> RescheduleType.RESCHEDULETONEXTREPAYMENTDATE;
+            case 2 -> RescheduleType.RESCHEDULETOSPECIFICDATE;
+            default -> RescheduleType.INVALID;
+        };
     }
 
     public boolean isRescheduleToSpecificDate() {

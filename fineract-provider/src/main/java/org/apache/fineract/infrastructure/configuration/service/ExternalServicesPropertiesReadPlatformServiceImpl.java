@@ -173,24 +173,11 @@ public class ExternalServicesPropertiesReadPlatformServiceImpl implements Extern
     public Collection<ExternalServicesPropertiesData> retrieveOne(String serviceName) {
         String serviceNameToUse = null;
         switch (serviceName) {
-            case "S3":
-                serviceNameToUse = ExternalServicesConstants.S3_SERVICE_NAME;
-            break;
-
-            case "SMTP":
-                serviceNameToUse = ExternalServicesConstants.SMTP_SERVICE_NAME;
-            break;
-
-            case "SMS":
-                serviceNameToUse = ExternalServicesConstants.SMS_SERVICE_NAME;
-            break;
-
-            case "NOTIFICATION":
-                serviceNameToUse = ExternalServicesConstants.NOTIFICATION_SERVICE_NAME;
-            break;
-
-            default:
-                throw new ExternalServiceConfigurationNotFoundException(serviceName);
+            case "S3" -> serviceNameToUse = ExternalServicesConstants.S3_SERVICE_NAME;
+            case "SMTP" -> serviceNameToUse = ExternalServicesConstants.SMTP_SERVICE_NAME;
+            case "SMS" -> serviceNameToUse = ExternalServicesConstants.SMS_SERVICE_NAME;
+            case "NOTIFICATION" -> serviceNameToUse = ExternalServicesConstants.NOTIFICATION_SERVICE_NAME;
+            default -> throw new ExternalServiceConfigurationNotFoundException(serviceName);
         }
         final ExternalServiceMapper mapper = new ExternalServiceMapper();
         final String sql = "SELECT esp.name, esp.value FROM c_external_service_properties esp inner join c_external_service es on esp.external_service_id = es.id where es.name = '"

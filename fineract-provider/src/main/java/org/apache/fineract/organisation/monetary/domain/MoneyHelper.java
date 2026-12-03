@@ -19,9 +19,9 @@
 package org.apache.fineract.organisation.monetary.domain;
 
 import edu.umd.cs.findbugs.annotations.SuppressFBWarnings;
+import jakarta.annotation.PostConstruct;
 import java.math.MathContext;
 import java.math.RoundingMode;
-import javax.annotation.PostConstruct;
 import org.apache.fineract.infrastructure.configuration.domain.ConfigurationDomainService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
@@ -35,8 +35,12 @@ public class MoneyHelper {
 
     private static ConfigurationDomainService staticConfigurationDomainService;
 
+    private final ConfigurationDomainService configurationDomainService;
+
     @Autowired
-    private ConfigurationDomainService configurationDomainService;
+    public MoneyHelper(final ConfigurationDomainService configurationDomainService) {
+        this.configurationDomainService = configurationDomainService;
+    }
 
     @PostConstruct
     // This is a hack, but fixing this is not trivial, because some @Entity

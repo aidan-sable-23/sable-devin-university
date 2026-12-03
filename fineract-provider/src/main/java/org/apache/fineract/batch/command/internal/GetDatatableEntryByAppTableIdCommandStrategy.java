@@ -18,8 +18,8 @@
  */
 package org.apache.fineract.batch.command.internal;
 
+import jakarta.ws.rs.core.UriInfo;
 import java.util.Map;
-import javax.ws.rs.core.UriInfo;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.fineract.batch.command.CommandStrategy;

@@ -116,17 +116,17 @@ public final class SavingsHelper {
         boolean isEndDateSet = false;
 
         switch (interestPostingPeriodType) {
-            case INVALID:
-            break;
-            case DAILY:
+            case INVALID -> {
+            }
+            case DAILY -> {
                 // produce period end date on current day
                 periodEndDate = periodStartDate;
-            break;
-            case MONTHLY:
+            }
+            case MONTHLY -> {
                 // produce period end date on last day of current month
                 periodEndDate = periodStartDate.with(TemporalAdjusters.lastDayOfMonth());
-            break;
-            case QUATERLY:
+            }
+            case QUATERLY -> {
                 for (LocalDate quarterlyDate : quarterlyDates) {
                     if (quarterlyDate.isAfter(periodStartDate)) {
                         periodEndDate = quarterlyDate;
@@ -138,8 +138,8 @@ public final class SavingsHelper {
                 if (!isEndDateSet) {
                     periodEndDate = quarterlyDates.get(0).plusYears(1).with(TemporalAdjusters.lastDayOfMonth());
                 }
-            break;
-            case BIANNUAL:
+            }
+            case BIANNUAL -> {
                 for (LocalDate biannualDate : biannualDates) {
                     if (biannualDate.isAfter(periodStartDate)) {
                         periodEndDate = biannualDate;
@@ -151,8 +151,8 @@ public final class SavingsHelper {
                 if (!isEndDateSet) {
                     periodEndDate = biannualDates.get(0).plusYears(1).with(TemporalAdjusters.lastDayOfMonth());
                 }
-            break;
-            case ANNUAL:
+            }
+            case ANNUAL -> {
                 if (financialYearBeginningMonth < monthOfYear) {
                     periodEndDate = periodStartDate.withMonth(financialYearBeginningMonth);
                     periodEndDate = periodEndDate.plusYears(1);
@@ -160,7 +160,7 @@ public final class SavingsHelper {
                     periodEndDate = periodStartDate.withMonth(financialYearBeginningMonth);
                 }
                 periodEndDate = periodEndDate.with(TemporalAdjusters.lastDayOfMonth());
-            break;
+            }
         }
         // interest posting always occurs on next day after the period end date.
         periodEndDate = periodEndDate.plusDays(1);

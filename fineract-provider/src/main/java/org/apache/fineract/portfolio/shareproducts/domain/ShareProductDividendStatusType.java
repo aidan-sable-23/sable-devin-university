@@ -33,17 +33,12 @@ public enum ShareProductDividendStatusType {
 
     public static ShareProductDividendStatusType fromInt(final Integer type) {
 
-        ShareProductDividendStatusType enumeration = ShareProductDividendStatusType.INVALID;
-        switch (type) {
-            case 100:
-                enumeration = ShareProductDividendStatusType.INITIATED;
-            break;
-            case 300:
-                enumeration = ShareProductDividendStatusType.APPROVED;
-            break;
+        return switch (type) {
+            case 100 -> ShareProductDividendStatusType.INITIATED;
+            case 300 -> ShareProductDividendStatusType.APPROVED;
+            default -> ShareProductDividendStatusType.INVALID;
 
-        }
-        return enumeration;
+        };
     }
 
     public Integer getValue() {

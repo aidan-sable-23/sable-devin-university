@@ -69,10 +69,9 @@ public class PortfolioAccountReadPlatformServiceImpl implements PortfolioAccount
             String sql = null;
             final PortfolioAccountType accountType = PortfolioAccountType.fromInt(accountTypeId);
             switch (accountType) {
-                case INVALID:
-                break;
-                case LOAN:
-
+                case INVALID -> {
+                }
+                case LOAN -> {
                     sql = "select " + this.loanAccountMapper.schema() + " where la.id = ?";
                     if (currencyCode != null) {
                         sql += " and la.currency_code = ?";
@@ -80,8 +79,8 @@ public class PortfolioAccountReadPlatformServiceImpl implements PortfolioAccount
                     }
 
                     accountData = this.jdbcTemplate.queryForObject(sql, this.loanAccountMapper, sqlParams);
-                break;
-                case SAVINGS:
+                }
+                case SAVINGS -> {
                     sql = "select " + this.savingsAccountMapper.schema() + " where sa.id = ?";
                     if (currencyCode != null) {
                         sql += " and sa.currency_code = ?";
@@ -89,7 +88,7 @@ public class PortfolioAccountReadPlatformServiceImpl implements PortfolioAccount
                     }
 
                     accountData = this.jdbcTemplate.queryForObject(sql, this.savingsAccountMapper, sqlParams);
-                break;
+                }
             }
         } catch (final EmptyResultDataAccessException e) {
             throw new AccountTransferNotFoundException(accountId, e);
@@ -111,9 +110,9 @@ public class PortfolioAccountReadPlatformServiceImpl implements PortfolioAccount
         }
         final PortfolioAccountType accountType = PortfolioAccountType.fromInt(portfolioAccountDTO.getAccountTypeId());
         switch (accountType) {
-            case INVALID:
-            break;
-            case LOAN:
+            case INVALID -> {
+            }
+            case LOAN -> {
                 sql = "select " + this.loanAccountMapper.schema() + " where ";
                 if (portfolioAccountDTO.getClientId() != null) {
                     sql += " la.client_id = ? and la.loan_status_id in (?) ";
@@ -128,9 +127,9 @@ public class PortfolioAccountReadPlatformServiceImpl implements PortfolioAccount
                     sqlParams.add(portfolioAccountDTO.getCurrencyCode());
                 }
 
-                accounts = this.jdbcTemplate.query(sql, this.loanAccountMapper, sqlParams.toArray()); // NOSONAR
-            break;
-            case SAVINGS:
+                accounts = this.jdbcTemplate.query(sql, this.loanAccountMapper, sqlParams.toArray());
+            }
+            case SAVINGS -> {
                 sql = "select " + this.savingsAccountMapper.schema() + " where ";
                 if (portfolioAccountDTO.getClientId() != null) {
                     sql += " sa.client_id = ? and sa.status_enum in (?) ";
@@ -159,8 +158,8 @@ public class PortfolioAccountReadPlatformServiceImpl implements PortfolioAccount
                     sqlParams.add(portfolioAccountDTO.getGroupId());
                 }
 
-                accounts = this.jdbcTemplate.query(sql, this.savingsAccountMapper, sqlParams.toArray()); // NOSONAR
-            break;
+                accounts = this.jdbcTemplate.query(sql, this.savingsAccountMapper, sqlParams.toArray());
+            }
         }
 
         return accounts;

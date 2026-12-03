@@ -590,10 +590,9 @@ public final class RecurringDepositAccountData extends DepositAccountData {
         if (obj == this) {
             return true;
         }
-        if (!(obj instanceof RecurringDepositAccountData)) {
+        if (!(obj instanceof RecurringDepositAccountData rhs)) {
             return false;
         }
-        final RecurringDepositAccountData rhs = (RecurringDepositAccountData) obj;
         return new EqualsBuilder().append(this.id, rhs.id).append(this.accountNo, rhs.accountNo).isEquals();
     }
 

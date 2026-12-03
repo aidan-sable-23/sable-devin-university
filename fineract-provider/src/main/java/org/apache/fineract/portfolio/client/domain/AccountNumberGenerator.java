@@ -136,26 +136,14 @@ public class AccountNumberGenerator {
             AccountNumberPrefixType accountNumberPrefixType = AccountNumberPrefixType.fromInt(accountNumberFormat.getPrefixEnum());
             String prefix = null;
             switch (accountNumberPrefixType) {
-                case CLIENT_TYPE:
-                    prefix = propertyMap.get(CLIENT_TYPE);
-                break;
-
-                case OFFICE_NAME:
-                    prefix = propertyMap.get(OFFICE_NAME);
-                break;
-
-                case LOAN_PRODUCT_SHORT_NAME:
-                    prefix = propertyMap.get(LOAN_PRODUCT_SHORT_NAME);
-                break;
-
-                case SAVINGS_PRODUCT_SHORT_NAME:
-                    prefix = propertyMap.get(SAVINGS_PRODUCT_SHORT_NAME);
-                break;
-
-                case PREFIX_SHORT_NAME:
+                case CLIENT_TYPE -> prefix = propertyMap.get(CLIENT_TYPE);
+                case OFFICE_NAME -> prefix = propertyMap.get(OFFICE_NAME);
+                case LOAN_PRODUCT_SHORT_NAME -> prefix = propertyMap.get(LOAN_PRODUCT_SHORT_NAME);
+                case SAVINGS_PRODUCT_SHORT_NAME -> prefix = propertyMap.get(SAVINGS_PRODUCT_SHORT_NAME);
+                case PREFIX_SHORT_NAME -> {
                     generatePrefix(propertyMap, propertyMap.get(ID), accountMaxLength, accountNumberFormat);
                     prefix = propertyMap.get(PREFIX_SHORT_NAME);
-                break;
+                }
             }
 
             // FINERACT-590
@@ -190,7 +178,7 @@ public class AccountNumberGenerator {
     }
 
     private String randomNumberGenerator(int accountMaxLength, Map<String, String> propertyMap) {
-        String randomNumber = RandomStringUtils.random(accountMaxLength, false, true); // NOSONAR
+        String randomNumber = RandomStringUtils.insecure().next(accountMaxLength, false, true); // NOSONAR
 
         BigInteger accNumber = new BigInteger(randomNumber);
         if (accNumber.equals(BigInteger.ZERO)) { // to avoid account no. 00 in randomisation

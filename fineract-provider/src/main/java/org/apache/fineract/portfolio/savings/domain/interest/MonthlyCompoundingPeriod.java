@@ -52,16 +52,14 @@ public final class MonthlyCompoundingPeriod implements CompoundingPeriod {
         BigDecimal interestEarned = BigDecimal.ZERO;
 
         switch (interestCalculationType) {
-            case DAILY_BALANCE:
+            case DAILY_BALANCE ->
                 interestEarned = calculateUsingDailyBalanceMethod(compoundingInterestPeriodType, interestToCompound, interestRateAsFraction,
                         daysInYear, minBalanceForInterestCalculation, overdraftInterestRateAsFraction, minOverdraftForInterestCalculation);
-            break;
-            case AVERAGE_DAILY_BALANCE:
+            case AVERAGE_DAILY_BALANCE ->
                 interestEarned = calculateUsingAverageDailyBalanceMethod(interestToCompound, interestRateAsFraction, daysInYear,
                         minBalanceForInterestCalculation, overdraftInterestRateAsFraction, minOverdraftForInterestCalculation);
-            break;
-            case INVALID:
-            break;
+            case INVALID -> {
+            }
         }
 
         return interestEarned;
@@ -121,31 +119,15 @@ public final class MonthlyCompoundingPeriod implements CompoundingPeriod {
         for (final EndOfDayBalance balance : this.endOfDayBalances) {
 
             switch (compoundingInterestPeriodType) {
-                case DAILY:
-                    interestOnBalanceUnrounded = balance.calculateInterestOnBalanceAndInterest(interestToCompound, interestRateAsFraction,
-                            daysInYear, minBalanceForInterestCalculation, overdraftInterestRateAsFraction,
-                            minOverdraftForInterestCalculation);
-                break;
-                case MONTHLY:
-                    interestOnBalanceUnrounded = balance.calculateInterestOnBalance(interestToCompound, interestRateAsFraction, daysInYear,
-                            minBalanceForInterestCalculation, overdraftInterestRateAsFraction, minOverdraftForInterestCalculation);
-                break;
-                // case QUATERLY:
-                // break;
-                // case WEEKLY:
-                // break;
-                // case BIWEEKLY:
-                // break;
-                // case BI_ANNUAL:
-                // break;
-                // case ANNUAL:
-                // break;
-                // case NO_COMPOUNDING_SIMPLE_INTEREST:
-                // break;
-                case INVALID:
-                break;
-                default:
-                break;
+                case DAILY -> interestOnBalanceUnrounded = balance.calculateInterestOnBalanceAndInterest(interestToCompound,
+                        interestRateAsFraction, daysInYear, minBalanceForInterestCalculation, overdraftInterestRateAsFraction,
+                        minOverdraftForInterestCalculation);
+                case MONTHLY -> interestOnBalanceUnrounded = balance.calculateInterestOnBalance(interestToCompound, interestRateAsFraction,
+                        daysInYear, minBalanceForInterestCalculation, overdraftInterestRateAsFraction, minOverdraftForInterestCalculation);
+                case INVALID -> {
+                }
+                default -> {
+                }
             }
 
             interestEarned = interestEarned.add(interestOnBalanceUnrounded);

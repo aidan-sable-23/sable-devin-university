@@ -18,9 +18,9 @@
  */
 package org.apache.fineract.infrastructure.configuration.domain;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Embeddable;
 import java.io.Serializable;
-import javax.persistence.Column;
-import javax.persistence.Embeddable;
 import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
 
@@ -58,10 +58,9 @@ public class ExternalServicePropertiesPK implements Serializable {
         if (obj == this) {
             return true;
         }
-        if (!(obj instanceof ExternalServicePropertiesPK)) {
+        if (!(obj instanceof ExternalServicePropertiesPK rhs)) {
             return false;
         }
-        final ExternalServicePropertiesPK rhs = (ExternalServicePropertiesPK) obj;
         return new EqualsBuilder() //
                 .append(this.externalServiceId, rhs.externalServiceId) //
                 .append(this.name, rhs.name) //

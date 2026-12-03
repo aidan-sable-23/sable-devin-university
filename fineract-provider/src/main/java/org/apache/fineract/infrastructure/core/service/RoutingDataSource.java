@@ -38,8 +38,12 @@ import org.springframework.stereotype.Service;
 @Service(value = "routingDataSource")
 public class RoutingDataSource extends AbstractDataSource {
 
+    private final RoutingDataSourceServiceFactory dataSourceServiceFactory;
+
     @Autowired
-    private RoutingDataSourceServiceFactory dataSourceServiceFactory;
+    public RoutingDataSource(final RoutingDataSourceServiceFactory dataSourceServiceFactory) {
+        this.dataSourceServiceFactory = dataSourceServiceFactory;
+    }
 
     @Override
     public Connection getConnection() throws SQLException {

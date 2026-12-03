@@ -57,38 +57,18 @@ public enum StatusEnum {
     public static StatusEnum fromInt(final Integer code) {
         StatusEnum ret = null;
         switch (code) {
-            case 100:
-                ret = StatusEnum.CREATE;
-            break;
-            case 200:
-                ret = StatusEnum.APPROVE;
-            break;
-            case 300:
-                ret = StatusEnum.ACTIVATE;
-            break;
-            case 400:
-                ret = StatusEnum.WITHDRAWN;
-            break;
-            case 500:
-                ret = StatusEnum.REJECTED;
-            break;
-            case 600:
-                ret = StatusEnum.CLOSE;
-            break;
-            case 601:
-                ret = StatusEnum.WRITE_OFF;
-            break;
-            case 602:
-                ret = StatusEnum.RESCHEDULE;
-            break;
-            case 700:
-                ret = StatusEnum.OVERPAY;
-            break;
-            case 800:
-                ret = StatusEnum.DISBURSE;
-            break;
-            default:
-            break;
+            case 100 -> ret = StatusEnum.CREATE;
+            case 200 -> ret = StatusEnum.APPROVE;
+            case 300 -> ret = StatusEnum.ACTIVATE;
+            case 400 -> ret = StatusEnum.WITHDRAWN;
+            case 500 -> ret = StatusEnum.REJECTED;
+            case 600 -> ret = StatusEnum.CLOSE;
+            case 601 -> ret = StatusEnum.WRITE_OFF;
+            case 602 -> ret = StatusEnum.RESCHEDULE;
+            case 700 -> ret = StatusEnum.OVERPAY;
+            case 800 -> ret = StatusEnum.DISBURSE;
+            default -> {
+            }
         }
         return ret;
     }

@@ -52,18 +52,10 @@ public enum SavingsPeriodFrequencyType {
         SavingsPeriodFrequencyType repaymentFrequencyType = SavingsPeriodFrequencyType.INVALID;
         if (type != null) {
             switch (type) {
-                case 0:
-                    repaymentFrequencyType = SavingsPeriodFrequencyType.DAYS;
-                break;
-                case 1:
-                    repaymentFrequencyType = SavingsPeriodFrequencyType.WEEKS;
-                break;
-                case 2:
-                    repaymentFrequencyType = SavingsPeriodFrequencyType.MONTHS;
-                break;
-                case 3:
-                    repaymentFrequencyType = SavingsPeriodFrequencyType.YEARS;
-                break;
+                case 0 -> repaymentFrequencyType = SavingsPeriodFrequencyType.DAYS;
+                case 1 -> repaymentFrequencyType = SavingsPeriodFrequencyType.WEEKS;
+                case 2 -> repaymentFrequencyType = SavingsPeriodFrequencyType.MONTHS;
+                case 3 -> repaymentFrequencyType = SavingsPeriodFrequencyType.YEARS;
             }
         }
         return repaymentFrequencyType;

@@ -40,14 +40,9 @@ public enum CustomDateTimeProvider implements DateTimeProvider {
     @Override
     public Optional<TemporalAccessor> getNow() {
 
-        switch (this) {
-            case INSTANCE -> {
-                return Optional.of(LocalDateTime.now(ZoneId.systemDefault()));
-            }
-            case TENANT -> {
-                return Optional.of(OffsetDateTime.now(DateUtils.getDateTimeZoneOfTenant()));
-            }
-        }
-        throw new UnsupportedOperationException(this + " is not supported!");
+        return switch (this) {
+            case INSTANCE -> Optional.of(LocalDateTime.now(ZoneId.systemDefault()));
+            case TENANT -> Optional.of(OffsetDateTime.now(DateUtils.getDateTimeZoneOfTenant()));
+        };
     }
 }

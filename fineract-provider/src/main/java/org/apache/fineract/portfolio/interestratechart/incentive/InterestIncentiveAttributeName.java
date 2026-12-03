@@ -88,13 +88,9 @@ public enum InterestIncentiveAttributeName {
     public static boolean isCodeValueAttribute(InterestIncentiveAttributeName attributeName) {
         boolean isCodeValue = false;
         switch (attributeName) {
-            case GENDER:
-            case CLIENT_TYPE:
-            case CLIENT_CLASSIFICATION:
-                isCodeValue = true;
-            break;
-            default:
-            break;
+            case GENDER, CLIENT_TYPE, CLIENT_CLASSIFICATION -> isCodeValue = true;
+            default -> {
+            }
         }
         return isCodeValue;
     }

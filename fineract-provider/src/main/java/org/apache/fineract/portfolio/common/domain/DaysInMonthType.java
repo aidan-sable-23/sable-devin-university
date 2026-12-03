@@ -66,13 +66,8 @@ public enum DaysInMonthType {
         DaysInMonthType repaymentFrequencyType = DaysInMonthType.INVALID;
         if (type != null) {
             switch (type) {
-                case 1:
-                    repaymentFrequencyType = DaysInMonthType.ACTUAL;
-                break;
-                case 30:
-                    repaymentFrequencyType = DaysInMonthType.DAYS_30;
-                break;
-
+                case 1 -> repaymentFrequencyType = DaysInMonthType.ACTUAL;
+                case 30 -> repaymentFrequencyType = DaysInMonthType.DAYS_30;
             }
         }
         return repaymentFrequencyType;

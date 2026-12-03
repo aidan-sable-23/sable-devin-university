@@ -34,28 +34,15 @@ public enum PurchasedSharesStatusType {
 
     public static PurchasedSharesStatusType fromInt(final Integer type) {
 
-        PurchasedSharesStatusType enumeration = PurchasedSharesStatusType.INVALID;
-        switch (type) {
-            case 100:
-                enumeration = PurchasedSharesStatusType.APPLIED;
-            break;
-            case 300:
-                enumeration = PurchasedSharesStatusType.APPROVED;
-            break;
-            case 400:
-                enumeration = PurchasedSharesStatusType.REJECTED;
-            break;
-            case 500:
-                enumeration = PurchasedSharesStatusType.PURCHASED;
-            break;
-            case 600:
-                enumeration = PurchasedSharesStatusType.REDEEMED;
-            break;
-            case 700:
-                enumeration = PurchasedSharesStatusType.CHARGE_PAYMENT;
-            break;
-        }
-        return enumeration;
+        return switch (type) {
+            case 100 -> PurchasedSharesStatusType.APPLIED;
+            case 300 -> PurchasedSharesStatusType.APPROVED;
+            case 400 -> PurchasedSharesStatusType.REJECTED;
+            case 500 -> PurchasedSharesStatusType.PURCHASED;
+            case 600 -> PurchasedSharesStatusType.REDEEMED;
+            case 700 -> PurchasedSharesStatusType.CHARGE_PAYMENT;
+            default -> PurchasedSharesStatusType.INVALID;
+        };
     }
 
     public Integer getValue() {

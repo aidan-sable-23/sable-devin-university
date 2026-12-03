@@ -36,33 +36,33 @@ public final class ClientEnumerations {
         EnumOptionData optionData = new EnumOptionData(ClientStatus.INVALID.getValue().longValue(), ClientStatus.INVALID.getCode(),
                 "Invalid");
         switch (status) {
-            case INVALID:
+            case INVALID -> {
                 optionData = new EnumOptionData(ClientStatus.INVALID.getValue().longValue(), ClientStatus.INVALID.getCode(), "Invalid");
-            break;
-            case PENDING:
+            }
+            case PENDING -> {
                 optionData = new EnumOptionData(ClientStatus.PENDING.getValue().longValue(), ClientStatus.PENDING.getCode(), "Pending");
-            break;
-            case ACTIVE:
+            }
+            case ACTIVE -> {
                 optionData = new EnumOptionData(ClientStatus.ACTIVE.getValue().longValue(), ClientStatus.ACTIVE.getCode(), "Active");
-            break;
-            case CLOSED:
+            }
+            case CLOSED -> {
                 optionData = new EnumOptionData(ClientStatus.CLOSED.getValue().longValue(), ClientStatus.CLOSED.getCode(), "Closed");
-            break;
-            case REJECTED:
+            }
+            case REJECTED -> {
                 optionData = new EnumOptionData(ClientStatus.REJECTED.getValue().longValue(), ClientStatus.REJECTED.getCode(), "Rejected");
-            break;
-            case WITHDRAWN:
+            }
+            case WITHDRAWN -> {
                 optionData = new EnumOptionData(ClientStatus.WITHDRAWN.getValue().longValue(), ClientStatus.WITHDRAWN.getCode(),
                         "Withdrawn");
-            break;
-            case TRANSFER_IN_PROGRESS:
+            }
+            case TRANSFER_IN_PROGRESS -> {
                 optionData = new EnumOptionData(ClientStatus.TRANSFER_IN_PROGRESS.getValue().longValue(),
                         ClientStatus.TRANSFER_IN_PROGRESS.getCode(), "Transfer in progress");
-            break;
-            case TRANSFER_ON_HOLD:
+            }
+            case TRANSFER_ON_HOLD -> {
                 optionData = new EnumOptionData(ClientStatus.TRANSFER_ON_HOLD.getValue().longValue(),
                         ClientStatus.TRANSFER_ON_HOLD.getCode(), "Transfer on hold");
-            break;
+            }
         }
 
         return optionData;

@@ -31,7 +31,7 @@ public interface GroupRepository extends JpaRepository<Group, Long>, JpaSpecific
 
     String RETRIEVE_SUBMITTED_ON_DATE = "select g.submittedOnDate from Group g where g.id = :groupId";
 
-    @Query(RETRIEVE_SUBMITTED_ON_DATE)
+    @Query(name = "Group.retrieveGroupTypeSubmitteOndDate")
     LocalDate retrieveGroupTypeSubmitteOndDate(@Param("groupId") Long groupId);
 
 }

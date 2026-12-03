@@ -71,66 +71,66 @@ public class BulkImportEventListener implements ApplicationListener<BulkImportEv
         final GlobalEntityType entityType = GlobalEntityType.fromInt(importDocument.getEntityType());
 
         switch (entityType) {
-            case OFFICES:
+            case OFFICES -> {
                 importHandler = this.applicationContext.getBean("officeImportHandler", ImportHandler.class);
-            break;
-            case CENTERS:
+            }
+            case CENTERS -> {
                 importHandler = this.applicationContext.getBean("centerImportHandler", ImportHandler.class);
-            break;
-            case CHART_OF_ACCOUNTS:
+            }
+            case CHART_OF_ACCOUNTS -> {
                 importHandler = this.applicationContext.getBean("chartOfAccountsImportHandler", ImportHandler.class);
-            break;
-            case CLIENTS_ENTTTY:
+            }
+            case CLIENTS_ENTTTY -> {
                 importHandler = this.applicationContext.getBean("clientEntityImportHandler", ImportHandler.class);
-            break;
-            case CLIENTS_PERSON:
+            }
+            case CLIENTS_PERSON -> {
                 importHandler = this.applicationContext.getBean("clientPersonImportHandler", ImportHandler.class);
-            break;
-            case FIXED_DEPOSIT_ACCOUNTS:
+            }
+            case FIXED_DEPOSIT_ACCOUNTS -> {
                 importHandler = this.applicationContext.getBean("fixedDepositImportHandler", ImportHandler.class);
-            break;
-            case FIXED_DEPOSIT_TRANSACTIONS:
+            }
+            case FIXED_DEPOSIT_TRANSACTIONS -> {
                 importHandler = this.applicationContext.getBean("fixedDepositTransactionImportHandler", ImportHandler.class);
-            break;
-            case GROUPS:
+            }
+            case GROUPS -> {
                 importHandler = this.applicationContext.getBean("groupImportHandler", ImportHandler.class);
-            break;
-            case GUARANTORS:
+            }
+            case GUARANTORS -> {
                 importHandler = this.applicationContext.getBean("guarantorImportHandler", ImportHandler.class);
-            break;
-            case GL_JOURNAL_ENTRIES:
+            }
+            case GL_JOURNAL_ENTRIES -> {
                 importHandler = this.applicationContext.getBean("journalEntriesImportHandler", ImportHandler.class);
-            break;
-            case LOANS:
+            }
+            case LOANS -> {
                 importHandler = this.applicationContext.getBean("loanImportHandler", ImportHandler.class);
-            break;
-            case LOAN_TRANSACTIONS:
+            }
+            case LOAN_TRANSACTIONS -> {
                 importHandler = this.applicationContext.getBean("loanRepaymentImportHandler", ImportHandler.class);
-            break;
-            case RECURRING_DEPOSIT_ACCOUNTS:
+            }
+            case RECURRING_DEPOSIT_ACCOUNTS -> {
                 importHandler = this.applicationContext.getBean("recurringDepositImportHandler", ImportHandler.class);
-            break;
-            case RECURRING_DEPOSIT_ACCOUNTS_TRANSACTIONS:
+            }
+            case RECURRING_DEPOSIT_ACCOUNTS_TRANSACTIONS -> {
                 importHandler = this.applicationContext.getBean("recurringDepositTransactionImportHandler", ImportHandler.class);
-            break;
-            case SAVINGS_ACCOUNT:
+            }
+            case SAVINGS_ACCOUNT -> {
                 importHandler = this.applicationContext.getBean("savingsImportHandler", ImportHandler.class);
-            break;
-            case SAVINGS_TRANSACTIONS:
+            }
+            case SAVINGS_TRANSACTIONS -> {
                 importHandler = this.applicationContext.getBean("savingsTransactionImportHandler", ImportHandler.class);
-            break;
-            case SHARE_ACCOUNTS:
+            }
+            case SHARE_ACCOUNTS -> {
                 importHandler = this.applicationContext.getBean("sharedAccountImportHandler", ImportHandler.class);
-            break;
-            case STAFF:
+            }
+            case STAFF -> {
                 importHandler = this.applicationContext.getBean("staffImportHandler", ImportHandler.class);
-            break;
-            case USERS:
+            }
+            case USERS -> {
                 importHandler = this.applicationContext.getBean("userImportHandler", ImportHandler.class);
-            break;
-            default:
+            }
+            default -> {
                 throw new GeneralPlatformDomainRuleException("error.msg.unable.to.find.resource", "Unable to find requested resource");
-
+            }
         }
 
         final Workbook workbook = event.getWorkbook();

@@ -19,18 +19,24 @@
 
 package org.apache.fineract.infrastructure.core.config;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
 
 @Configuration
 public class SecurityValidationConfig {
 
-    @Value("${fineract.security.basicauth.enabled}")
-    private Boolean basicAuthEnabled;
+    private final Boolean basicAuthEnabled;
 
-    @Value("${fineract.security.oauth.enabled}")
-    private Boolean oauthEnabled;
+    private final Boolean oauthEnabled;
+
+    @Autowired
+    public SecurityValidationConfig(@Value("${fineract.security.basicauth.enabled}") final Boolean basicAuthEnabled,
+            @Value("${fineract.security.oauth.enabled}") final Boolean oauthEnabled) {
+        this.basicAuthEnabled = basicAuthEnabled;
+        this.oauthEnabled = oauthEnabled;
+    }
 
     @PostConstruct
     public void validate() {

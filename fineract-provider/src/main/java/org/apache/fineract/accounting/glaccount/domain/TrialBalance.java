@@ -19,12 +19,12 @@
 
 package org.apache.fineract.accounting.glaccount.domain;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Objects;
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.Table;
 import org.apache.fineract.infrastructure.core.domain.AbstractPersistableCustom;
 
 @Entity
@@ -91,13 +91,12 @@ public class TrialBalance extends AbstractPersistableCustom {
 
     @Override
     public boolean equals(Object obj) {
-        if (!(obj instanceof TrialBalance)) {
+        if (!(obj instanceof TrialBalance other)) {
             return false;
         }
-        TrialBalance other = (TrialBalance) obj;
-        return Objects.equals(other.officeId, officeId) && Objects.equals(other.glAccountId, glAccountId)
-                && Objects.equals(other.amount, amount) && other.entryDate.compareTo(entryDate) == 0 ? Boolean.TRUE
-                        : Boolean.FALSE && other.transactionDate.compareTo(transactionDate) == 0 ? Boolean.TRUE
+        return (Objects.equals(other.officeId, officeId) && Objects.equals(other.glAccountId, glAccountId)
+                && Objects.equals(other.amount, amount) && other.entryDate.compareTo(entryDate) == 0) ? Boolean.TRUE
+                        : (Boolean.FALSE && other.transactionDate.compareTo(transactionDate) == 0) ? Boolean.TRUE
                                 : Boolean.FALSE && Objects.equals(other.closingBalance, closingBalance);
     }
 

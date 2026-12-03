@@ -539,9 +539,9 @@ public class SmsCampaignWritePlatformServiceJpaImpl implements SmsCampaignWriteP
                 Map.Entry<String, Object> map = it.next();
                 String key = map.getKey();
                 Object ob = map.getValue();
-                if (ob instanceof ArrayList && ((ArrayList) ob).size() == 3) {
-                    String changeArrayDateToStringDate = ((ArrayList) ob).get(2).toString() + "-" + ((ArrayList) ob).get(1).toString() + "-"
-                            + ((ArrayList) ob).get(0).toString();
+                if (ob instanceof ArrayList list && list.size() == 3) {
+                    String changeArrayDateToStringDate = list.get(2).toString() + "-" + list.get(1).toString() + "-"
+                            + list.get(0).toString();
                     entry.put(key, changeArrayDateToStringDate);
                 }
             }

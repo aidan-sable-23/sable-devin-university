@@ -49,12 +49,8 @@ public enum RecurringDepositType {
         RecurringDepositType rdType = RecurringDepositType.INVALID;
         if (type != null) {
             switch (type) {
-                case 1:
-                    rdType = RecurringDepositType.VOLUNTARY;
-                break;
-                case 2:
-                    rdType = RecurringDepositType.MANDATORY;
-                break;
+                case 1 -> rdType = RecurringDepositType.VOLUNTARY;
+                case 2 -> rdType = RecurringDepositType.MANDATORY;
             }
         }
         return rdType;

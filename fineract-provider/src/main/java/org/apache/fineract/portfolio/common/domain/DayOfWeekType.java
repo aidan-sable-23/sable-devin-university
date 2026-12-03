@@ -48,29 +48,15 @@ public enum DayOfWeekType {
         DayOfWeekType weekDayType = INVALID;
         if (dayOfWeek != null) {
             switch (dayOfWeek) {
-                case 1:
-                    weekDayType = MONDAY;
-                break;
-                case 2:
-                    weekDayType = TUESDAY;
-                break;
-                case 3:
-                    weekDayType = WEDNESDAY;
-                break;
-                case 4:
-                    weekDayType = THURSDAY;
-                break;
-                case 5:
-                    weekDayType = FRIDAY;
-                break;
-                case 6:
-                    weekDayType = SATURDAY;
-                break;
-                case 7:
-                    weekDayType = SUNDAY;
-                break;
-                default:
-                break;
+                case 1 -> weekDayType = MONDAY;
+                case 2 -> weekDayType = TUESDAY;
+                case 3 -> weekDayType = WEDNESDAY;
+                case 4 -> weekDayType = THURSDAY;
+                case 5 -> weekDayType = FRIDAY;
+                case 6 -> weekDayType = SATURDAY;
+                case 7 -> weekDayType = SUNDAY;
+                default -> {
+                }
             }
         }
         return weekDayType;

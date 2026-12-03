@@ -52,18 +52,10 @@ public enum SharePeriodFrequencyType {
         SharePeriodFrequencyType repaymentFrequencyType = SharePeriodFrequencyType.INVALID;
         if (type != null) {
             switch (type) {
-                case 0:
-                    repaymentFrequencyType = SharePeriodFrequencyType.DAYS;
-                break;
-                case 1:
-                    repaymentFrequencyType = SharePeriodFrequencyType.WEEKS;
-                break;
-                case 2:
-                    repaymentFrequencyType = SharePeriodFrequencyType.MONTHS;
-                break;
-                case 3:
-                    repaymentFrequencyType = SharePeriodFrequencyType.YEARS;
-                break;
+                case 0 -> repaymentFrequencyType = SharePeriodFrequencyType.DAYS;
+                case 1 -> repaymentFrequencyType = SharePeriodFrequencyType.WEEKS;
+                case 2 -> repaymentFrequencyType = SharePeriodFrequencyType.MONTHS;
+                case 3 -> repaymentFrequencyType = SharePeriodFrequencyType.YEARS;
             }
         }
         return repaymentFrequencyType;

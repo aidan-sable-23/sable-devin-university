@@ -26,14 +26,15 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 public class CommandHandlerExceptionStepDefinitions implements En {
 
-    @Autowired
-    private CommandHandlerProvider commandHandlerProvider;
+    private final CommandHandlerProvider commandHandlerProvider;
 
     private String entity;
 
     private String action;
 
-    public CommandHandlerExceptionStepDefinitions() {
+    @Autowired
+    public CommandHandlerExceptionStepDefinitions(final CommandHandlerProvider commandHandlerProvider) {
+        this.commandHandlerProvider = commandHandlerProvider;
         Given("/^A missing command handler for entity (.*) and action (.*)$/", (String entity, String action) -> {
             this.entity = entity;
             this.action = action;

@@ -51,8 +51,12 @@ public class XBRLBuilder {
     private Integer instantScenarioCounter = 1;
     private Integer durationScenarioCounter = 1;
 
+    private final NamespaceReadPlatformService readNamespaceService;
+
     @Autowired
-    private NamespaceReadPlatformService readNamespaceService;
+    public XBRLBuilder(final NamespaceReadPlatformService readNamespaceService) {
+        this.readNamespaceService = readNamespaceService;
+    }
 
     public String build(final XBRLData xbrlData) {
         return this.build(xbrlData.getResultMap(), xbrlData.getStartDate(), xbrlData.getEndDate(), xbrlData.getCurrency());

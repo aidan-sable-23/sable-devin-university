@@ -505,10 +505,9 @@ public final class SavingsProductData implements Serializable {
 
     @Override
     public boolean equals(final Object obj) {
-        if (!(obj instanceof SavingsProductData)) {
+        if (!(obj instanceof SavingsProductData productData)) {
             return false;
         }
-        final SavingsProductData productData = (SavingsProductData) obj;
         return productData.id.compareTo(this.id) == 0;
     }
 

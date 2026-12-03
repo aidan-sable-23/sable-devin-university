@@ -64,21 +64,11 @@ public enum SavingsPostingInterestPeriodType {
         SavingsPostingInterestPeriodType repaymentFrequencyType = SavingsPostingInterestPeriodType.INVALID;
         if (type != null) {
             switch (type) {
-                case 1:
-                    repaymentFrequencyType = SavingsPostingInterestPeriodType.DAILY;
-                break;
-                case 4:
-                    repaymentFrequencyType = SavingsPostingInterestPeriodType.MONTHLY;
-                break;
-                case 5:
-                    repaymentFrequencyType = SavingsPostingInterestPeriodType.QUATERLY;
-                break;
-                case 6:
-                    repaymentFrequencyType = SavingsPostingInterestPeriodType.BIANNUAL;
-                break;
-                case 7:
-                    repaymentFrequencyType = SavingsPostingInterestPeriodType.ANNUAL;
-                break;
+                case 1 -> repaymentFrequencyType = SavingsPostingInterestPeriodType.DAILY;
+                case 4 -> repaymentFrequencyType = SavingsPostingInterestPeriodType.MONTHLY;
+                case 5 -> repaymentFrequencyType = SavingsPostingInterestPeriodType.QUATERLY;
+                case 6 -> repaymentFrequencyType = SavingsPostingInterestPeriodType.BIANNUAL;
+                case 7 -> repaymentFrequencyType = SavingsPostingInterestPeriodType.ANNUAL;
             }
         }
         return repaymentFrequencyType;

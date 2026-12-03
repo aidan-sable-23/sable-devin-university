@@ -56,6 +56,8 @@ task buildJavaSdk(type: org.openapitools.generator.gradle.plugin.tasks.GenerateT
         useRxJava2: 'false',
         library: 'retrofit2',
         hideGenerationTimestamp: 'true',
+        useJakartaEe: 'true',
+        openApiNullable: 'false',
     ]
     generateModelTests = false
     generateApiTests = false
@@ -114,7 +116,7 @@ task buildAsciidoc(type: org.openapitools.generator.gradle.plugin.tasks.Generate
 compileJava.dependsOn(buildJavaSdk, buildTypescriptAngularSdk, buildAsciidoc, licenseFormatMain, spotlessMiscApply)
 
 java {
-    // keep this at Java 8, not 17; see https://issues.apache.org/jira/browse/FINERACT-1214
+    // keep this at Java 8, not 21; see https://issues.apache.org/jira/browse/FINERACT-1214
     sourceCompatibility = JavaVersion.VERSION_1_8
     targetCompatibility = JavaVersion.VERSION_1_8
 }
@@ -141,4 +143,10 @@ sourceSets.main.java.srcDir new File(buildDir, "generated/java/src/main/java")
 
 // NOTE: Gradle suggested these dependencies
 licenseFormatMain.dependsOn buildJavaSdk
-licenseMain.dependsOn buildJavaSdk
+// the generated sources only get their license header from licenseFormatMain, so the check has to run after it
+licenseMain.dependsOn buildJavaSdk, licenseFormatMain
+
+// fineract-doc depends on both clean and buildAsciidoc of this project; without an ordering clean can wipe the generated output
+tasks.matching { it.name != 'clean' }.configureEach {
+    mustRunAfter tasks.named('clean')
+}

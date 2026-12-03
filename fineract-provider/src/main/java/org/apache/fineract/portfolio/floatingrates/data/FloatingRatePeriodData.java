@@ -111,10 +111,9 @@ public class FloatingRatePeriodData implements Comparable<FloatingRatePeriodData
         if (obj == this) {
             return true;
         }
-        if (!(obj instanceof FloatingRatePeriodData)) {
+        if (!(obj instanceof FloatingRatePeriodData rhs)) {
             return false;
         }
-        final FloatingRatePeriodData rhs = (FloatingRatePeriodData) obj;
         return new EqualsBuilder() //
                 .append(this.id, rhs.id) //
                 .append(this.fromDate, rhs.fromDate) //

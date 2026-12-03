@@ -18,16 +18,16 @@
  */
 package org.apache.fineract.infrastructure.security.filter;
 
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.ServletRequest;
+import jakarta.servlet.ServletResponse;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
-import javax.servlet.FilterChain;
-import javax.servlet.ServletException;
-import javax.servlet.ServletRequest;
-import javax.servlet.ServletResponse;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
 import org.apache.fineract.infrastructure.security.constants.TwoFactorConstants;
 import org.apache.fineract.infrastructure.security.data.FineractJwtAuthenticationToken;
 import org.apache.fineract.infrastructure.security.domain.TFAccessToken;
@@ -80,8 +80,7 @@ public class TwoFactorAuthenticationFilter extends GenericFilterBean {
         }
 
         // Process two-factor only when user is authenticated
-        if (authentication != null && authentication.isAuthenticated() && authentication.getPrincipal() instanceof AppUser) {
-            AppUser user = (AppUser) authentication.getPrincipal();
+        if (authentication != null && authentication.isAuthenticated() && authentication.getPrincipal() instanceof AppUser user) {
 
             if (user == null) {
                 return;
@@ -121,8 +120,7 @@ public class TwoFactorAuthenticationFilter extends GenericFilterBean {
             UsernamePasswordAuthenticationToken updatedAuthentication = new UsernamePasswordAuthenticationToken(
                     currentAuthentication.getPrincipal(), currentAuthentication.getCredentials(), updatedAuthorities);
             return updatedAuthentication;
-        } else if (currentAuthentication instanceof FineractJwtAuthenticationToken) {
-            FineractJwtAuthenticationToken fineractJwtAuthenticationToken = (FineractJwtAuthenticationToken) currentAuthentication;
+        } else if (currentAuthentication instanceof FineractJwtAuthenticationToken fineractJwtAuthenticationToken) {
             FineractJwtAuthenticationToken updatedAuthentication = new FineractJwtAuthenticationToken(
                     fineractJwtAuthenticationToken.getToken(), (Collection<GrantedAuthority>) updatedAuthorities,
                     (UserDetails) currentAuthentication.getPrincipal());

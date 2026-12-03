@@ -57,11 +57,10 @@ public class LoanScheduleHistoryReadPlatformServiceImpl implements LoanScheduleH
         this.jdbcTemplate = jdbcTemplate;
     }
 
-    @SuppressWarnings("deprecation")
     @Override
     public Integer fetchCurrentVersionNumber(Long loanId) {
         final String sql = "select MAX(lrs.version) from m_loan_repayment_schedule_history lrs where lrs.loan_id = ?";
-        Integer max = this.jdbcTemplate.queryForObject(sql, new Object[] { loanId }, Integer.class);
+        Integer max = this.jdbcTemplate.queryForObject(sql, Integer.class, loanId);
         return ObjectUtils.defaultIfNull(max, 0);
     }
 

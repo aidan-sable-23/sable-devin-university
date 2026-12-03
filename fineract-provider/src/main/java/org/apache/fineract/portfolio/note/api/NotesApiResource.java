@@ -27,21 +27,21 @@ import io.swagger.v3.oas.annotations.parameters.RequestBody;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.DELETE;
+import jakarta.ws.rs.GET;
+import jakarta.ws.rs.POST;
+import jakarta.ws.rs.PUT;
+import jakarta.ws.rs.Path;
+import jakarta.ws.rs.PathParam;
+import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.core.Context;
+import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.UriInfo;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.Set;
-import javax.ws.rs.Consumes;
-import javax.ws.rs.DELETE;
-import javax.ws.rs.GET;
-import javax.ws.rs.POST;
-import javax.ws.rs.PUT;
-import javax.ws.rs.Path;
-import javax.ws.rs.PathParam;
-import javax.ws.rs.Produces;
-import javax.ws.rs.core.Context;
-import javax.ws.rs.core.MediaType;
-import javax.ws.rs.core.UriInfo;
 import org.apache.fineract.commands.domain.CommandWrapper;
 import org.apache.fineract.commands.service.CommandWrapperBuilder;
 import org.apache.fineract.commands.service.PortfolioCommandSourceWritePlatformService;
@@ -233,33 +233,32 @@ public class NotesApiResource {
         CommandWrapperBuilder resourceDetails = new CommandWrapperBuilder();
         String resourceNameForPermissions = "INVALIDNOTE";
         switch (type) {
-            case CLIENT:
+            case CLIENT -> {
                 resourceNameForPermissions = "CLIENTNOTE";
                 resourceDetails.withClientId(resourceId);
-            break;
-            case LOAN:
+            }
+            case LOAN -> {
                 resourceNameForPermissions = "LOANNOTE";
                 resourceDetails.withLoanId(resourceId);
-            break;
-            case LOAN_TRANSACTION:
+            }
+            case LOAN_TRANSACTION -> {
                 resourceNameForPermissions = "LOANTRANSACTIONNOTE";
                 // updating loanId, to distinguish saving transaction note and
                 // loan transaction note as we are using subEntityId for both.
                 resourceDetails.withLoanId(resourceId);
                 resourceDetails.withSubEntityId(resourceId);
-            break;
-            case SAVING_ACCOUNT:
+            }
+            case SAVING_ACCOUNT -> {
                 resourceNameForPermissions = "SAVINGNOTE";
                 resourceDetails.withSavingsId(resourceId);
-            break;
-            case GROUP:
+            }
+            case GROUP -> {
                 resourceNameForPermissions = "GROUPNOTE";
                 resourceDetails.withGroupId(resourceId);
-            break;
-            default:
+            }
+            default -> {
                 resourceNameForPermissions = "INVALIDNOTE";
-            break;
-
+            }
         }
 
         return resourceDetails.withEntityName(resourceNameForPermissions).build();

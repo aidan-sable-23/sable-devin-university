@@ -21,20 +21,20 @@ package org.apache.fineract.template.domain;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderBy;
+import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
-import javax.persistence.CascadeType;
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.Enumerated;
-import javax.persistence.FetchType;
-import javax.persistence.JoinColumn;
-import javax.persistence.JoinTable;
-import javax.persistence.OneToMany;
-import javax.persistence.OrderBy;
-import javax.persistence.Table;
-import javax.persistence.UniqueConstraint;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.fineract.infrastructure.core.api.JsonCommand;
 import org.apache.fineract.infrastructure.core.domain.AbstractPersistableCustom;
@@ -80,15 +80,11 @@ public class Template extends AbstractPersistableCustom {
         final String text = command.stringValueOfParameterNamed("text");
         final TemplateEntity entity = TemplateEntity.values()[command.integerValueSansLocaleOfParameterNamed("entity")];
         final int templateTypeId = command.integerValueSansLocaleOfParameterNamed("type");
-        TemplateType type = null;
-        switch (templateTypeId) {
-            case 0:
-                type = TemplateType.DOCUMENT;
-            break;
-            case 2:
-                type = TemplateType.SMS;
-            break;
-        }
+        TemplateType type = switch (templateTypeId) {
+            case 0 -> TemplateType.DOCUMENT;
+            case 2 -> TemplateType.SMS;
+            default -> null;
+        };
 
         final JsonArray array = command.arrayOfParameterNamed("mappers");
 

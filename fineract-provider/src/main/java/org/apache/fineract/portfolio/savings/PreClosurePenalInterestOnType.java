@@ -49,12 +49,8 @@ public enum PreClosurePenalInterestOnType {
         PreClosurePenalInterestOnType penalInterestType = PreClosurePenalInterestOnType.INVALID;
         if (type != null) {
             switch (type) {
-                case 1:
-                    penalInterestType = PreClosurePenalInterestOnType.WHOLE_TERM;
-                break;
-                case 2:
-                    penalInterestType = PreClosurePenalInterestOnType.TILL_PREMATURE_WITHDRAWAL;
-                break;
+                case 1 -> penalInterestType = PreClosurePenalInterestOnType.WHOLE_TERM;
+                case 2 -> penalInterestType = PreClosurePenalInterestOnType.TILL_PREMATURE_WITHDRAWAL;
             }
         }
         return penalInterestType;

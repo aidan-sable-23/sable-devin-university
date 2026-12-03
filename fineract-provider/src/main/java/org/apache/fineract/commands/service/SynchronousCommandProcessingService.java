@@ -209,8 +209,7 @@ public class SynchronousCommandProcessingService implements CommandProcessingSer
     private void publishErrorEvent(CommandWrapper wrapper, JsonCommand command, Throwable t) {
 
         ErrorInfo ex;
-        if (t instanceof RuntimeException) {
-            final RuntimeException e = (RuntimeException) t;
+        if (t instanceof RuntimeException e) {
             ex = ErrorHandler.handler(e);
         } else {
             ex = new ErrorInfo(500, 9999, "{\"Exception\": " + t.toString() + "}");
@@ -241,16 +240,14 @@ public class SynchronousCommandProcessingService implements CommandProcessingSer
                 reqmap.put("createdByFullName", context.authenticatedUser().getDisplayName());
 
                 reqmap.put("request", myMap);
-                if (result instanceof CommandProcessingResult) {
-                    CommandProcessingResult resultCopy = CommandProcessingResult
-                            .fromCommandProcessingResult((CommandProcessingResult) result);
+                if (result instanceof CommandProcessingResult processingResult) {
+                    CommandProcessingResult resultCopy = CommandProcessingResult.fromCommandProcessingResult(processingResult);
 
                     reqmap.put("officeId", resultCopy.getOfficeId());
                     reqmap.put("clientId", resultCopy.getClientId());
                     resultCopy.setOfficeId(null);
                     reqmap.put("response", resultCopy);
-                } else if (result instanceof ErrorInfo) {
-                    ErrorInfo ex = (ErrorInfo) result;
+                } else if (result instanceof ErrorInfo ex) {
                     reqmap.put("status", "Exception");
 
                     Map<String, Object> errorMap = gson.fromJson(ex.getMessage(), type);

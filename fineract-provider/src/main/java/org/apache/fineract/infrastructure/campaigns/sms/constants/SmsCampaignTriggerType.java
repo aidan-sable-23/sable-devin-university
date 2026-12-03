@@ -42,19 +42,12 @@ public enum SmsCampaignTriggerType {
     }
 
     public static SmsCampaignTriggerType fromInt(final Integer typeValue) {
-        SmsCampaignTriggerType type = null;
-        switch (typeValue) {
-            case 1:
-                type = DIRECT;
-            break;
-            case 2:
-                type = SCHEDULE;
-            break;
-            case 3:
-                type = TRIGGERED;
-            break;
-        }
-        return type;
+        return switch (typeValue) {
+            case 1 -> DIRECT;
+            case 2 -> SCHEDULE;
+            case 3 -> TRIGGERED;
+            default -> null;
+        };
     }
 
     public static EnumOptionData triggerType(final Integer triggerTypeId) {
@@ -65,22 +58,22 @@ public enum SmsCampaignTriggerType {
         EnumOptionData optionData = new EnumOptionData(SmsCampaignTriggerType.INVALID.getValue().longValue(),
                 SmsCampaignTriggerType.INVALID.getCode(), "Invalid");
         switch (triggerType) {
-            case INVALID:
+            case INVALID -> {
                 optionData = new EnumOptionData(SmsCampaignTriggerType.INVALID.getValue().longValue(),
                         SmsCampaignTriggerType.INVALID.getCode(), "Invalid");
-            break;
-            case DIRECT:
+            }
+            case DIRECT -> {
                 optionData = new EnumOptionData(SmsCampaignTriggerType.DIRECT.getValue().longValue(),
                         SmsCampaignTriggerType.DIRECT.getCode(), "Direct");
-            break;
-            case SCHEDULE:
+            }
+            case SCHEDULE -> {
                 optionData = new EnumOptionData(SmsCampaignTriggerType.SCHEDULE.getValue().longValue(),
                         SmsCampaignTriggerType.SCHEDULE.getCode(), "Schedule");
-            break;
-            case TRIGGERED:
+            }
+            case TRIGGERED -> {
                 optionData = new EnumOptionData(SmsCampaignTriggerType.TRIGGERED.getValue().longValue(),
                         SmsCampaignTriggerType.TRIGGERED.getCode(), "Triggered");
-            break;
+            }
         }
         return optionData;
     }

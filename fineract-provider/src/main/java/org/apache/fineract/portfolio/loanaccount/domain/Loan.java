@@ -23,6 +23,22 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Embedded;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.NamedQuery;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OneToOne;
+import jakarta.persistence.OrderBy;
+import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
+import jakarta.persistence.UniqueConstraint;
+import jakarta.persistence.Version;
 import java.math.BigDecimal;
 import java.math.MathContext;
 import java.math.RoundingMode;
@@ -45,21 +61,6 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
-import javax.persistence.CascadeType;
-import javax.persistence.Column;
-import javax.persistence.Embedded;
-import javax.persistence.Entity;
-import javax.persistence.FetchType;
-import javax.persistence.JoinColumn;
-import javax.persistence.JoinTable;
-import javax.persistence.ManyToOne;
-import javax.persistence.OneToMany;
-import javax.persistence.OneToOne;
-import javax.persistence.OrderBy;
-import javax.persistence.Table;
-import javax.persistence.Transient;
-import javax.persistence.UniqueConstraint;
-import javax.persistence.Version;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.fineract.infrastructure.codes.domain.CodeValue;
 import org.apache.fineract.infrastructure.core.api.JsonCommand;
@@ -148,6 +149,17 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 
 @Entity
+// Named queries are parsed by EclipseLink; Spring Data's JPQL parser rejects "group" as a path element in @Query.
+@NamedQuery(name = "Loan.getGroupLoansDisbursedAfter", query = LoanRepository.FIND_GROUP_LOANS_DISBURSED_AFTER)
+@NamedQuery(name = "Loan.getMaxGroupLoanCounter", query = LoanRepository.FIND_MAX_GROUP_LOAN_COUNTER_QUERY)
+@NamedQuery(name = "Loan.getMaxGroupLoanProductCounter", query = LoanRepository.FIND_MAX_GROUP_LOAN_PRODUCT_COUNTER_QUERY)
+@NamedQuery(name = "Loan.getGroupLoansToUpdateLoanCounter", query = LoanRepository.FIND_GROUP_LOANS_TO_UPDATE)
+@NamedQuery(name = "Loan.getGroupLoansToUpdateLoanProductCounter", query = LoanRepository.FIND_GROUP_LOANS_TO_UPDATE_LOANPRODUCT_COUNTER)
+@NamedQuery(name = "Loan.findByClientIdAndGroupId", query = "select loan from Loan loan where loan.client.id = :clientId and loan.group.id = :groupId")
+@NamedQuery(name = "Loan.findByClientIdAndGroupIdAndLoanStatus", query = "select loan from Loan loan where loan.client.id = :clientId and loan.group.id = :groupId and loan.loanStatus IN :loanStatuses")
+@NamedQuery(name = "Loan.findByGroupId", query = "select loan from Loan loan where loan.group.id = :groupId and loan.client.id is null")
+@NamedQuery(name = "Loan.findByGroupOfficeIdsAndLoanStatus", query = "select loan from Loan loan where loan.group.office.id IN :officeIds and loan.loanStatus IN :loanStatuses")
+@NamedQuery(name = "Loan.findActiveLoansLoanProductIdsByGroup", query = LoanRepository.FIND_ACTIVE_LOANS_PRODUCT_IDS_BY_GROUP)
 @Component
 @Table(name = "m_loan", uniqueConstraints = { @UniqueConstraint(columnNames = { "account_no" }, name = "loan_account_no_UNIQUE"),
         @UniqueConstraint(columnNames = { "external_id" }, name = "loan_externalid_UNIQUE") })
@@ -893,29 +905,25 @@ public class Loan extends AbstractAuditableWithUTCDateTimeCustom {
             return loanCharge.getAmountPercentageAppliedTo();
         }
         switch (loanCharge.getChargeCalculation()) {
-            case PERCENT_OF_AMOUNT:
-                amount = getDerivedAmountForCharge(loanCharge);
-            break;
-            case PERCENT_OF_AMOUNT_AND_INTEREST:
+            case PERCENT_OF_AMOUNT -> amount = getDerivedAmountForCharge(loanCharge);
+            case PERCENT_OF_AMOUNT_AND_INTEREST -> {
                 final BigDecimal totalInterestCharged = getTotalInterest();
                 if (isMultiDisburmentLoan() && loanCharge.isDisbursementCharge()) {
                     amount = getTotalAllTrancheDisbursementAmount().getAmount().add(totalInterestCharged);
                 } else {
                     amount = getPrincpal().getAmount().add(totalInterestCharged);
                 }
-            break;
-            case PERCENT_OF_INTEREST:
-                amount = getTotalInterest();
-            break;
-            case PERCENT_OF_DISBURSEMENT_AMOUNT:
+            }
+            case PERCENT_OF_INTEREST -> amount = getTotalInterest();
+            case PERCENT_OF_DISBURSEMENT_AMOUNT -> {
                 if (loanCharge.getTrancheDisbursementCharge() != null) {
                     amount = loanCharge.getTrancheDisbursementCharge().getloanDisbursementDetails().principal();
                 } else {
                     amount = getPrincpal().getAmount();
                 }
-            break;
-            default:
-            break;
+            }
+            default -> {
+            }
         }
         return amount;
     }
@@ -965,17 +973,12 @@ public class Loan extends AbstractAuditableWithUTCDateTimeCustom {
         Money amount = Money.zero(getCurrency());
         Money percentOf = Money.zero(getCurrency());
         switch (calculationType) {
-            case PERCENT_OF_AMOUNT:
-                percentOf = installment.getPrincipal(getCurrency());
-            break;
-            case PERCENT_OF_AMOUNT_AND_INTEREST:
+            case PERCENT_OF_AMOUNT -> percentOf = installment.getPrincipal(getCurrency());
+            case PERCENT_OF_AMOUNT_AND_INTEREST ->
                 percentOf = installment.getPrincipal(getCurrency()).plus(installment.getInterestCharged(getCurrency()));
-            break;
-            case PERCENT_OF_INTEREST:
-                percentOf = installment.getInterestCharged(getCurrency());
-            break;
-            default:
-            break;
+            case PERCENT_OF_INTEREST -> percentOf = installment.getInterestCharged(getCurrency());
+            default -> {
+            }
         }
         amount = amount.plus(LoanCharge.percentageOf(percentOf.getAmount(), percentage));
         return amount;
@@ -1752,17 +1755,12 @@ public class Loan extends AbstractAuditableWithUTCDateTimeCustom {
             ChargeCalculationType calculationType) {
         Money amount = Money.zero(getCurrency());
         switch (calculationType) {
-            case PERCENT_OF_AMOUNT:
-                amount = installment.getPrincipalOutstanding(getCurrency());
-            break;
-            case PERCENT_OF_AMOUNT_AND_INTEREST:
+            case PERCENT_OF_AMOUNT -> amount = installment.getPrincipalOutstanding(getCurrency());
+            case PERCENT_OF_AMOUNT_AND_INTEREST ->
                 amount = installment.getPrincipalOutstanding(getCurrency()).plus(installment.getInterestOutstanding(getCurrency()));
-            break;
-            case PERCENT_OF_INTEREST:
-                amount = installment.getInterestOutstanding(getCurrency());
-            break;
-            default:
-            break;
+            case PERCENT_OF_INTEREST -> amount = installment.getInterestOutstanding(getCurrency());
+            default -> {
+            }
         }
         return amount;
     }
@@ -2652,7 +2650,7 @@ public class Loan extends AbstractAuditableWithUTCDateTimeCustom {
         LocalDate date = null;
         for (LoanDisbursementDetails disbursementDetail : this.disbursementDetails) {
             if (disbursementDetail.actualDisbursementDate() == null) {
-                if (date == null || disbursementDetail.expectedDisbursementDate().compareTo(date) == 0 ? Boolean.TRUE : Boolean.FALSE) {
+                if ((date == null || disbursementDetail.expectedDisbursementDate().compareTo(date) == 0) ? Boolean.TRUE : Boolean.FALSE) {
                     disbursementDetails.add(disbursementDetail);
                     date = disbursementDetail.expectedDisbursementDate();
                 } else if (disbursementDetail.expectedDisbursementDate().isBefore(date)) {
@@ -2671,8 +2669,8 @@ public class Loan extends AbstractAuditableWithUTCDateTimeCustom {
         if (date != null) {
             for (LoanDisbursementDetails disbursementDetail : this.disbursementDetails) {
                 if (disbursementDetail.actualDisbursementDate() != null) {
-                    if (disbursementDetail.actualDisbursementDate().isAfter(date)
-                            || disbursementDetail.actualDisbursementDate().compareTo(date) == 0 ? Boolean.TRUE : Boolean.FALSE) {
+                    if ((disbursementDetail.actualDisbursementDate().isAfter(date)
+                            || disbursementDetail.actualDisbursementDate().compareTo(date) == 0) ? Boolean.TRUE : Boolean.FALSE) {
                         date = disbursementDetail.actualDisbursementDate();
                         details = disbursementDetail;
                     }
@@ -2871,10 +2869,10 @@ public class Loan extends AbstractAuditableWithUTCDateTimeCustom {
                     getApprovedOnDate());
         }
 
-        if (getExpectedFirstRepaymentOnDate() != null
+        if ((getExpectedFirstRepaymentOnDate() != null
                 && (disbursedOn.isAfter(this.fetchRepaymentScheduleInstallment(1).getDueDate())
                         || disbursedOn.isAfter(getExpectedFirstRepaymentOnDate()))
-                && disbursedOn.compareTo(this.actualDisbursementDate) == 0 ? Boolean.TRUE : Boolean.FALSE) {
+                && disbursedOn.compareTo(this.actualDisbursementDate) == 0) ? Boolean.TRUE : Boolean.FALSE) {
             final String errorMessage = "submittedOnDate cannot be after the loans  expectedFirstRepaymentOnDate: "
                     + getExpectedFirstRepaymentOnDate().toString();
             throw new InvalidLoanStateTransitionException("disbursal", "cannot.be.after.expected.first.repayment.date", errorMessage,
@@ -4106,7 +4104,7 @@ public class Loan extends AbstractAuditableWithUTCDateTimeCustom {
         boolean isRegenerationRequired = false;
         if (this.loanProduct.isMultiDisburseLoan()) {
             LoanDisbursementDetails details = fetchLastDisburseDetail();
-            if (details != null && details.expectedDisbursementDate().compareTo(details.actualDisbursementDate()) == 0 ? Boolean.FALSE
+            if ((details != null && details.expectedDisbursementDate().compareTo(details.actualDisbursementDate()) == 0) ? Boolean.FALSE
                     : Boolean.TRUE) {
                 isRegenerationRequired = true;
             }
@@ -4596,22 +4594,14 @@ public class Loan extends AbstractAuditableWithUTCDateTimeCustom {
         LocalDate dueRepaymentPeriodDate = startDate;
         final Integer repaidEvery = 2 * loanRepaymentInterval;
         switch (periodFrequencyType) {
-            case DAYS:
-                dueRepaymentPeriodDate = startDate.plusDays(repaidEvery);
-            break;
-            case WEEKS:
-                dueRepaymentPeriodDate = startDate.plusWeeks(repaidEvery);
-            break;
-            case MONTHS:
-                dueRepaymentPeriodDate = startDate.plusMonths(repaidEvery);
-            break;
-            case YEARS:
-                dueRepaymentPeriodDate = startDate.plusYears(repaidEvery);
-            break;
-            case INVALID:
-            break;
-            case WHOLE_TERM:
-            break;
+            case DAYS -> dueRepaymentPeriodDate = startDate.plusDays(repaidEvery);
+            case WEEKS -> dueRepaymentPeriodDate = startDate.plusWeeks(repaidEvery);
+            case MONTHS -> dueRepaymentPeriodDate = startDate.plusMonths(repaidEvery);
+            case YEARS -> dueRepaymentPeriodDate = startDate.plusYears(repaidEvery);
+            case INVALID -> {
+            }
+            case WHOLE_TERM -> {
+            }
         }
         return dueRepaymentPeriodDate.minusDays(1);// get 2n-1 range date from
                                                    // startDate
@@ -4812,73 +4802,73 @@ public class Loan extends AbstractAuditableWithUTCDateTimeCustom {
                 String action = null;
                 String postfix = null;
                 switch (event) {
-                    case LOAN_CREATED:
+                    case LOAN_CREATED -> {
                         errorMessage = "The date on which a loan is submitted cannot be earlier than client's transfer date to this office";
                         action = "submittal";
                         postfix = "cannot.be.before.client.transfer.date";
-                    break;
-                    case LOAN_APPROVED:
+                    }
+                    case LOAN_APPROVED -> {
                         errorMessage = "The date on which a loan is approved cannot be earlier than client's transfer date to this office";
                         action = "approval";
                         postfix = "cannot.be.before.client.transfer.date";
-                    break;
-                    case LOAN_APPROVAL_UNDO:
+                    }
+                    case LOAN_APPROVAL_UNDO -> {
                         errorMessage = "The date on which a loan is approved cannot be earlier than client's transfer date to this office";
                         action = "approval";
                         postfix = "cannot.be.undone.before.client.transfer.date";
-                    break;
-                    case LOAN_DISBURSED:
+                    }
+                    case LOAN_DISBURSED -> {
                         errorMessage = "The date on which a loan is disbursed cannot be earlier than client's transfer date to this office";
                         action = "disbursal";
                         postfix = "cannot.be.before.client.transfer.date";
-                    break;
-                    case LOAN_DISBURSAL_UNDO:
+                    }
+                    case LOAN_DISBURSAL_UNDO -> {
                         errorMessage = "Cannot undo a disbursal done in another branch";
                         action = "disbursal";
                         postfix = "cannot.be.undone.before.client.transfer.date";
-                    break;
-                    case LOAN_REPAYMENT_OR_WAIVER:
+                    }
+                    case LOAN_REPAYMENT_OR_WAIVER -> {
                         errorMessage = "The date on which a repayment or waiver is made cannot be earlier than client's transfer date to this office";
                         action = "repayment.or.waiver";
                         postfix = "cannot.be.made.before.client.transfer.date";
-                    break;
-                    case LOAN_REJECTED:
+                    }
+                    case LOAN_REJECTED -> {
                         errorMessage = "The date on which a loan is rejected cannot be earlier than client's transfer date to this office";
                         action = "reject";
                         postfix = "cannot.be.before.client.transfer.date";
-                    break;
-                    case LOAN_WITHDRAWN:
+                    }
+                    case LOAN_WITHDRAWN -> {
                         errorMessage = "The date on which a loan is withdrawn cannot be earlier than client's transfer date to this office";
                         action = "withdraw";
                         postfix = "cannot.be.before.client.transfer.date";
-                    break;
-                    case WRITE_OFF_OUTSTANDING:
+                    }
+                    case WRITE_OFF_OUTSTANDING -> {
                         errorMessage = "The date on which a write off is made cannot be earlier than client's transfer date to this office";
                         action = "writeoff";
                         postfix = "cannot.be.undone.before.client.transfer.date";
-                    break;
-                    case REPAID_IN_FULL:
+                    }
+                    case REPAID_IN_FULL -> {
                         errorMessage = "The date on which the loan is repaid in full cannot be earlier than client's transfer date to this office";
                         action = "close";
                         postfix = "cannot.be.undone.before.client.transfer.date";
-                    break;
-                    case LOAN_CHARGE_PAYMENT:
+                    }
+                    case LOAN_CHARGE_PAYMENT -> {
                         errorMessage = "The date on which a charge payment is made cannot be earlier than client's transfer date to this office";
                         action = "charge.payment";
                         postfix = "cannot.be.made.before.client.transfer.date";
-                    break;
-                    case LOAN_REFUND:
+                    }
+                    case LOAN_REFUND -> {
                         errorMessage = "The date on which a refund is made cannot be earlier than client's transfer date to this office";
                         action = "refund";
                         postfix = "cannot.be.made.before.client.transfer.date";
-                    break;
-                    case LOAN_DISBURSAL_UNDO_LAST:
+                    }
+                    case LOAN_DISBURSAL_UNDO_LAST -> {
                         errorMessage = "Cannot undo a last disbursal in another branch";
                         action = "disbursal";
                         postfix = "cannot.be.undone.before.client.transfer.date";
-                    break;
-                    default:
-                    break;
+                    }
+                    default -> {
+                    }
                 }
                 throw new InvalidLoanStateTransitionException(action, postfix, errorMessage, clientOfficeJoiningDate);
             }
@@ -4895,23 +4885,23 @@ public class Loan extends AbstractAuditableWithUTCDateTimeCustom {
             String action = null;
             String postfix = null;
             switch (event) {
-                case LOAN_REPAYMENT_OR_WAIVER:
+                case LOAN_REPAYMENT_OR_WAIVER -> {
                     errorMessage = "The date on which a repayment or waiver is made cannot be earlier than last transaction date";
                     action = "repayment.or.waiver";
                     postfix = "cannot.be.made.before.last.transaction.date";
-                break;
-                case WRITE_OFF_OUTSTANDING:
+                }
+                case WRITE_OFF_OUTSTANDING -> {
                     errorMessage = "The date on which a write off is made cannot be earlier than last transaction date";
                     action = "writeoff";
                     postfix = "cannot.be.made.before.last.transaction.date";
-                break;
-                case LOAN_CHARGE_PAYMENT:
+                }
+                case LOAN_CHARGE_PAYMENT -> {
                     errorMessage = "The date on which a charge payment is made cannot be earlier than last transaction date";
                     action = "charge.payment";
                     postfix = "cannot.be.made.before.last.transaction.date";
-                break;
-                default:
-                break;
+                }
+                default -> {
+                }
             }
             throw new InvalidLoanStateTransitionException(action, postfix, errorMessage, lastTransactionDate);
         }
@@ -4999,25 +4989,25 @@ public class Loan extends AbstractAuditableWithUTCDateTimeCustom {
         final List<ApiParameterError> dataValidationErrors = new ArrayList<>();
 
         switch (event) {
-            case LOAN_CREATED:
-            break;
-            case LOAN_APPROVED:
+            case LOAN_CREATED -> {
+            }
+            case LOAN_APPROVED -> {
                 if (!isSubmittedAndPendingApproval()) {
                     final String defaultUserMessage = "Loan Account Approval is not allowed. Loan Account is not in submitted and pending approval state.";
                     final ApiParameterError error = ApiParameterError
                             .generalError("error.msg.loan.approve.account.is.not.submitted.and.pending.state", defaultUserMessage);
                     dataValidationErrors.add(error);
                 }
-            break;
-            case LOAN_APPROVAL_UNDO:
+            }
+            case LOAN_APPROVAL_UNDO -> {
                 if (!isApproved()) {
                     final String defaultUserMessage = "Loan Account Undo Approval is not allowed. Loan Account is not in approved state.";
                     final ApiParameterError error = ApiParameterError.generalError("error.msg.loan.undo.approval.account.is.not.approved",
                             defaultUserMessage);
                     dataValidationErrors.add(error);
                 }
-            break;
-            case LOAN_DISBURSED:
+            }
+            case LOAN_DISBURSED -> {
                 if ((!(isApproved() && isNotDisbursed()) && !this.loanProduct.isMultiDisburseLoan())
                         || (this.loanProduct.isMultiDisburseLoan() && !isAllTranchesNotDisbursed())) {
                     final String defaultUserMessage = "Loan Disbursal is not allowed. Loan Account is not in approved and not disbursed state.";
@@ -5025,8 +5015,8 @@ public class Loan extends AbstractAuditableWithUTCDateTimeCustom {
                             .generalError("error.msg.loan.disbursal.account.is.not.approve.not.disbursed.state", defaultUserMessage);
                     dataValidationErrors.add(error);
                 }
-            break;
-            case LOAN_DISBURSAL_UNDO:
+            }
+            case LOAN_DISBURSAL_UNDO -> {
                 if (!isOpen()) {
                     final String defaultUserMessage = "Loan Undo disbursal is not allowed. Loan Account is not active.";
                     final ApiParameterError error = ApiParameterError.generalError("error.msg.loan.undo.disbursal.account.is.not.active",
@@ -5039,115 +5029,115 @@ public class Loan extends AbstractAuditableWithUTCDateTimeCustom {
                             .generalError("error.msg.loan.undo.disbursal.not.allowed.on.topup.loan", defaultUserMessage);
                     dataValidationErrors.add(error);
                 }
-            break;
-            case LOAN_REPAYMENT_OR_WAIVER:
+            }
+            case LOAN_REPAYMENT_OR_WAIVER -> {
                 if (!isOpen()) {
                     final String defaultUserMessage = "Loan Repayment (or its types) or Waiver is not allowed. Loan Account is not active.";
                     final ApiParameterError error = ApiParameterError
                             .generalError("error.msg.loan.repayment.or.waiver.account.is.not.active", defaultUserMessage);
                     dataValidationErrors.add(error);
                 }
-            break;
-            case LOAN_REJECTED:
+            }
+            case LOAN_REJECTED -> {
                 if (!isSubmittedAndPendingApproval()) {
                     final String defaultUserMessage = "Loan application cannot be rejected. Loan Account is not in Submitted and Pending approval state.";
                     final ApiParameterError error = ApiParameterError
                             .generalError("error.msg.loan.reject.account.is.not.submitted.pending.approval.state", defaultUserMessage);
                     dataValidationErrors.add(error);
                 }
-            break;
-            case LOAN_WITHDRAWN:
+            }
+            case LOAN_WITHDRAWN -> {
                 if (!isSubmittedAndPendingApproval()) {
                     final String defaultUserMessage = "Loan application cannot be withdrawn. Loan Account is not in Submitted and Pending approval state.";
                     final ApiParameterError error = ApiParameterError
                             .generalError("error.msg.loan.withdrawn.account.is.not.submitted.pending.approval.state", defaultUserMessage);
                     dataValidationErrors.add(error);
                 }
-            break;
-            case WRITE_OFF_OUTSTANDING:
+            }
+            case WRITE_OFF_OUTSTANDING -> {
                 if (!isOpen()) {
                     final String defaultUserMessage = "Loan Written off is not allowed. Loan Account is not active.";
                     final ApiParameterError error = ApiParameterError.generalError("error.msg.loan.writtenoff.account.is.not.active",
                             defaultUserMessage);
                     dataValidationErrors.add(error);
                 }
-            break;
-            case WRITE_OFF_OUTSTANDING_UNDO:
+            }
+            case WRITE_OFF_OUTSTANDING_UNDO -> {
                 if (!isClosedWrittenOff()) {
                     final String defaultUserMessage = "Loan Undo Written off is not allowed. Loan Account is not Written off.";
                     final ApiParameterError error = ApiParameterError
                             .generalError("error.msg.loan.undo.writtenoff.account.is.not.written.off", defaultUserMessage);
                     dataValidationErrors.add(error);
                 }
-            break;
-            case REPAID_IN_FULL:
-            break;
-            case LOAN_CHARGE_PAYMENT:
+            }
+            case REPAID_IN_FULL -> {
+            }
+            case LOAN_CHARGE_PAYMENT -> {
                 if (!isOpen()) {
                     final String defaultUserMessage = "Charge payment is not allowed. Loan Account is not Active.";
                     final ApiParameterError error = ApiParameterError.generalError("error.msg.loan.charge.payment.account.is.not.active",
                             defaultUserMessage);
                     dataValidationErrors.add(error);
                 }
-            break;
-            case LOAN_CLOSED:
+            }
+            case LOAN_CLOSED -> {
                 if (!isOpen()) {
                     final String defaultUserMessage = "Closing Loan Account is not allowed. Loan Account is not Active.";
                     final ApiParameterError error = ApiParameterError.generalError("error.msg.loan.close.account.is.not.active",
                             defaultUserMessage);
                     dataValidationErrors.add(error);
                 }
-            break;
-            case LOAN_EDIT_MULTI_DISBURSE_DATE:
+            }
+            case LOAN_EDIT_MULTI_DISBURSE_DATE -> {
                 if (isClosed()) {
                     final String defaultUserMessage = "Edit disbursement is not allowed. Loan Account is not active.";
                     final ApiParameterError error = ApiParameterError.generalError("error.msg.loan.edit.disbursement.account.is.not.active",
                             defaultUserMessage);
                     dataValidationErrors.add(error);
                 }
-            break;
-            case LOAN_RECOVERY_PAYMENT:
+            }
+            case LOAN_RECOVERY_PAYMENT -> {
                 if (!isClosedWrittenOff()) {
                     final String defaultUserMessage = "Recovery repayments may only be made on loans which are written off";
                     final ApiParameterError error = ApiParameterError.generalError("error.msg.loan.account.is.not.written.off",
                             defaultUserMessage);
                     dataValidationErrors.add(error);
                 }
-            break;
-            case LOAN_REFUND:
+            }
+            case LOAN_REFUND -> {
                 if (!isOpen()) {
                     final String defaultUserMessage = "Loan Refund is not allowed. Loan Account is not active.";
                     final ApiParameterError error = ApiParameterError.generalError("error.msg.loan.refund.account.is.not.active",
                             defaultUserMessage);
                     dataValidationErrors.add(error);
                 }
-            break;
-            case LOAN_DISBURSAL_UNDO_LAST:
+            }
+            case LOAN_DISBURSAL_UNDO_LAST -> {
                 if (!isOpen()) {
                     final String defaultUserMessage = "Loan Undo last disbursal is not allowed. Loan Account is not active.";
                     final ApiParameterError error = ApiParameterError
                             .generalError("error.msg.loan.undo.last.disbursal.account.is.not.active", defaultUserMessage);
                     dataValidationErrors.add(error);
                 }
-            break;
-            case LOAN_FORECLOSURE:
+            }
+            case LOAN_FORECLOSURE -> {
                 if (!isOpen()) {
                     final String defaultUserMessage = "Loan foreclosure is not allowed. Loan Account is not active.";
                     final ApiParameterError error = ApiParameterError.generalError("error.msg.loan.foreclosure.account.is.not.active",
                             defaultUserMessage);
                     dataValidationErrors.add(error);
                 }
-            break;
-            case LOAN_CREDIT_BALANCE_REFUND:
+            }
+            case LOAN_CREDIT_BALANCE_REFUND -> {
                 if (!status().isOverpaid()) {
                     final String defaultUserMessage = "Loan Credit Balance Refund is not allowed. Loan Account is not Overpaid.";
                     final ApiParameterError error = ApiParameterError
                             .generalError("error.msg.loan.credit.balance.refund.account.is.not.overpaid", defaultUserMessage);
                     dataValidationErrors.add(error);
                 }
-            break;
-            default:
-            break;
+            }
+            default -> {
+            }
         }
 
         if (!dataValidationErrors.isEmpty()) {
@@ -6240,8 +6230,8 @@ public class Loan extends AbstractAuditableWithUTCDateTimeCustom {
             LoanTermVariations loanTermVariations = iterator.next();
             if ((loanTermVariations.getTermType().isDueDateVariation()
                     && loanTermVariations.fetchDateValue().isAfter(actualDisbursementDate))
-                    || (loanTermVariations.getTermType().isEMIAmountVariation()
-                            && loanTermVariations.getTermApplicableFrom().compareTo(actualDisbursementDate) == 0 ? Boolean.TRUE
+                    || ((loanTermVariations.getTermType().isEMIAmountVariation()
+                            && loanTermVariations.getTermApplicableFrom().compareTo(actualDisbursementDate) == 0) ? Boolean.TRUE
                                     : Boolean.FALSE)
                     || loanTermVariations.getTermApplicableFrom().isAfter(actualDisbursementDate)) {
                 iterator.remove();

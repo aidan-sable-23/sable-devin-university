@@ -400,18 +400,11 @@ public class TransferWritePlatformServiceJpaRepositoryImpl implements TransferWr
                  **/
                 if (loan.isDisbursed() && !loan.isClosed()) {
                     switch (transferEventType) {
-                        case ACCEPTANCE:
-                            this.loanWritePlatformService.acceptLoanTransfer(loan, loan.getLastUserTransactionDate(), destinationOffice,
-                                    staff);
-                        break;
-                        case PROPOSAL:
-                            this.loanWritePlatformService.initiateLoanTransfer(loan, transferDate);
-                        break;
-                        case REJECTION:
-                            this.loanWritePlatformService.rejectLoanTransfer(loan);
-                        break;
-                        case WITHDRAWAL:
-                            this.loanWritePlatformService.withdrawLoanTransfer(loan, loan.getLastUserTransactionDate());
+                        case ACCEPTANCE -> this.loanWritePlatformService.acceptLoanTransfer(loan, loan.getLastUserTransactionDate(),
+                                destinationOffice, staff);
+                        case PROPOSAL -> this.loanWritePlatformService.initiateLoanTransfer(loan, transferDate);
+                        case REJECTION -> this.loanWritePlatformService.rejectLoanTransfer(loan);
+                        case WITHDRAWAL -> this.loanWritePlatformService.withdrawLoanTransfer(loan, loan.getLastUserTransactionDate());
                     }
                 }
             }
@@ -423,26 +416,19 @@ public class TransferWritePlatformServiceJpaRepositoryImpl implements TransferWr
             for (final SavingsAccount savingsAccount : this.savingsAccountRepositoryWrapper.findSavingAccountByClientId(client.getId())) {
                 if (savingsAccount.isActivated() && !savingsAccount.isClosed()) {
                     switch (transferEventType) {
-                        case ACCEPTANCE:
-                            this.savingsAccountWritePlatformService.acceptSavingsTransfer(savingsAccount,
-                                    savingsAccount.retrieveLastTransactionDate(), destinationOffice, staff);
-                        break;
-                        case PROPOSAL:
-                            this.savingsAccountWritePlatformService.initiateSavingsTransfer(savingsAccount, transferDate);
-                        break;
-                        case REJECTION:
-                            this.savingsAccountWritePlatformService.rejectSavingsTransfer(savingsAccount);
-                        break;
-                        case WITHDRAWAL:
-                            this.savingsAccountWritePlatformService.withdrawSavingsTransfer(savingsAccount,
-                                    savingsAccount.retrieveLastTransactionDate());
+                        case ACCEPTANCE -> this.savingsAccountWritePlatformService.acceptSavingsTransfer(savingsAccount,
+                                savingsAccount.retrieveLastTransactionDate(), destinationOffice, staff);
+                        case PROPOSAL -> this.savingsAccountWritePlatformService.initiateSavingsTransfer(savingsAccount, transferDate);
+                        case REJECTION -> this.savingsAccountWritePlatformService.rejectSavingsTransfer(savingsAccount);
+                        case WITHDRAWAL -> this.savingsAccountWritePlatformService.withdrawSavingsTransfer(savingsAccount,
+                                savingsAccount.retrieveLastTransactionDate());
                     }
                 }
             }
         }
 
         switch (transferEventType) {
-            case ACCEPTANCE:
+            case ACCEPTANCE -> {
                 client.setStatus(ClientStatus.ACTIVE.getValue());
                 client.updateTransferToOffice(null);
                 client.updateOffice(destinationOffice);
@@ -468,21 +454,22 @@ public class TransferWritePlatformServiceJpaRepositoryImpl implements TransferWr
                         client.updateStaff(staff);
                     }
                 }
-            break;
-            case PROPOSAL:
+            }
+            case PROPOSAL -> {
                 client.setStatus(ClientStatus.TRANSFER_IN_PROGRESS.getValue());
                 client.updateTransferToOffice(destinationOffice);
                 client.updateProposedTransferDate(transferDate);
-            break;
-            case REJECTION:
+            }
+            case REJECTION -> {
                 client.setStatus(ClientStatus.TRANSFER_ON_HOLD.getValue());
                 client.updateTransferToOffice(null);
                 client.updateProposedTransferDate(null);
-            break;
-            case WITHDRAWAL:
+            }
+            case WITHDRAWAL -> {
                 client.setStatus(ClientStatus.ACTIVE.getValue());
                 client.updateTransferToOffice(null);
                 client.updateProposedTransferDate(null);
+            }
         }
 
         this.noteWritePlatformService.createAndPersistClientNote(client, jsonCommand);

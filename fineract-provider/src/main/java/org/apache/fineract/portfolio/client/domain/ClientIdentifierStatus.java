@@ -32,16 +32,11 @@ public enum ClientIdentifierStatus {
 
     public static ClientIdentifierStatus fromInt(final Integer statusValue) {
 
-        ClientIdentifierStatus enumeration = ClientIdentifierStatus.INVALID;
-        switch (statusValue) {
-            case 100:
-                enumeration = ClientIdentifierStatus.INACTIVE;
-            break;
-            case 200:
-                enumeration = ClientIdentifierStatus.ACTIVE;
-            break;
-        }
-        return enumeration;
+        return switch (statusValue) {
+            case 100 -> ClientIdentifierStatus.INACTIVE;
+            case 200 -> ClientIdentifierStatus.ACTIVE;
+            default -> ClientIdentifierStatus.INVALID;
+        };
     }
 
     ClientIdentifierStatus(final Integer value, final String code) {

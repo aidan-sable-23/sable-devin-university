@@ -32,20 +32,12 @@ public final class GroupTypeEnumerations {
     }
 
     public static EnumOptionData groupType(final GroupTypes type) {
-        EnumOptionData optionData = null;
-        switch (type) {
-            case CENTER:
-                optionData = new EnumOptionData(type.getId().longValue(), type.getCode(), "Individual loan");
-            break;
-            case GROUP:
-                optionData = new EnumOptionData(type.getId().longValue(), type.getCode(), "Group loan");
-            break;
-            default:
-                optionData = new EnumOptionData(GroupTypes.INVALID.getId().longValue(), GroupTypes.INVALID.getCode(), "Invalid");
-            break;
+        return switch (type) {
+            case CENTER -> new EnumOptionData(type.getId().longValue(), type.getCode(), "Individual loan");
+            case GROUP -> new EnumOptionData(type.getId().longValue(), type.getCode(), "Group loan");
+            default -> new EnumOptionData(GroupTypes.INVALID.getId().longValue(), GroupTypes.INVALID.getCode(), "Invalid");
 
-        }
-        return optionData;
+        };
     }
 
 }

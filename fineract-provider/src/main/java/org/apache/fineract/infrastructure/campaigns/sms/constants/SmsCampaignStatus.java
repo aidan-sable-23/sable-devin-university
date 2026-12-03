@@ -35,19 +35,12 @@ public enum SmsCampaignStatus {
 
     public static SmsCampaignStatus fromInt(final Integer statusValue) {
 
-        SmsCampaignStatus enumeration = SmsCampaignStatus.INVALID;
-        switch (statusValue) {
-            case 100:
-                enumeration = SmsCampaignStatus.PENDING;
-            break;
-            case 300:
-                enumeration = SmsCampaignStatus.ACTIVE;
-            break;
-            case 600:
-                enumeration = SmsCampaignStatus.CLOSED;
-            break;
-        }
-        return enumeration;
+        return switch (statusValue) {
+            case 100 -> SmsCampaignStatus.PENDING;
+            case 300 -> SmsCampaignStatus.ACTIVE;
+            case 600 -> SmsCampaignStatus.CLOSED;
+            default -> SmsCampaignStatus.INVALID;
+        };
     }
 
     public Integer getValue() {

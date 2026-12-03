@@ -32,16 +32,11 @@ public enum StandingInstructionType {
 
     public static StandingInstructionType fromInt(final Integer statusValue) {
 
-        StandingInstructionType enumeration = StandingInstructionType.INVALID;
-        switch (statusValue) {
-            case 1:
-                enumeration = StandingInstructionType.FIXED;
-            break;
-            case 2:
-                enumeration = StandingInstructionType.DUES;
-            break;
-        }
-        return enumeration;
+        return switch (statusValue) {
+            case 1 -> StandingInstructionType.FIXED;
+            case 2 -> StandingInstructionType.DUES;
+            default -> StandingInstructionType.INVALID;
+        };
     }
 
     StandingInstructionType(final Integer value, final String code) {

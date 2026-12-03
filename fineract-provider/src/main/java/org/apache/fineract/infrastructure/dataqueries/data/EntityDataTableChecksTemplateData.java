@@ -61,11 +61,9 @@ public class EntityDataTableChecksTemplateData implements Serializable {
             return true;
         }
 
-        if (!(o instanceof EntityDataTableChecksTemplateData)) {
+        if (!(o instanceof EntityDataTableChecksTemplateData that)) {
             return false;
         }
-
-        EntityDataTableChecksTemplateData that = (EntityDataTableChecksTemplateData) o;
 
         return Objects.equals(entities, that.entities) && Objects.equals(statusClient, that.statusClient)
                 && Objects.equals(statusGroup, that.statusGroup) && Objects.equals(statusSavings, that.statusSavings)

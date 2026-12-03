@@ -59,28 +59,27 @@ public class AdHocScheduledJobRunnerServiceImpl implements AdHocScheduledJobRunn
                         LocalDate start = adhoc.getLastRun().toLocalDate();
                         LocalDate end = ZonedDateTime.now(DateUtils.getDateTimeZoneOfTenant()).toLocalDate();
                         switch (ReportRunFrequency.fromId(adhoc.getReportRunFrequency())) {
-                            case DAILY:
+                            case DAILY -> {
                                 next = start.plusDays(1);
                                 run = Math.toIntExact(ChronoUnit.DAYS.between(start, end)) >= 1;
-                            break;
-                            case WEEKLY:
+                            }
+                            case WEEKLY -> {
                                 next = start.plusDays(7);
                                 run = Math.toIntExact(ChronoUnit.DAYS.between(start, end)) >= 7;
-                            break;
-                            case MONTHLY:
+                            }
+                            case MONTHLY -> {
                                 next = start.plusMonths(1);
                                 run = Math.toIntExact(ChronoUnit.MONTHS.between(start, end)) >= 1;
-                            break;
-                            case YEARLY:
+                            }
+                            case YEARLY -> {
                                 next = start.plusYears(1);
                                 run = Math.toIntExact(ChronoUnit.YEARS.between(start, end)) >= 1;
-                            break;
-                            case CUSTOM:
+                            }
+                            case CUSTOM -> {
                                 next = start.plusDays((long) adhoc.getReportRunEvery());
                                 run = Math.toIntExact(ChronoUnit.DAYS.between(start, end)) >= adhoc.getReportRunEvery();
-                            break;
-                            default:
-                                throw new IllegalStateException();
+                            }
+                            default -> throw new IllegalStateException();
                         }
                     }
                 }

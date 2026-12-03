@@ -4,9 +4,9 @@ Apache Fineract: A Platform for Microfinance
 
 ## Local setup (start here)
 
-This repository is our copy of Apache Fineract 1.8.4 (Spring Boot 2.7, Java 17).
+This repository is our copy of Apache Fineract 1.8.4 (Spring Boot 3.5, Java 21).
 
-1. Install JDK 17 (for example `sudo apt-get install -y openjdk-17-jdk`) and check `java -version`.
+1. Install JDK 21 (for example `sudo apt-get install -y openjdk-21-jdk`) and check `java -version`.
 2. Compile everything once, which also downloads the dependencies:
    `./gradlew --no-daemon compileJava compileTestJava`
 3. Quick check, no database needed:
@@ -36,7 +36,7 @@ If you are interested in contributing to this project, but perhaps don't quite k
 
 Requirements
 ============
-* Java >= 17 (OpenJDK JVM is tested by our CI on Travis)
+* Java >= 21 (OpenJDK JVM is tested by our CI on Travis)
 * MariaDB 10.6
 
 You can run the required version of the database server in a container, instead of having to install it, like this:
@@ -49,7 +49,7 @@ and stop and destroy it like this:
 
 Beware that this database container database keeps its state inside the container and not on the host filesystem.  It is lost when you destroy (rm) this container.  This is typically fine for development.  See [Caveats: Where to Store Data on the database container documentation](https://hub.docker.com/_/mariadb) re. how to make it persistent instead of ephemeral.
 
-Tomcat v9 is only required if you wish to deploy the Fineract WAR to a separate external servlet container.  Note that you do not require to install Tomcat to develop Fineract, or to run it in production if you use the self-contained JAR, which transparently embeds a servlet container using Spring Boot.  (Until FINERACT-730, Tomcat 7/8 were also supported, but now Tomcat 9 is required.)
+Tomcat v10.1 is only required if you wish to deploy the Fineract WAR to a separate external servlet container.  Note that you do not require to install Tomcat to develop Fineract, or to run it in production if you use the self-contained JAR, which transparently embeds a servlet container using Spring Boot.  (Until FINERACT-730, Tomcat 7/8 were also supported, and until the Spring Boot 3 upgrade Tomcat 9; now Tomcat 10.1 (Jakarta EE 10) is required.)
 
 IMPORTANT: if you use MySQL or MariaDB
 ============

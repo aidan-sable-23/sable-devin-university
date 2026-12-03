@@ -78,11 +78,9 @@ public class SmsBusinessRulesData {
         if (this == o) {
             return true;
         }
-        if (o == null || !(o instanceof SmsBusinessRulesData)) {
+        if (o == null || !(o instanceof SmsBusinessRulesData that)) {
             return false;
         }
-
-        SmsBusinessRulesData that = (SmsBusinessRulesData) o;
 
         if (reportId != null ? !reportId.equals(that.reportId) : that.reportId != null) {
             return false;

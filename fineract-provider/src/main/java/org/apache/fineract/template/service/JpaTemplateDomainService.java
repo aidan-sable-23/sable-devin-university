@@ -44,8 +44,12 @@ public class JpaTemplateDomainService implements TemplateDomainService {
     private static final String PROPERTY_ENTITY = "entity";
     private static final String PROPERTY_TYPE = "type";
 
+    private final TemplateRepository templateRepository;
+
     @Autowired
-    private TemplateRepository templateRepository;
+    public JpaTemplateDomainService(final TemplateRepository templateRepository) {
+        this.templateRepository = templateRepository;
+    }
 
     @Override
     public List<Template> getAll() {
@@ -83,15 +87,11 @@ public class JpaTemplateDomainService implements TemplateDomainService {
         template.setText(command.stringValueOfParameterNamed(PROPERTY_TEXT));
         template.setEntity(TemplateEntity.values()[command.integerValueSansLocaleOfParameterNamed(PROPERTY_ENTITY)]);
         final int templateTypeId = command.integerValueSansLocaleOfParameterNamed(PROPERTY_TYPE);
-        TemplateType type = null;
-        switch (templateTypeId) {
-            case 0:
-                type = TemplateType.DOCUMENT;
-            break;
-            case 2:
-                type = TemplateType.SMS;
-            break;
-        }
+        TemplateType type = switch (templateTypeId) {
+            case 0 -> TemplateType.DOCUMENT;
+            case 2 -> TemplateType.SMS;
+            default -> null;
+        };
         template.setType(type);
 
         final JsonArray array = command.arrayOfParameterNamed("mappers");

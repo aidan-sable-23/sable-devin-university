@@ -34,22 +34,13 @@ public enum GuarantorFundStatusType {
 
     public static GuarantorFundStatusType fromInt(final Integer type) {
 
-        GuarantorFundStatusType enumeration = GuarantorFundStatusType.INVALID;
-        switch (type) {
-            case 100:
-                enumeration = GuarantorFundStatusType.ACTIVE;
-            break;
-            case 200:
-                enumeration = GuarantorFundStatusType.COMPLETED;
-            break;
-            case 300:
-                enumeration = GuarantorFundStatusType.WITHDRAWN;
-            break;
-            case 400:
-                enumeration = GuarantorFundStatusType.DELETED;
-            break;
-        }
-        return enumeration;
+        return switch (type) {
+            case 100 -> GuarantorFundStatusType.ACTIVE;
+            case 200 -> GuarantorFundStatusType.COMPLETED;
+            case 300 -> GuarantorFundStatusType.WITHDRAWN;
+            case 400 -> GuarantorFundStatusType.DELETED;
+            default -> GuarantorFundStatusType.INVALID;
+        };
     }
 
     GuarantorFundStatusType(final Integer value, final String code) {

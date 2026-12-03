@@ -60,10 +60,9 @@ public class ContextData {
         if (obj == null) {
             return false;
         }
-        if (!(obj instanceof ContextData)) {
+        if (!(obj instanceof ContextData other)) {
             return false;
         }
-        final ContextData other = (ContextData) obj;
         if (this.dimension == null) {
             if (other.dimension != null) {
                 return false;

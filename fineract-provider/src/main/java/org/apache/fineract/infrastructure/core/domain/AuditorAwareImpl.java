@@ -20,17 +20,12 @@ package org.apache.fineract.infrastructure.core.domain;
 
 import java.util.Optional;
 import org.apache.fineract.useradministration.domain.AppUser;
-import org.apache.fineract.useradministration.domain.AppUserRepository;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.AuditorAware;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 
 public class AuditorAwareImpl implements AuditorAware<Long> {
-
-    @Autowired
-    private AppUserRepository userRepository;
 
     @Override
     public Optional<Long> getCurrentAuditor() {

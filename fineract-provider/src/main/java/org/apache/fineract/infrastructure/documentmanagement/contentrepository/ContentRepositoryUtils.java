@@ -52,17 +52,12 @@ public final class ContentRepositoryUtils {
 
         @SuppressWarnings("UnnecessaryDefaultInEnumSwitch")
         public static ImageMIMEtype fromFileExtension(ImageFileExtension fileExtension) {
-            switch (fileExtension) {
-                case GIF:
-                    return ImageMIMEtype.GIF;
-                case JPG:
-                case JPEG:
-                    return ImageMIMEtype.JPEG;
-                case PNG:
-                    return ImageMIMEtype.PNG;
-                default:
-                    throw new IllegalArgumentException();
-            }
+            return switch (fileExtension) {
+                case GIF -> ImageMIMEtype.GIF;
+                case JPG, JPEG -> ImageMIMEtype.JPEG;
+                case PNG -> ImageMIMEtype.PNG;
+                default -> throw new IllegalArgumentException();
+            };
         }
     }
 
@@ -85,16 +80,12 @@ public final class ContentRepositoryUtils {
         }
 
         public ImageFileExtension getFileExtension() {
-            switch (this) {
-                case GIF:
-                    return ImageFileExtension.GIF;
-                case JPEG:
-                    return ImageFileExtension.JPEG;
-                case PNG:
-                    return ImageFileExtension.PNG;
-                default:
-                    throw new IllegalArgumentException();
-            }
+            return switch (this) {
+                case GIF -> ImageFileExtension.GIF;
+                case JPEG -> ImageFileExtension.JPEG;
+                case PNG -> ImageFileExtension.PNG;
+                default -> throw new IllegalArgumentException();
+            };
         }
     }
 

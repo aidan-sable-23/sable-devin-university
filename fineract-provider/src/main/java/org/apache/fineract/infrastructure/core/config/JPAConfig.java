@@ -19,7 +19,9 @@
 
 package org.apache.fineract.infrastructure.core.config;
 
+import java.util.HashMap;
 import java.util.Map;
+import javax.sql.DataSource;
 import org.apache.fineract.infrastructure.core.auditing.JpaAuditingHandlerRegistrar;
 import org.apache.fineract.infrastructure.core.domain.AuditorAwareImpl;
 import org.apache.fineract.infrastructure.core.persistence.DatabaseSelectingPersistenceUnitPostProcessor;
@@ -44,6 +46,7 @@ import org.springframework.data.jpa.repository.config.EnableJpaAuditing;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 import org.springframework.orm.jpa.JpaVendorAdapter;
 import org.springframework.orm.jpa.LocalContainerEntityManagerFactoryBean;
+import org.springframework.orm.jpa.persistenceunit.PersistenceManagedTypes;
 import org.springframework.orm.jpa.persistenceunit.PersistenceUnitManager;
 import org.springframework.orm.jpa.vendor.AbstractJpaVendorAdapter;
 import org.springframework.orm.jpa.vendor.EclipseLinkJpaVendorAdapter;
@@ -70,8 +73,9 @@ public class JPAConfig extends JpaBaseConfiguration {
     @Bean
     @Primary
     @DependsOn("tenantDatabaseUpgradeService")
-    public LocalContainerEntityManagerFactoryBean entityManagerFactory(EntityManagerFactoryBuilder factoryBuilder) {
-        Map<String, Object> vendorProperties = getVendorProperties();
+    public LocalContainerEntityManagerFactoryBean entityManagerFactory(EntityManagerFactoryBuilder factoryBuilder,
+            PersistenceManagedTypes persistenceManagedTypes) {
+        Map<String, Object> vendorProperties = new HashMap<>(getVendorProperties(getDataSource()));
         customizeVendorProperties(vendorProperties);
         return factoryBuilder.dataSource(getDataSource()).properties(vendorProperties).persistenceUnit("jpa-pu")
                 .packages("org.apache.fineract").jta(false).build();
@@ -92,7 +96,7 @@ public class JPAConfig extends JpaBaseConfiguration {
     }
 
     @Override
-    protected Map<String, Object> getVendorProperties() {
+    protected Map<String, Object> getVendorProperties(DataSource dataSource) {
         return Map.of(PersistenceUnitProperties.WEAVING, "static", PersistenceUnitProperties.PERSISTENCE_CONTEXT_CLOSE_ON_COMMIT, "true",
                 PersistenceUnitProperties.CACHE_SHARED_DEFAULT, "false");
     }

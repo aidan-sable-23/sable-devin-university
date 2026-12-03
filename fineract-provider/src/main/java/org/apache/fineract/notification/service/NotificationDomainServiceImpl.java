@@ -20,9 +20,9 @@ package org.apache.fineract.notification.service;
 
 import static java.util.stream.Collectors.toSet;
 
+import jakarta.annotation.PostConstruct;
 import java.util.Collection;
 import java.util.Set;
-import javax.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.fineract.infrastructure.core.data.CommandProcessingResult;

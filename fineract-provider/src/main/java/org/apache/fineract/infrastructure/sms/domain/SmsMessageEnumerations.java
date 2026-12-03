@@ -34,31 +34,30 @@ public final class SmsMessageEnumerations {
         EnumOptionData optionData = new EnumOptionData(SmsMessageStatusType.INVALID.getValue().longValue(),
                 SmsMessageStatusType.INVALID.getCode(), "Invalid");
         switch (status) {
-            case INVALID:
+            case INVALID -> {
                 optionData = new EnumOptionData(SmsMessageStatusType.INVALID.getValue().longValue(), SmsMessageStatusType.INVALID.getCode(),
                         "Invalid");
-            break;
-            case PENDING:
+            }
+            case PENDING -> {
                 optionData = new EnumOptionData(SmsMessageStatusType.PENDING.getValue().longValue(), SmsMessageStatusType.PENDING.getCode(),
                         "Pending");
-            break;
-            case WAITING_FOR_DELIVERY_REPORT:
+            }
+            case WAITING_FOR_DELIVERY_REPORT -> {
                 optionData = new EnumOptionData(SmsMessageStatusType.WAITING_FOR_DELIVERY_REPORT.getValue().longValue(),
                         SmsMessageStatusType.WAITING_FOR_DELIVERY_REPORT.getCode(), "Waiting");
-            break;
-            case SENT:
+            }
+            case SENT -> {
                 optionData = new EnumOptionData(SmsMessageStatusType.SENT.getValue().longValue(), SmsMessageStatusType.SENT.getCode(),
                         "Sent");
-            break;
-            case DELIVERED:
+            }
+            case DELIVERED -> {
                 optionData = new EnumOptionData(SmsMessageStatusType.DELIVERED.getValue().longValue(),
                         SmsMessageStatusType.DELIVERED.getCode(), "Delivered");
-            break;
-            case FAILED:
+            }
+            case FAILED -> {
                 optionData = new EnumOptionData(SmsMessageStatusType.FAILED.getValue().longValue(), SmsMessageStatusType.FAILED.getCode(),
                         "Failed");
-            break;
-
+            }
         }
 
         return optionData;

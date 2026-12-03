@@ -18,13 +18,13 @@
  */
 package org.apache.fineract.portfolio.loanproduct.domain;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
 import java.math.BigDecimal;
 import java.util.Objects;
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.JoinColumn;
-import javax.persistence.ManyToOne;
-import javax.persistence.Table;
 import org.apache.fineract.infrastructure.core.domain.AbstractPersistableCustom;
 
 @Entity
@@ -79,10 +79,9 @@ public class LoanProductBorrowerCycleVariations extends AbstractPersistableCusto
 
     @Override
     public boolean equals(final Object obj) {
-        if (!(obj instanceof LoanProductBorrowerCycleVariations)) {
+        if (!(obj instanceof LoanProductBorrowerCycleVariations other)) {
             return false;
         }
-        final LoanProductBorrowerCycleVariations other = (LoanProductBorrowerCycleVariations) obj;
         return Objects.equals(loanProduct, other.loanProduct) && Objects.equals(borrowerCycleNumber, other.borrowerCycleNumber)
                 && Objects.equals(paramType, other.paramType) && Objects.equals(valueConditionType, other.valueConditionType)
                 && Objects.equals(minValue, other.minValue) && Objects.equals(maxValue, other.maxValue)

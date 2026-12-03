@@ -18,13 +18,13 @@
  */
 package org.apache.fineract.portfolio.loanproduct.domain;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
 import java.io.Serializable;
 import java.util.Objects;
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.JoinColumn;
-import javax.persistence.ManyToOne;
-import javax.persistence.Table;
 import org.apache.fineract.infrastructure.core.api.JsonCommand;
 import org.apache.fineract.infrastructure.core.domain.AbstractPersistableCustom;
 import org.apache.fineract.portfolio.loanproduct.LoanProductConstants;
@@ -215,11 +215,9 @@ public class LoanProductConfigurableAttributes extends AbstractPersistableCustom
             return true;
         }
 
-        if (!(o instanceof LoanProductConfigurableAttributes)) {
+        if (!(o instanceof LoanProductConfigurableAttributes that)) {
             return false;
         }
-
-        LoanProductConfigurableAttributes that = (LoanProductConfigurableAttributes) o;
 
         return Objects.equals(loanProduct, that.loanProduct) && Objects.equals(amortizationType, that.amortizationType)
                 && Objects.equals(interestType, that.interestType)

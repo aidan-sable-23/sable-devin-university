@@ -18,11 +18,11 @@
  */
 package org.apache.fineract.useradministration.domain;
 
-import javax.persistence.CascadeType;
-import javax.persistence.Entity;
-import javax.persistence.JoinColumn;
-import javax.persistence.ManyToOne;
-import javax.persistence.Table;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Entity;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
 import org.apache.fineract.infrastructure.core.domain.AbstractPersistableCustom;
 import org.apache.fineract.portfolio.client.domain.Client;
 
@@ -66,11 +66,9 @@ public class AppUserClientMapping extends AbstractPersistableCustom {
             return true;
         }
 
-        if (!(obj instanceof AppUserClientMapping)) {
+        if (!(obj instanceof AppUserClientMapping that)) {
             return false;
         }
-
-        AppUserClientMapping that = (AppUserClientMapping) obj;
 
         return null == this.client.getId() ? false : this.client.getId().equals(that.client.getId());
     }

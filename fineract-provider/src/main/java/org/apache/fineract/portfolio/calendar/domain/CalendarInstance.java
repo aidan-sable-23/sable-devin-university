@@ -18,15 +18,18 @@
  */
 package org.apache.fineract.portfolio.calendar.domain;
 
-import javax.persistence.CascadeType;
-import javax.persistence.Column;
-import javax.persistence.Entity;
-import javax.persistence.JoinColumn;
-import javax.persistence.ManyToOne;
-import javax.persistence.Table;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.NamedQuery;
+import jakarta.persistence.Table;
 import org.apache.fineract.infrastructure.core.domain.AbstractPersistableCustom;
 
 @Entity
+// Named queries are parsed by EclipseLink; Spring Data's JPQL parser rejects "group" as a path element in @Query.
+@NamedQuery(name = "CalendarInstance.findCalendarInstancesForActiveLoansByGroupIdAndClientId", query = "select ci from CalendarInstance ci where ci.entityId in (select loan.id from Loan loan where loan.client.id = :clientId and loan.group.id = :groupId and (loan.loanStatus = 100 or loan.loanStatus = 200 or loan.loanStatus = 300)) and ci.entityTypeId = 3")
 @Table(name = "m_calendar_instance")
 public class CalendarInstance extends AbstractPersistableCustom {
 

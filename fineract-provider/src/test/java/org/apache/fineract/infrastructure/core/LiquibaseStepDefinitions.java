@@ -47,8 +47,7 @@ public class LiquibaseStepDefinitions implements En {
     private TenantDataSourceFactory tenantDataSourceFactory;
     private TenantDetailsService tenantDetailsService;
     private TenantDatabaseStateVerifier databaseStateVerifier;
-    @Autowired
-    private FineractProperties fineractProperties;
+    private final FineractProperties fineractProperties;
     private ExtendedSpringLiquibaseFactory liquibaseFactory;
     private ExtendedSpringLiquibase initialTenantStoreLiquibase;
     private ExtendedSpringLiquibase tenantStoreLiquibase;
@@ -61,7 +60,9 @@ public class LiquibaseStepDefinitions implements En {
     private SchemaUpgradeNeededException executionException;
     private DataSource defaultTenantDataSource;
 
-    public LiquibaseStepDefinitions() {
+    @Autowired
+    public LiquibaseStepDefinitions(final FineractProperties fineractProperties) {
+        this.fineractProperties = fineractProperties;
         Given("Liquibase is disabled with a default tenant", () -> {
             initializeLiquibase(false);
         });
@@ -113,15 +114,15 @@ public class LiquibaseStepDefinitions implements En {
 
         Then("The tenant store upgrade fails with a schema upgrade needed", () -> {
             assertThat(executionException).isNotNull();
-            verify(liquibaseFactory).create(eq(tenantStoreDataSource), any());
+            verify(liquibaseFactory).create(eq(tenantStoreDataSource), any(String[].class));
             verifyNoMoreInteractions(liquibaseFactory);
             verifyNoInteractions(initialTenantStoreLiquibase, tenantStoreLiquibase, initialTenantLiquibase, tenantLiquibase);
         });
 
         Then("The default tenant upgrade fails with a schema upgrade needed", () -> {
             assertThat(executionException).isNotNull();
-            verify(liquibaseFactory, times(2)).create(eq(tenantStoreDataSource), any());
-            verify(liquibaseFactory).create(eq(defaultTenantDataSource), any());
+            verify(liquibaseFactory, times(2)).create(eq(tenantStoreDataSource), any(String[].class));
+            verify(liquibaseFactory).create(eq(defaultTenantDataSource), any(String[].class));
             verifyNoMoreInteractions(liquibaseFactory);
             verify(initialTenantStoreLiquibase).changeLogSync();
             verify(tenantStoreLiquibase).afterPropertiesSet();

@@ -22,17 +22,20 @@ import org.apache.fineract.infrastructure.cache.service.RuntimeDelegatingCacheMa
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.CacheManager;
 import org.springframework.cache.annotation.CachingConfigurer;
-import org.springframework.cache.annotation.CachingConfigurerSupport;
 import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 @Configuration
 @EnableCaching
-public class PlatformCacheConfiguration extends CachingConfigurerSupport implements CachingConfigurer {
+public class PlatformCacheConfiguration implements CachingConfigurer {
+
+    private final RuntimeDelegatingCacheManager delegatingCacheManager;
 
     @Autowired
-    private RuntimeDelegatingCacheManager delegatingCacheManager;
+    public PlatformCacheConfiguration(final RuntimeDelegatingCacheManager delegatingCacheManager) {
+        this.delegatingCacheManager = delegatingCacheManager;
+    }
 
     @Bean
     @Override

@@ -57,6 +57,7 @@ public class SchedulerStopListener implements JobListener {
     }
 
     @Override
+    @SuppressWarnings("DoNotCall") // keeps the existing synchronous behaviour
     public void jobWasExecuted(final JobExecutionContext context, @SuppressWarnings("unused") final JobExecutionException jobException) {
         final String schedulerName = context.getTrigger().getJobDataMap().getString(SchedulerServiceConstants.SCHEDULER_NAME);
         if (schedulerName != null) {

@@ -100,10 +100,9 @@ public final class JLGClientData {
 
     @Override
     public boolean equals(final Object obj) {
-        if (!(obj instanceof JLGClientData)) {
+        if (!(obj instanceof JLGClientData clientData)) {
             return false;
         }
-        final JLGClientData clientData = (JLGClientData) obj;
         return clientData.clientId.compareTo(this.clientId) == 0;
     }
 

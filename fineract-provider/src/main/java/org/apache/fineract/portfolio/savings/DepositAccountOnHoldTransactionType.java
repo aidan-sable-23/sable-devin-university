@@ -51,17 +51,12 @@ public enum DepositAccountOnHoldTransactionType {
             return DepositAccountOnHoldTransactionType.INVALID;
         }
 
-        DepositAccountOnHoldTransactionType savingsAccountTransactionType = DepositAccountOnHoldTransactionType.INVALID;
-        switch (transactionType) {
-            case 1:
-                savingsAccountTransactionType = DepositAccountOnHoldTransactionType.HOLD;
-            break;
-            case 2:
-                savingsAccountTransactionType = DepositAccountOnHoldTransactionType.RELEASE;
-            break;
+        return switch (transactionType) {
+            case 1 -> DepositAccountOnHoldTransactionType.HOLD;
+            case 2 -> DepositAccountOnHoldTransactionType.RELEASE;
+            default -> DepositAccountOnHoldTransactionType.INVALID;
 
-        }
-        return savingsAccountTransactionType;
+        };
     }
 
     public boolean isHold() {

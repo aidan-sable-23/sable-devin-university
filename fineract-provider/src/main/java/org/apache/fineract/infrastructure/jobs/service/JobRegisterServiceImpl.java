@@ -19,6 +19,7 @@
 package org.apache.fineract.infrastructure.jobs.service;
 
 import com.google.common.base.Splitter;
+import jakarta.annotation.PostConstruct;
 import java.text.ParseException;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -27,7 +28,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Properties;
 import java.util.TimeZone;
-import javax.annotation.PostConstruct;
 import org.apache.fineract.infrastructure.core.config.FineractProperties;
 import org.apache.fineract.infrastructure.core.domain.FineractPlatformTenant;
 import org.apache.fineract.infrastructure.core.exception.PlatformInternalServerException;
@@ -69,31 +69,38 @@ public class JobRegisterServiceImpl implements JobRegisterService, ApplicationLi
 
     private static final Logger LOG = LoggerFactory.getLogger(JobRegisterServiceImpl.class);
 
-    @Autowired
-    private ApplicationContext applicationContext;
+    private final ApplicationContext applicationContext;
 
-    @Autowired
-    private SchedularWritePlatformService schedularWritePlatformService;
+    private final SchedularWritePlatformService schedularWritePlatformService;
 
-    @Autowired
-    private TenantDetailsService tenantDetailsService;
+    private final TenantDetailsService tenantDetailsService;
 
-    @Autowired
-    private SchedulerJobListener schedulerJobListener;
+    private final SchedulerJobListener schedulerJobListener;
 
-    @Autowired
-    private SchedulerTriggerListener globalSchedulerTriggerListener;
+    private final SchedulerTriggerListener globalSchedulerTriggerListener;
 
-    @Autowired
-    private JobParameterRepository jobParameterRepository;
+    private final JobParameterRepository jobParameterRepository;
 
     private final HashMap<String, Scheduler> schedulers = new HashMap<>(4);
 
     // This cannot be injected as Autowired due to circular dependency
     private SchedulerStopListener schedulerStopListener = new SchedulerStopListener(this);
 
+    private final FineractProperties fineractProperties;
+
     @Autowired
-    private FineractProperties fineractProperties;
+    public JobRegisterServiceImpl(final ApplicationContext applicationContext,
+            final SchedularWritePlatformService schedularWritePlatformService, final TenantDetailsService tenantDetailsService,
+            final SchedulerJobListener schedulerJobListener, final SchedulerTriggerListener globalSchedulerTriggerListener,
+            final JobParameterRepository jobParameterRepository, final FineractProperties fineractProperties) {
+        this.applicationContext = applicationContext;
+        this.schedularWritePlatformService = schedularWritePlatformService;
+        this.tenantDetailsService = tenantDetailsService;
+        this.schedulerJobListener = schedulerJobListener;
+        this.globalSchedulerTriggerListener = globalSchedulerTriggerListener;
+        this.jobParameterRepository = jobParameterRepository;
+        this.fineractProperties = fineractProperties;
+    }
 
     @PostConstruct
     public void loadAllJobs() {

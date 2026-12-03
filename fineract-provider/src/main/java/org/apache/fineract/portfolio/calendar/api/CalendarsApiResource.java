@@ -19,6 +19,19 @@
 package org.apache.fineract.portfolio.calendar.api;
 
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.DELETE;
+import jakarta.ws.rs.DefaultValue;
+import jakarta.ws.rs.GET;
+import jakarta.ws.rs.POST;
+import jakarta.ws.rs.PUT;
+import jakarta.ws.rs.Path;
+import jakarta.ws.rs.PathParam;
+import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.QueryParam;
+import jakarta.ws.rs.core.Context;
+import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.UriInfo;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -26,19 +39,6 @@ import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import javax.ws.rs.Consumes;
-import javax.ws.rs.DELETE;
-import javax.ws.rs.DefaultValue;
-import javax.ws.rs.GET;
-import javax.ws.rs.POST;
-import javax.ws.rs.PUT;
-import javax.ws.rs.Path;
-import javax.ws.rs.PathParam;
-import javax.ws.rs.Produces;
-import javax.ws.rs.QueryParam;
-import javax.ws.rs.core.Context;
-import javax.ws.rs.core.MediaType;
-import javax.ws.rs.core.UriInfo;
 import org.apache.fineract.commands.domain.CommandWrapper;
 import org.apache.fineract.commands.service.CommandWrapperBuilder;
 import org.apache.fineract.commands.service.PortfolioCommandSourceWritePlatformService;
@@ -241,27 +241,17 @@ public class CalendarsApiResource {
     private CommandWrapper getResourceDetails(final CalendarEntityType type, final Long entityId) {
         CommandWrapperBuilder resourceDetails = new CommandWrapperBuilder();
         switch (type) {
-            case CENTERS:
-                resourceDetails.withGroupId(entityId);
-            break;
-            case CLIENTS:
-                resourceDetails.withClientId(entityId);
-            break;
-            case GROUPS:
-                resourceDetails.withGroupId(entityId);
-            break;
-            case LOANS:
-                resourceDetails.withLoanId(entityId);
-            break;
-            case SAVINGS:
-                resourceDetails.withSavingsId(entityId);
-            break;
-            case INVALID:
-            break;
-            case LOAN_RECALCULATION_REST_DETAIL:
-            break;
-            default:
-            break;
+            case CENTERS -> resourceDetails.withGroupId(entityId);
+            case CLIENTS -> resourceDetails.withClientId(entityId);
+            case GROUPS -> resourceDetails.withGroupId(entityId);
+            case LOANS -> resourceDetails.withLoanId(entityId);
+            case SAVINGS -> resourceDetails.withSavingsId(entityId);
+            case INVALID -> {
+            }
+            case LOAN_RECALCULATION_REST_DETAIL -> {
+            }
+            default -> {
+            }
         }
         return resourceDetails.build();
     }

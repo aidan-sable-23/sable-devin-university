@@ -22,6 +22,14 @@ apply plugin: 'org.asciidoctor.jvm.revealjs'
 // apply plugin: 'org.asciidoctor.jvm.epub'
 // apply plugin: 'org.asciidoctor.kindlegen.base'
 
+def ghostscriptAvailable = (System.getenv('PATH') ?: '').split(File.pathSeparator).any { dir ->
+    [
+        'gs',
+        'gswin64c.exe',
+        'gswin32c.exe'
+    ].any { new File(dir, it).canExecute() }
+}
+
 asciidoctorj {
     version = '2.5.3'
 
@@ -85,6 +93,9 @@ asciidoctorPdf {
         include('index.adoc')
     }
     outputDir 'build/docs/pdf'
+    if (ghostscriptAvailable) {
+        attributes ghostscript: ''
+    }
 
     logging.captureStandardError LogLevel.INFO
 
@@ -117,5 +128,5 @@ task doc(type: Zip) {
             }
         }
     }
-    archiveName "${project.name}-${project.version}.zip"
+    archiveFileName = "${project.name}-${project.version}.zip"
 }

@@ -66,12 +66,8 @@ public enum SavingsInterestCalculationDaysInYearType {
         SavingsInterestCalculationDaysInYearType repaymentFrequencyType = SavingsInterestCalculationDaysInYearType.INVALID;
         if (type != null) {
             switch (type) {
-                case 360:
-                    repaymentFrequencyType = SavingsInterestCalculationDaysInYearType.DAYS_360;
-                break;
-                case 365:
-                    repaymentFrequencyType = SavingsInterestCalculationDaysInYearType.DAYS_365;
-                break;
+                case 360 -> repaymentFrequencyType = SavingsInterestCalculationDaysInYearType.DAYS_360;
+                case 365 -> repaymentFrequencyType = SavingsInterestCalculationDaysInYearType.DAYS_365;
             }
         }
         return repaymentFrequencyType;

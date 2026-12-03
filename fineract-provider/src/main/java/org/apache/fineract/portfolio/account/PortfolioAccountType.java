@@ -59,12 +59,8 @@ public enum PortfolioAccountType {
         PortfolioAccountType enumType = PortfolioAccountType.INVALID;
         if (type != null) {
             switch (type) {
-                case 1:
-                    enumType = LOAN;
-                break;
-                case 2:
-                    enumType = SAVINGS;
-                break;
+                case 1 -> enumType = LOAN;
+                case 2 -> enumType = SAVINGS;
             }
         }
         return enumType;

@@ -272,10 +272,9 @@ public final class CenterData implements Serializable {
         if (this == o) {
             return true;
         }
-        if (!(o instanceof CenterData)) {
+        if (!(o instanceof CenterData that)) {
             return false;
         }
-        CenterData that = (CenterData) o;
         return (active == that.active) && Objects.equals(id, that.id) && Objects.equals(accountNo, that.accountNo)
                 && Objects.equals(name, that.name) && Objects.equals(externalId, that.externalId) && Objects.equals(officeId, that.officeId)
                 && Objects.equals(officeName, that.officeName) && Objects.equals(staffId, that.staffId)

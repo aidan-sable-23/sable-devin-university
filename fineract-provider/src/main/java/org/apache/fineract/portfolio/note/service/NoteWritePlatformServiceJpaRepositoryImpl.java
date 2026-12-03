@@ -179,25 +179,13 @@ public class NoteWritePlatformServiceJpaRepositoryImpl implements NoteWritePlatf
 
         final String resourceUrl = getResourceUrlFromCommand(command); // command.getSupportedEntityType();
         final NoteType type = NoteType.fromApiUrl(resourceUrl);
-        switch (type) {
-            case CLIENT: {
-                return createClientNote(command);
-            }
-            case GROUP: {
-                return createGroupNote(command);
-            }
-            case LOAN: {
-                return createLoanNote(command);
-            }
-            case LOAN_TRANSACTION: {
-                return createLoanTransactionNote(command);
-            }
-            // case SAVING_ACCOUNT: {
-            // return createSavingAccountNote(command);
-            // }
-            default:
-                throw new NoteResourceNotSupportedException(resourceUrl);
-        }
+        return switch (type) {
+            case CLIENT -> createClientNote(command);
+            case GROUP -> createGroupNote(command);
+            case LOAN -> createLoanNote(command);
+            case LOAN_TRANSACTION -> createLoanTransactionNote(command);
+            default -> throw new NoteResourceNotSupportedException(resourceUrl);
+        };
 
     }
 
@@ -377,25 +365,13 @@ public class NoteWritePlatformServiceJpaRepositoryImpl implements NoteWritePlatf
         final String resourceUrl = getResourceUrlFromCommand(command); // command.getSupportedEntityType();
         final NoteType type = NoteType.fromApiUrl(resourceUrl);
 
-        switch (type) {
-            case CLIENT: {
-                return updateClientNote(command);
-            }
-            case GROUP: {
-                return updateGroupNote(command);
-            }
-            case LOAN: {
-                return updateLoanNote(command);
-            }
-            case LOAN_TRANSACTION: {
-                return updateLoanTransactionNote(command);
-            }
-            // case SAVING_ACCOUNT: {
-            // return updateSavingAccountNote(command);
-            // }
-            default:
-                throw new NoteResourceNotSupportedException(resourceUrl);
-        }
+        return switch (type) {
+            case CLIENT -> updateClientNote(command);
+            case GROUP -> updateGroupNote(command);
+            case LOAN -> updateLoanNote(command);
+            case LOAN_TRANSACTION -> updateLoanTransactionNote(command);
+            default -> throw new NoteResourceNotSupportedException(resourceUrl);
+        };
     }
 
     @Override
@@ -417,47 +393,37 @@ public class NoteWritePlatformServiceJpaRepositoryImpl implements NoteWritePlatf
         Long resourceId = null;
         Note noteForUpdate = null;
         switch (type) {
-            case CLIENT: {
+            case CLIENT -> {
                 resourceId = command.getClientId();
                 final Client client = this.clientRepository.findOneWithNotFoundDetection(resourceId);
                 noteForUpdate = this.noteRepository.findByClientAndId(client, noteId);
             }
-            break;
-            case GROUP: {
+            case GROUP -> {
                 final Long groupId = command.getGroupId();
                 resourceId = groupId;
                 Group group = this.groupRepository.findById(groupId).orElseThrow(() -> new GroupNotFoundException(groupId));
                 noteForUpdate = this.noteRepository.findByGroupAndId(group, noteId);
             }
-            break;
-            case LOAN: {
+            case LOAN -> {
                 resourceId = command.getLoanId();
                 final Loan loan = this.loanRepository.findOneWithNotFoundDetection(resourceId);
                 noteForUpdate = this.noteRepository.findByLoanAndId(loan, noteId);
             }
-            break;
-            case LOAN_TRANSACTION: {
+            case LOAN_TRANSACTION -> {
                 resourceId = command.subentityId();
                 final Long loanTransactionId = resourceId;
                 final LoanTransaction loanTransaction = this.loanTransactionRepository.findById(loanTransactionId)
                         .orElseThrow(() -> new LoanTransactionNotFoundException(loanTransactionId));
                 noteForUpdate = this.noteRepository.findByLoanTransactionAndId(loanTransaction, noteId);
             }
-            break;
-            // case SAVING_ACCOUNT: {
-            // noteForUpdate =
-            // this.noteRepository.findBySavingAccountIdAndId(resourceId,
-            // noteId);
-            // }
-            // break;
-            case SAVING_ACCOUNT:
-            break;
-            case SHARE_ACCOUNT:
+            case SAVING_ACCOUNT -> {
+            }
+            case SHARE_ACCOUNT -> {
                 LOG.error("TODO Implement getNoteForDelete for SHARE_ACCOUNT");
-            break;
-            case SAVINGS_TRANSACTION:
+            }
+            case SAVINGS_TRANSACTION -> {
                 LOG.error("TODO Implement getNoteForDelete for SAVINGS_TRANSACTION");
-            break;
+            }
         }
         if (noteForUpdate == null) {
             throw new NoteNotFoundException(noteId, resourceId, type.name().toLowerCase());

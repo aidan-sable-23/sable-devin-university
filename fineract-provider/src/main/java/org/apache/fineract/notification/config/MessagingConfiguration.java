@@ -18,8 +18,8 @@
  */
 package org.apache.fineract.notification.config;
 
-import javax.jms.ExceptionListener;
-import javax.jms.JMSException;
+import jakarta.jms.ExceptionListener;
+import jakarta.jms.JMSException;
 import org.apache.activemq.ActiveMQConnectionFactory;
 import org.apache.fineract.infrastructure.core.config.EnableFineractEventsCondition;
 import org.apache.fineract.notification.eventandlistener.NotificationEventListener;
@@ -40,11 +40,15 @@ import org.springframework.jms.listener.DefaultMessageListenerContainer;
 @Conditional(EnableFineractEventsCondition.class)
 public class MessagingConfiguration {
 
-    @Autowired
-    private Environment env;
+    private final Environment env;
+
+    private final NotificationEventListener notificationEventListener;
 
     @Autowired
-    private NotificationEventListener notificationEventListener;
+    public MessagingConfiguration(final Environment env, final NotificationEventListener notificationEventListener) {
+        this.env = env;
+        this.notificationEventListener = notificationEventListener;
+    }
 
     @Bean
     public Logger loggerBean() {

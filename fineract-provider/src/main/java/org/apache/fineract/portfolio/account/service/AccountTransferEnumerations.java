@@ -42,16 +42,16 @@ public final class AccountTransferEnumerations {
 
         if (type != null) {
             switch (type) {
-                case INVALID:
-                break;
-                case LOAN:
+                case INVALID -> {
+                }
+                case LOAN -> {
                     optionData = new EnumOptionData(PortfolioAccountType.LOAN.getValue().longValue(), PortfolioAccountType.LOAN.getCode(),
                             "Loan Account");
-                break;
-                case SAVINGS:
+                }
+                case SAVINGS -> {
                     optionData = new EnumOptionData(PortfolioAccountType.SAVINGS.getValue().longValue(),
                             PortfolioAccountType.SAVINGS.getCode(), "Savings Account");
-                break;
+                }
             }
         }
 
@@ -66,16 +66,16 @@ public final class AccountTransferEnumerations {
         EnumOptionData optionData = null;
         if (type != null) {
             switch (type) {
-                case INVALID:
-                break;
-                case PERIODIC:
+                case INVALID -> {
+                }
+                case PERIODIC -> {
                     optionData = new EnumOptionData(AccountTransferRecurrenceType.PERIODIC.getValue().longValue(),
                             AccountTransferRecurrenceType.PERIODIC.getCode(), "Periodic Recurrence");
-                break;
-                case AS_PER_DUES:
+                }
+                case AS_PER_DUES -> {
                     optionData = new EnumOptionData(AccountTransferRecurrenceType.AS_PER_DUES.getValue().longValue(),
                             AccountTransferRecurrenceType.AS_PER_DUES.getCode(), "As Per Dues Recurrence");
-                break;
+                }
             }
         }
         return optionData;
@@ -89,24 +89,24 @@ public final class AccountTransferEnumerations {
         EnumOptionData optionData = null;
         if (type != null) {
             switch (type) {
-                case INVALID:
-                break;
-                case ACCOUNT_TRANSFER:
+                case INVALID -> {
+                }
+                case ACCOUNT_TRANSFER -> {
                     optionData = new EnumOptionData(AccountTransferType.ACCOUNT_TRANSFER.getValue().longValue(),
                             AccountTransferType.ACCOUNT_TRANSFER.getCode(), "Account Transfer");
-                break;
-                case LOAN_REPAYMENT:
+                }
+                case LOAN_REPAYMENT -> {
                     optionData = new EnumOptionData(AccountTransferType.LOAN_REPAYMENT.getValue().longValue(),
                             AccountTransferType.LOAN_REPAYMENT.getCode(), "Loan Repayment");
-                break;
-                case CHARGE_PAYMENT:
+                }
+                case CHARGE_PAYMENT -> {
                     optionData = new EnumOptionData(AccountTransferType.CHARGE_PAYMENT.getValue().longValue(),
                             AccountTransferType.CHARGE_PAYMENT.getCode(), "Charge Payment");
-                break;
-                case INTEREST_TRANSFER:
+                }
+                case INTEREST_TRANSFER -> {
                     optionData = new EnumOptionData(AccountTransferType.INTEREST_TRANSFER.getValue().longValue(),
                             AccountTransferType.INTEREST_TRANSFER.getCode(), "Interest Transfer");
-                break;
+                }
             }
         }
         return optionData;
@@ -120,24 +120,24 @@ public final class AccountTransferEnumerations {
         EnumOptionData optionData = null;
         if (type != null) {
             switch (type) {
-                case INVALID:
-                break;
-                case HIGH:
+                case INVALID -> {
+                }
+                case HIGH -> {
                     optionData = new EnumOptionData(StandingInstructionPriority.HIGH.getValue().longValue(),
                             StandingInstructionPriority.HIGH.getCode(), "High Priority");
-                break;
-                case LOW:
+                }
+                case LOW -> {
                     optionData = new EnumOptionData(StandingInstructionPriority.LOW.getValue().longValue(),
                             StandingInstructionPriority.LOW.getCode(), "Low Priority");
-                break;
-                case MEDIUM:
+                }
+                case MEDIUM -> {
                     optionData = new EnumOptionData(StandingInstructionPriority.MEDIUM.getValue().longValue(),
                             StandingInstructionPriority.MEDIUM.getCode(), "Medium Priority");
-                break;
-                case URGENT:
+                }
+                case URGENT -> {
                     optionData = new EnumOptionData(StandingInstructionPriority.URGENT.getValue().longValue(),
                             StandingInstructionPriority.URGENT.getCode(), "Urgent Priority");
-                break;
+                }
             }
         }
         return optionData;
@@ -151,20 +151,20 @@ public final class AccountTransferEnumerations {
         EnumOptionData optionData = null;
         if (type != null) {
             switch (type) {
-                case INVALID:
-                break;
-                case ACTIVE:
+                case INVALID -> {
+                }
+                case ACTIVE -> {
                     optionData = new EnumOptionData(StandingInstructionStatus.ACTIVE.getValue().longValue(),
                             StandingInstructionStatus.ACTIVE.getCode(), "Active");
-                break;
-                case DELETED:
+                }
+                case DELETED -> {
                     optionData = new EnumOptionData(StandingInstructionStatus.DELETED.getValue().longValue(),
                             StandingInstructionStatus.DELETED.getCode(), "Deleted");
-                break;
-                case DISABLED:
+                }
+                case DISABLED -> {
                     optionData = new EnumOptionData(StandingInstructionStatus.DISABLED.getValue().longValue(),
                             StandingInstructionStatus.DISABLED.getCode(), "Disabled");
-                break;
+                }
             }
         }
         return optionData;
@@ -178,17 +178,16 @@ public final class AccountTransferEnumerations {
         EnumOptionData optionData = null;
         if (type != null) {
             switch (type) {
-                case INVALID:
-                break;
-                case DUES:
+                case INVALID -> {
+                }
+                case DUES -> {
                     optionData = new EnumOptionData(StandingInstructionType.DUES.getValue().longValue(),
                             StandingInstructionType.DUES.getCode(), "Dues");
-                break;
-                case FIXED:
+                }
+                case FIXED -> {
                     optionData = new EnumOptionData(StandingInstructionType.FIXED.getValue().longValue(),
                             StandingInstructionType.FIXED.getCode(), "Fixed");
-                break;
-
+                }
             }
         }
         return optionData;
