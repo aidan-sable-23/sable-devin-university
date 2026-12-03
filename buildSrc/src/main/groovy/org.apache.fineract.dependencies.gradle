@@ -18,12 +18,15 @@
  */
 apply plugin: 'io.spring.dependency-management'
 
+ext['spring-security.version'] = '5.8.16'
+
 // Configuration for the dependency management plugin
 // https://github.com/spring-gradle-plugins/dependency-management-plugin
 dependencyManagement {
     imports {
         mavenBom 'org.springframework:spring-framework-bom:5.3.22'
         mavenBom 'org.springframework.boot:spring-boot-dependencies:2.7.18'
+        mavenBom 'org.springframework.security:spring-security-bom:5.8.16'
         mavenBom 'org.jetbrains.kotlin:kotlin-bom:1.7.10'
         mavenBom 'org.junit:junit-bom:5.8.2'
         mavenBom 'com.fasterxml.jackson:jackson-bom:2.13.3'
