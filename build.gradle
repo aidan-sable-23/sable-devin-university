@@ -23,6 +23,9 @@ buildscript {
         retrofitVersion = '2.9.0'
         okhttpVersion = '4.9.3'
         oltuVersion = '1.0.1'
+        // Servlet container used by the Cargo-based test modules (integration-tests, oauth2-tests, twofactor-tests)
+        tomcatVersion = '9.0.65'
+        tomcatContainerId = "tomcat${tomcatVersion.tokenize('.')[0]}x"
         fineractJavaProjects = subprojects.findAll{
             [
                 'fineract-api',
