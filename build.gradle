@@ -95,6 +95,11 @@ gradle clean bootRun'''
 
 ext['swaggerFile'] = "$rootDir/fineract-provider/build/classes/java/main/static/fineract.yaml".toString()
 
+abstract class RatSerialService implements org.gradle.api.services.BuildService<org.gradle.api.services.BuildServiceParameters.None> {}
+def ratSerialService = gradle.sharedServices.registerIfAbsent('ratSerial', RatSerialService) {
+    maxParallelUsages = 1
+}
+
 allprojects  {
     group = 'org.apache.fineract'
 
@@ -167,6 +172,7 @@ allprojects  {
     // Configuration for Apache Release Audit Tool task
     // https://github.com/eskatos/creadur-rat-gradle
     rat {
+        usesService(ratSerialService)
         verbose = false
         reportDir = file("$buildDir/reports/rat")
         excludes = [
@@ -556,6 +562,10 @@ configure(project.fineractJavaProjects) {
         tags = 'not @ignore'
         main = 'io.cucumber.core.cli.Main'
         shorten = 'argfile'
+    }
+
+    tasks.named('cucumber').configure {
+        onlyIf { file('src/test/resources').exists() }
     }
 
     // Configuration for spotbugs plugin
