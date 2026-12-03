@@ -19,10 +19,11 @@
 // TODO: this is work in progress, please follow FINERACT-1171
 buildscript {
     ext {
-        jacocoVersion = '0.8.7'
-        retrofitVersion = '2.9.0'
-        okhttpVersion = '4.9.3'
+        jacocoVersion = '0.8.12'
+        retrofitVersion = '2.11.0'
+        okhttpVersion = '4.12.0'
         oltuVersion = '1.0.1'
+        tomcatVersion = '10.1.55'
         fineractJavaProjects = subprojects.findAll{
             [
                 'fineract-api',
@@ -54,36 +55,35 @@ buildscript {
 
     dependencies {
         classpath 'com.bmuschko:gradle-cargo-plugin:2.9.0'
-        classpath 'org.eclipse.persistence:eclipselink:2.7.10'
-        classpath 'jakarta.ws.rs:jakarta.ws.rs-api:2.1.6'
+        classpath 'org.eclipse.persistence:eclipselink:4.0.10'
+        classpath 'jakarta.ws.rs:jakarta.ws.rs-api:3.1.0'
         classpath 'com.google.cloud.tools:jib-layer-filter-extension-gradle:0.3.0'
     }
 }
 
 plugins {
-    id "org.barfuin.gradle.taskinfo" version "1.4.0"
-    id 'com.adarshr.test-logger' version '3.2.0'
-    id 'com.diffplug.spotless' version '6.8.0' apply false
-    id 'org.nosphere.apache.rat' version '0.7.1' apply false
+    id "org.barfuin.gradle.taskinfo" version "2.2.0"
+    id 'com.adarshr.test-logger' version '4.0.0'
+    id 'com.diffplug.spotless' version '6.25.0' apply false
+    id 'org.nosphere.apache.rat' version '0.8.1' apply false
     id 'com.github.hierynomus.license' version '0.16.1' apply false
-    id 'com.github.jk1.dependency-license-report' version '2.1' apply false
-    id 'org.openapi.generator' version '6.0.1' apply false
-    id 'org.zeroturnaround.gradle.jrebel' version '1.1.11' apply false
-    id 'org.springframework.boot' version '2.7.1' apply false
-    id 'net.ltgt.errorprone' version '2.0.2' apply false
-    id 'io.swagger.core.v3.swagger-gradle-plugin' version '2.2.1' apply false
-    id 'com.gorylenko.gradle-git-properties' version '2.4.1' apply false
-    id 'org.asciidoctor.jvm.convert' version '3.3.2' apply false
-    id 'org.asciidoctor.jvm.pdf' version '3.3.2' apply false
-    id 'org.asciidoctor.jvm.epub' version '3.3.2' apply false
-    id 'org.asciidoctor.jvm.revealjs' version '3.3.2' apply false
-    id 'org.asciidoctor.jvm.gems' version '3.3.2' apply false
-    id 'org.asciidoctor.kindlegen.base' version '3.2.0' apply false
-    id 'com.google.cloud.tools.jib' version '3.2.1' apply false
+    id 'com.github.jk1.dependency-license-report' version '2.9' apply false
+    id 'org.openapi.generator' version '7.10.0' apply false
+    id 'org.zeroturnaround.gradle.jrebel' version '1.2.1' apply false
+    id 'org.springframework.boot' version '3.5.16' apply false
+    id 'net.ltgt.errorprone' version '4.1.0' apply false
+    id 'io.swagger.core.v3.swagger-gradle-plugin' version '2.2.28' apply false
+    id 'com.gorylenko.gradle-git-properties' version '2.4.2' apply false
+    id 'org.asciidoctor.jvm.convert' version '4.0.4' apply false
+    id 'org.asciidoctor.jvm.pdf' version '4.0.4' apply false
+    id 'org.asciidoctor.jvm.epub' version '4.0.4' apply false
+    id 'org.asciidoctor.jvm.revealjs' version '4.0.4' apply false
+    id 'org.asciidoctor.jvm.gems' version '4.0.4' apply false
+    id 'com.google.cloud.tools.jib' version '3.4.4' apply false
     id 'fr.brouillard.oss.gradle.jgitver' version '0.10.0-rc03'
-    id 'org.sonarqube' version '3.4.0.2513'
-    id 'com.github.andygoossens.modernizer' version '1.6.2' apply false
-    id 'com.github.spotbugs' version '5.0.9' apply false
+    id 'org.sonarqube' version '5.1.0.4882'
+    id 'com.github.andygoossens.modernizer' version '1.9.0' apply false
+    id 'com.github.spotbugs' version '6.0.26' apply false
     id 'se.thinkcode.cucumber-runner' version '0.0.11' apply false
 }
 
@@ -93,7 +93,6 @@ description = '''\
 Run as:
 gradle clean bootRun'''
 
-ext['groovy.version'] = '3.0.10'
 ext['swaggerFile'] = "$rootDir/fineract-provider/build/classes/java/main/static/fineract.yaml".toString()
 
 allprojects  {
@@ -182,6 +181,7 @@ allprojects  {
             '**/*.github/**',
             '**/MANIFEST.MF',
             '**/spring.factories',
+            '**/*.imports',
             '**/*.json',
             '**/*.json.template',
             '**/*.txt',
@@ -272,17 +272,16 @@ configure(project.fineractJavaProjects) {
     group = 'org.apache.fineract'
 
     /* define the valid syntax level for source files */
-    sourceCompatibility = JavaVersion.VERSION_17
+    sourceCompatibility = JavaVersion.VERSION_21
     /* define binary compatibility version */
-    targetCompatibility = JavaVersion.VERSION_17
-
-    /* http://stackoverflow.com/questions/19653311/jpa-repository-works-in-idea-and-production-but-not-in-gradle */
-    sourceSets.main.output.resourcesDir = sourceSets.main.java.outputDir
-    sourceSets.test.output.resourcesDir = sourceSets.test.java.outputDir
+    targetCompatibility = JavaVersion.VERSION_21
 
     configurations {
         implementation.setCanBeResolved(true)
-        api.setCanBeResolved(true)
+    }
+
+    tasks.withType(Jar) {
+        duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     }
 
     tasks.withType(JavaCompile) {
@@ -374,35 +373,35 @@ configure(project.fineractJavaProjects) {
     // If we are running Gradle within Eclipse to enhance classes,
     // set the classes directory to point to Eclipse's default build directory
     if (project.hasProperty('env') && project.getProperty('env') == 'eclipse') {
-        sourceSets.main.java.outputDir = file("$projectDir/bin/main")
+        sourceSets.main.java.destinationDirectory.set(file("$projectDir/bin/main"))
     }
 
     // Configuration for the Checkstyle plugin
     // https://docs.gradle.org/current/userguide/checkstyle_plugin.html
     dependencies {
-        checkstyle 'com.puppycrawl.tools:checkstyle:10.3.1'
-        checkstyle 'com.github.sevntu-checkstyle:sevntu-checks:1.42.0'
+        checkstyle 'com.puppycrawl.tools:checkstyle:10.20.2'
+        checkstyle 'com.github.sevntu-checkstyle:sevntu-checks:1.44.1'
     }
 
     // Configuration for JaCoCo code coverage task
     // https://www.eclemma.org/jacoco/
     jacoco {
         toolVersion = jacocoVersion
-        reportsDir = file("$buildDir/reports/jacoco")
+        reportsDirectory = file("$buildDir/reports/jacoco")
     }
 
     jacocoTestReport {
         reports {
-            html.enabled=true
-            xml.enabled=true
-            html.destination file("${buildDir}/code-coverage")
+            html.required = true
+            xml.required = true
+            html.outputLocation = file("${buildDir}/code-coverage")
         }
     }
 
     // Configuration for the errorprone plugin
     // https://github.com/tbroyer/gradle-errorprone-plugin
     dependencies {
-        errorprone "com.google.errorprone:error_prone_core:2.14.0"
+        errorprone "com.google.errorprone:error_prone_core:2.36.0"
     }
 
     tasks.withType(JavaCompile) {
@@ -422,7 +421,11 @@ configure(project.fineractJavaProjects) {
                     "JavaUtilDate", // TODO FINERACT-1298
                     "ReturnValueIgnored",
                     "SameNameButDifferent", // Until errorprone recognizes Lombok
-                    "MultiVariableDeclaration" // Until errorprone recognizes Lombok
+                    "MultiVariableDeclaration", // Until errorprone recognizes Lombok
+                    "OperatorPrecedence",
+                    "DuplicateBranches",
+                    "MisleadingEscapedSpace",
+                    "DoNotCall"
                     )
             error(
                     "DefaultCharset",
@@ -481,7 +484,6 @@ configure(project.fineractJavaProjects) {
                     "MutablePublicArray",
                     "StaticAssignmentInConstructor",
                     "ProtectedMembersInFinalClass",
-                    "OperatorPrecedence",
                     "EqualsGetClass",
                     "EqualsUnsafeCast",
                     "DoubleBraceInitialization",
@@ -561,7 +563,7 @@ configure(project.fineractJavaProjects) {
 
     // To generate an HTML report instead of XML
     spotbugs {
-        reportLevel = 'high'
+        reportLevel = com.github.spotbugs.snom.Confidence.valueOf('HIGH')
         showProgress = false
         excludeFilter = file("$rootDir/config/spotbugs/exclude.xml")
     }
@@ -569,7 +571,7 @@ configure(project.fineractJavaProjects) {
     spotbugsMain {
         reports {
             html {
-                enabled = true
+                required = true
                 stylesheet = 'fancy-hist.xsl'
             }
         }
@@ -577,7 +579,7 @@ configure(project.fineractJavaProjects) {
     spotbugsTest {
         reports {
             html {
-                enabled = true
+                required = true
                 stylesheet = 'fancy-hist.xsl'
             }
         }

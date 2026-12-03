@@ -29,7 +29,7 @@ apply plugin: 'com.google.cloud.tools.jib'
 
 compileJava.doLast {
     def mainSS = sourceSets.main
-    def source = mainSS.java.classesDirectory.get()
+    def source = mainSS.java.classesDirectory.get().asFile
     copy {
         from file("src/main/resources/jpa/persistence.xml")
         into "${source}/META-INF/"
@@ -37,8 +37,8 @@ compileJava.doLast {
     javaexec {
         description = 'Performs EclipseLink static weaving of entity classes'
         def target = source
-        main 'org.eclipse.persistence.tools.weaving.jpa.StaticWeave'
-        args '-persistenceinfo', source, '-classpath', sourceSets.main.runtimeClasspath, source, target
+        mainClass.set('org.eclipse.persistence.tools.weaving.jpa.StaticWeave')
+        args '-persistenceinfo', source.absolutePath, '-classpath', sourceSets.main.runtimeClasspath.asPath, source.absolutePath, target.absolutePath
         classpath sourceSets.main.runtimeClasspath
     }
     delete {
@@ -46,40 +46,12 @@ compileJava.doLast {
     }
 }
 
-// Configuration for Swagger documentation generation task
-// https://github.com/swagger-api/swagger-core/tree/master/modules/swagger-gradle-plugin
-import org.apache.tools.ant.filters.ReplaceTokens
-
-task prepareInputYaml {
-    outputs.file("${buildDir}/tmp/swagger/fineract-input.yaml")
-
-    doLast {
-        copy {
-            from file("${projectDir}/config/swagger/fineract-input.yaml.template")
-            into file("${buildDir}/tmp/swagger")
-            rename { String filename -> return 'fineract-input.yaml' }
-            filter(ReplaceTokens, tokens: [VERSION: "${project.version}".toString()])
-        }
-    }
-}
-
-resolve {
-    logging.captureStandardOutput LogLevel.INFO
-    outputFileName = 'fineract'
-    outputFormat = 'JSONANDYAML'
-    prettyPrint = false
-    classpath = sourceSets.main.runtimeClasspath
-    outputDir = file("${buildDir}/classes/java/main/static")
-    openApiFile = file("${buildDir}/tmp/swagger/fineract-input.yaml")
-    sortOutput = true
-    dependsOn(prepareInputYaml)
-}
-
 configurations {
     providedRuntime // needed for Spring Boot executable WAR
     providedCompile
-    compile() {
+    implementation {
         exclude module: 'hibernate-entitymanager'
+        exclude module: 'hibernate-core'
         exclude module: 'hibernate-validator'
         exclude module: 'activation'
         exclude module: 'bcmail-jdk14'
@@ -93,10 +65,14 @@ configurations {
         exclude module: 'itext-rtf'
         exclude module: 'classworlds'
     }
-    runtime
 }
 
 apply from: 'dependencies.gradle'
+
+dependencies {
+    implementation 'org.mariadb.jdbc:mariadb-java-client:2.7.6'
+    implementation 'org.postgresql:postgresql:42.4.0'
+}
 
 // Configuration for the modernizer plugin
 // https://github.com/andygoossens/gradle-modernizer-plugin
@@ -112,7 +88,7 @@ modernizer {
 // set the classes directory to point to Eclipse's default build directory
 if (project.hasProperty('env') && project.getProperty('env') == 'eclipse')
 {
-    sourceSets.main.java.outputDir = new File(rootProject.projectDir, "fineract-provider/bin/main")
+    sourceSets.main.java.destinationDirectory.set(new File(rootProject.projectDir, "fineract-provider/bin/main"))
 }
 
 eclipse
@@ -121,10 +97,6 @@ eclipse
         buildCommand([ LaunchConfigHandle: "<project>/.externalToolBuilders/OpenJPA Enhance Builder.launch" ],  'org.eclipse.ui.externaltools.ExternalToolBuilder')
     }
 }
-
-/* http://stackoverflow.com/questions/19653311/jpa-repository-works-in-idea-and-production-but-not-in-gradle */
-sourceSets.main.output.resourcesDir = sourceSets.main.java.outputDir
-sourceSets.test.output.resourcesDir = sourceSets.test.java.outputDir
 
 if (!(project.hasProperty('env') && project.getProperty('env') == 'dev')) {
     sourceSets {
@@ -219,11 +191,6 @@ bootRun {
     jvmArgs = [
         "-Dspring.output.ansi.enabled=ALWAYS"
     ]
-
-    dependencies {
-        implementation 'org.mariadb.jdbc:mariadb-java-client:2.7.6'
-        implementation 'org.postgresql:postgresql:42.4.0'
-    }
 }
 
 springBoot {
@@ -233,15 +200,15 @@ springBoot {
 bootJar {
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     manifest {
-        attributes('Main-Class': 'org.springframework.boot.loader.PropertiesLauncher', 'Implementation-Title': 'Apache Fineract', 'Implementation-Version': project.version)
+        attributes('Main-Class': 'org.springframework.boot.loader.launch.PropertiesLauncher', 'Implementation-Title': 'Apache Fineract', 'Implementation-Version': project.version)
     }
-    classifier = ''
+    archiveClassifier = ''
     dependsOn resolve
 }
 
 jib {
     from {
-        image = 'azul/zulu-openjdk-alpine:17'
+        image = 'azul/zulu-openjdk-alpine:21'
     }
 
     to {
@@ -284,11 +251,6 @@ jib {
 
     allowInsecureRegistries = true
 
-    dependencies {
-        implementation 'org.mariadb.jdbc:mariadb-java-client:2.7.6'
-        implementation 'org.postgresql:postgresql:42.4.0'
-    }
-
     pluginExtensions {
         pluginExtension {
             implementation = 'com.google.cloud.tools.jib.gradle.extension.layerfilter.JibLayerFilterExtension'
@@ -328,7 +290,6 @@ tasks.jibDockerBuild.dependsOn(bootJar)
 // Configuration for git properties gradle plugin
 // https://github.com/n0mer/gradle-git-properties
 gitProperties {
-    gitPropertiesResourceDir = file("$buildDir/classes/java/main")
     dateFormat = "yyyy-MM-dd'T'HH:mmZ"
     dateFormatTimeZone = "GMT"
     failOnNoGitDirectory = false
@@ -337,12 +298,42 @@ gitProperties {
 // make sure the generateGitProperties task always executes (even when git.properties is not changed)
 generateGitProperties.outputs.upToDateWhen { false }
 
+// Configuration for Swagger documentation generation task
+// https://github.com/swagger-api/swagger-core/tree/master/modules/swagger-gradle-plugin
+import org.apache.tools.ant.filters.ReplaceTokens
+
+task prepareInputYaml {
+    outputs.file("${buildDir}/tmp/swagger/fineract-input.yaml")
+
+    doLast {
+        copy {
+            from file("${projectDir}/config/swagger/fineract-input.yaml.template")
+            into file("${buildDir}/tmp/swagger")
+            rename { String filename -> return 'fineract-input.yaml' }
+            filter(ReplaceTokens, tokens: [VERSION: "${project.version}".toString()])
+        }
+    }
+}
+
+resolve {
+    logging.captureStandardOutput LogLevel.INFO
+    outputFileName = 'fineract'
+    outputFormat = 'JSONANDYAML'
+    prettyPrint = false
+    classpath = sourceSets.main.runtimeClasspath
+    outputDir = file("${buildDir}/classes/java/main/static")
+    openApiFile = file("${buildDir}/tmp/swagger/fineract-input.yaml")
+    sortOutput = true
+    dependsOn(prepareInputYaml)
+}
+
 // NOTE: Gradle suggested these dependencies
 jar.dependsOn resolve
 test.dependsOn resolve
 checkstyleMain.dependsOn resolve
 checkstyleTest.dependsOn resolve
 rat.dependsOn prepareInputYaml
+spotbugsMain.dependsOn resolve
 spotbugsTest.dependsOn resolve
-compileTestJava.dependsOn ':fineract-client:processResources'
-bootJarMainClassName.dependsOn resolve
+compileTestJava.dependsOn resolve, ':fineract-client:processResources'
+resolveMainClassName.dependsOn resolve

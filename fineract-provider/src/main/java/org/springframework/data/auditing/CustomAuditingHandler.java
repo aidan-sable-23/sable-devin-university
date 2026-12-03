@@ -98,7 +98,7 @@ public class CustomAuditingHandler extends AuditingHandler {
      *            must not be {@literal null}.
      */
     @Override
-    <T> T markCreated(Auditor auditor, T source) {
+    <T> T markCreated(Auditor<?> auditor, T source) {
 
         Assert.notNull(source, "Source entity must not be null");
 
@@ -112,14 +112,14 @@ public class CustomAuditingHandler extends AuditingHandler {
      * @param source
      */
     @Override
-    <T> T markModified(Auditor auditor, T source) {
+    <T> T markModified(Auditor<?> auditor, T source) {
 
         Assert.notNull(source, "Source entity must not be null");
 
         return touch(auditor, source, false);
     }
 
-    private <T> T touch(Auditor auditor, T target, boolean isNew) {
+    private <T> T touch(Auditor<?> auditor, T target, boolean isNew) {
 
         Optional<AuditableBeanWrapper<T>> wrapper = factory.getBeanWrapperFor(target);
 
@@ -148,7 +148,7 @@ public class CustomAuditingHandler extends AuditingHandler {
      * @param isNew
      * @return
      */
-    private void touchAuditor(Auditor auditor, AuditableBeanWrapper<?> wrapper, boolean isNew) {
+    private void touchAuditor(Auditor<?> auditor, AuditableBeanWrapper<?> wrapper, boolean isNew) {
 
         if (!auditor.isPresent()) {
             return;

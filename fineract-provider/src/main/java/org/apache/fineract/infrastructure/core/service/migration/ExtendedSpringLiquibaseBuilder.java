@@ -59,8 +59,8 @@ public class ExtendedSpringLiquibaseBuilder {
             this.changeLogParameters.putAll(liquibaseProperties.getParameters());
         }
         this.changeLog = liquibaseProperties.getChangeLog();
-        if (isNotBlank(liquibaseProperties.getContexts())) {
-            this.contexts.add(liquibaseProperties.getContexts());
+        if (liquibaseProperties.getContexts() != null) {
+            this.contexts.addAll(liquibaseProperties.getContexts());
         }
         this.clearCheckSums = liquibaseProperties.isClearChecksums();
         this.liquibaseSchema = liquibaseProperties.getLiquibaseSchema();
@@ -68,7 +68,7 @@ public class ExtendedSpringLiquibaseBuilder {
         this.databaseChangeLogTable = liquibaseProperties.getDatabaseChangeLogTable();
         this.databaseChangeLogLockTable = liquibaseProperties.getDatabaseChangeLogLockTable();
         this.shouldRun = liquibaseProperties.isEnabled();
-        this.labels = liquibaseProperties.getLabels();
+        this.labels = liquibaseProperties.getLabelFilter() != null ? Joiner.on(",").join(liquibaseProperties.getLabelFilter()) : null;
         this.rollbackFile = liquibaseProperties.getRollbackFile();
         this.testRollbackOnUpdate = liquibaseProperties.isTestRollbackOnUpdate();
         this.tag = liquibaseProperties.getTag();

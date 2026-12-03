@@ -33,7 +33,7 @@ dependencies {
             'org.springframework.boot:spring-boot-starter-oauth2-resource-server',
             'org.springframework.boot:spring-boot-starter-actuator',
 
-            'org.glassfish.jersey.media:jersey-media-multipart:2.36',
+            'org.glassfish.jersey.media:jersey-media-multipart',
 
             'org.springframework:spring-jms',
             'org.springframework:spring-context-support',
@@ -42,6 +42,7 @@ dependencies {
             'com.google.code.gson:gson',
 
             'jakarta.jms:jakarta.jms-api',
+            'jakarta.transaction:jakarta.transaction-api',
             'jakarta.management.j2ee:jakarta.management.j2ee-api',
 
             'com.squareup.retrofit2:retrofit',
@@ -65,46 +66,38 @@ dependencies {
             'javax.cache:cache-api',
 
             'com.github.spotbugs:spotbugs-annotations',
-            'io.swagger.core.v3:swagger-annotations',
+            'io.swagger.core.v3:swagger-annotations-jakarta',
 
             'com.google.cloud.sql:mysql-socket-factory-connector-j-8',
             'com.squareup.retrofit2:converter-gson',
-            'com.sun.activation:jakarta.activation',
-            'com.sun.mail:jakarta.mail',
+            'jakarta.activation:jakarta.activation-api',
+            'jakarta.mail:jakarta.mail-api',
+            'org.eclipse.angus:jakarta.mail',
 
-            'org.springdoc:springdoc-openapi-ui',
-            'org.springdoc:springdoc-openapi-common',
-            'org.springdoc:springdoc-openapi-security',
+            'org.springdoc:springdoc-openapi-starter-webmvc-ui',
             'org.mapstruct:mapstruct',
             )
 
-    implementation ('org.apache.commons:commons-email') {
-        exclude group: 'com.sun.mail', module: 'javax.mail'
-        exclude group: 'javax.activation', module: 'activation'
-    }
+    implementation ('org.apache.commons:commons-email2-jakarta')
 
     implementation('org.springframework.boot:spring-boot-starter-jersey') {
         exclude group: 'org.glassfish.hk2.external', module: 'aopalliance-repackaged'
         exclude group: 'org.glassfish.hk2', module: 'hk2-runlevel'
         exclude group: 'org.hibernate.validator', module: 'hibernate-validator'
-        exclude group: 'jakarta.activation', module: 'jakarta.activation-api'
     }
     implementation('org.dom4j:dom4j') {
         exclude group: 'javax.xml.bind'
     }
-    implementation ('jakarta.xml.bind:jakarta.xml.bind-api') {
-        exclude group: 'jakarta.activation'
-    }
+    implementation ('jakarta.xml.bind:jakarta.xml.bind-api')
     implementation ('org.apache.activemq:activemq-broker') {
         exclude group: 'org.apache.geronimo.specs'
         exclude group: 'javax.annotation', module: 'javax.annotation-api'
     }
     implementation ('org.springframework.boot:spring-boot-starter-data-jpa') {
         exclude group: 'org.hibernate'
+        exclude group: 'org.hibernate.orm'
     }
-    implementation('org.eclipse.persistence:org.eclipse.persistence.jpa') {
-        exclude group: 'org.eclipse.persistence', module: 'jakarta.persistence'
-    }
+    implementation('org.eclipse.persistence:org.eclipse.persistence.jpa')
     implementation ('org.quartz-scheduler:quartz') {
         exclude group: 'com.zaxxer', module: 'HikariCP-java7'
     }
@@ -117,7 +110,7 @@ dependencies {
         exclude group: 'com.sun.mail', module: 'javax.mail'
     }
 
-    implementation ('org.ehcache:ehcache') {
+    implementation ('org.ehcache:ehcache:3.10.8:jakarta') {
         exclude group: 'com.sun.activation'
     }
 
@@ -131,17 +124,15 @@ dependencies {
         exclude group: 'xml-apis'
     }
 
-    runtimeOnly('org.glassfish.jaxb:jaxb-runtime') {
-        exclude group: 'com.sun.activation'
-    }
+    runtimeOnly('org.glassfish.jaxb:jaxb-runtime')
 
     // runtimeOnly dependencies are things that Fineract code has no direct compile time dependency on, but which must be present at run-time
     runtimeOnly(
-            'org.apache.bval:org.apache.bval.bundle',
+            'org.apache.bval:bval-jsr',
 
             // Although fineract (at the time of writing) doesn't have any compile time dep. on httpclient,
             // it's useful to have this for the Spring Boot TestRestTemplate http://docs.spring.io/spring-boot/docs/current-SNAPSHOT/reference/htmlsingle/#boot-features-rest-templates-test-utility
-            'org.apache.httpcomponents:httpclient'
+            'org.apache.httpcomponents.client5:httpclient5'
             )
 
     compileOnly 'org.projectlombok:lombok'
