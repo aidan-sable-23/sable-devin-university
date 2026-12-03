@@ -86,6 +86,9 @@ asciidoctorPdf {
     }
     outputDir 'build/docs/pdf'
 
+    // run in a separate JVM: the Gradle build classpath carries SnakeYAML 2.x, which breaks JRuby's Psych (prawn needs YAML)
+    executionMode = JAVA_EXEC
+
     logging.captureStandardError LogLevel.INFO
 
     // TODO: @vidakovic prepare a nicer theme

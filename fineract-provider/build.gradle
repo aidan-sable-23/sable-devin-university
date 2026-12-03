@@ -314,6 +314,14 @@ task prepareInputYaml {
     }
 }
 
+// The swagger-gradle-plugin defaults to the javax (swagger-jaxrs2) scanner, which finds no jakarta.ws.rs resources
+dependencies {
+    swaggerDeps 'org.apache.commons:commons-lang3',
+            'io.swagger.core.v3:swagger-jaxrs2-jakarta',
+            'jakarta.ws.rs:jakarta.ws.rs-api',
+            'jakarta.servlet:jakarta.servlet-api'
+}
+
 resolve {
     logging.captureStandardOutput LogLevel.INFO
     outputFileName = 'fineract'
@@ -324,6 +332,14 @@ resolve {
     openApiFile = file("${buildDir}/tmp/swagger/fineract-input.yaml")
     sortOutput = true
     dependsOn(prepareInputYaml)
+
+    // swagger-core 2.2 emits "enum: [null]" for unparseable allowableValues; OpenAPI Generator 7 then generates an empty enum
+    doLast {
+        def json = file("${buildDir}/classes/java/main/static/fineract.json")
+        json.text = json.text.replace('"enum":[null],', '')
+        def yaml = file("${buildDir}/classes/java/main/static/fineract.yaml")
+        yaml.text = yaml.text.replaceAll(/(?m)^(\s+)enum:\n\1- null\n/, '')
+    }
 }
 
 // NOTE: Gradle suggested these dependencies

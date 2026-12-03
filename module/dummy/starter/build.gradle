@@ -21,3 +21,6 @@ description = 'Fineract Module: Dummy Starter'
 group = 'org.apache.fineract.dummy.starter'
 
 apply from: 'dependencies.gradle'
+
+// no cucumber features in this module
+tasks.cucumber.onlyIf { false }

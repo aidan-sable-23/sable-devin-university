@@ -56,6 +56,8 @@ task buildJavaSdk(type: org.openapitools.generator.gradle.plugin.tasks.GenerateT
         useRxJava2: 'false',
         library: 'retrofit2',
         hideGenerationTimestamp: 'true',
+        useJakartaEe: 'true',
+        openApiNullable: 'false',
     ]
     generateModelTests = false
     generateApiTests = false
