@@ -39,6 +39,7 @@ import org.springframework.boot.web.servlet.support.SpringBootServletInitializer
 
 public class ServerApplication extends SpringBootServletInitializer {
 
+    @SuppressWarnings("checkstyle:FinalClass")
     private static class Configuration extends AbstractApplicationConfiguration {}
 
     @Override

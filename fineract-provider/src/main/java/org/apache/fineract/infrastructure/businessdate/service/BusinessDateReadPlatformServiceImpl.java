@@ -64,7 +64,7 @@ public class BusinessDateReadPlatformServiceImpl implements BusinessDateReadPlat
             log.error("Business date with the provided type cannot be found {}", type);
             throw BusinessDateNotFoundException.notFound(type);
         }
-        return mapper.map(businessDate.get());
+        return mapper.map(businessDate.orElseThrow());
     }
 
     @Override

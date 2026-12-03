@@ -75,7 +75,7 @@ public class LoanScheduleHistoryWritePlatformServiceImpl implements LoanSchedule
 
             LocalDateTime createdOnDate = null;
             if (repaymentScheduleInstallment.getCreatedDate().isPresent()) {
-                createdOnDate = repaymentScheduleInstallment.getCreatedDate().get(); // NOSONAR
+                createdOnDate = repaymentScheduleInstallment.getCreatedDate().orElseThrow();
             }
 
             final Long createdByUser = repaymentScheduleInstallment.getCreatedBy().orElse(null);
@@ -84,7 +84,7 @@ public class LoanScheduleHistoryWritePlatformServiceImpl implements LoanSchedule
             LocalDateTime lastModifiedOnDate = null;
 
             if (repaymentScheduleInstallment.getLastModifiedDate().isPresent()) {
-                lastModifiedOnDate = repaymentScheduleInstallment.getLastModifiedDate().get(); // NOSONAR
+                lastModifiedOnDate = repaymentScheduleInstallment.getLastModifiedDate().orElseThrow();
             }
 
             LoanRepaymentScheduleHistory loanRepaymentScheduleHistory = LoanRepaymentScheduleHistory.instance(loan, loanRescheduleRequest,

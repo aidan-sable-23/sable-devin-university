@@ -37,6 +37,7 @@ import org.springframework.http.HttpMethod;
 import org.springframework.security.authorization.AuthorizationDecision;
 import org.springframework.security.authorization.AuthorizationManager;
 import org.springframework.security.authorization.AuthorizationManagers;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
@@ -85,7 +86,8 @@ public class OAuth2SecurityConfig {
 
         http //
                 .securityMatcher("/api/**") //
-                .csrf(AbstractHttpConfigurer::disable) // NOSONAR only creating a service that is used by non-browser clients
+                .csrf(AbstractHttpConfigurer::disable) // NOSONAR only creating a service that is used by non-browser
+                                                       // clients
                 .authorizeHttpRequests(auth -> auth //
                         .requestMatchers(HttpMethod.OPTIONS, "/api/**").permitAll() //
                         .requestMatchers(HttpMethod.POST, "/api/*/echo").permitAll() //
@@ -104,7 +106,7 @@ public class OAuth2SecurityConfig {
                 .addFilterAfter(twoFactorAuthenticationFilter, BasicAuthenticationFilter.class); //
 
         if (serverProperties.getSsl() != null && serverProperties.getSsl().isEnabled()) {
-            http.redirectToHttps(https -> {});
+            http.redirectToHttps(Customizer.withDefaults());
         }
 
         return http.build();

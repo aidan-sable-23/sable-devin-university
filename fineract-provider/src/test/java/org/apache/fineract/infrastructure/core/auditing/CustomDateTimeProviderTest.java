@@ -45,13 +45,13 @@ public class CustomDateTimeProviderTest {
         Optional<TemporalAccessor> dateTimeProvider = CustomDateTimeProvider.INSTANCE.getNow();
         LocalDateTime now = LocalDateTime.now(ZoneId.systemDefault());
         assertTrue(dateTimeProvider.isPresent());
-        assertTrue(dateTimeProvider.get() instanceof LocalDateTime);
+        assertTrue(dateTimeProvider.orElseThrow() instanceof LocalDateTime);
 
-        assertEquals(now.getYear(), ((LocalDateTime) dateTimeProvider.get()).getYear());
-        assertEquals(now.getMonth(), ((LocalDateTime) dateTimeProvider.get()).getMonth());
-        assertEquals(now.getDayOfMonth(), ((LocalDateTime) dateTimeProvider.get()).getDayOfMonth());
-        assertEquals(now.getHour(), ((LocalDateTime) dateTimeProvider.get()).getHour());
-        assertEquals(now.getMinute(), ((LocalDateTime) dateTimeProvider.get()).getMinute());
+        assertEquals(now.getYear(), ((LocalDateTime) dateTimeProvider.orElseThrow()).getYear());
+        assertEquals(now.getMonth(), ((LocalDateTime) dateTimeProvider.orElseThrow()).getMonth());
+        assertEquals(now.getDayOfMonth(), ((LocalDateTime) dateTimeProvider.orElseThrow()).getDayOfMonth());
+        assertEquals(now.getHour(), ((LocalDateTime) dateTimeProvider.orElseThrow()).getHour());
+        assertEquals(now.getMinute(), ((LocalDateTime) dateTimeProvider.orElseThrow()).getMinute());
     }
 
     @Test
@@ -59,13 +59,13 @@ public class CustomDateTimeProviderTest {
         Optional<TemporalAccessor> dateTimeProvider = CustomDateTimeProvider.TENANT.getNow();
         OffsetDateTime now = OffsetDateTime.now(DateUtils.getDateTimeZoneOfTenant());
         assertTrue(dateTimeProvider.isPresent());
-        assertTrue(dateTimeProvider.get() instanceof OffsetDateTime);
+        assertTrue(dateTimeProvider.orElseThrow() instanceof OffsetDateTime);
 
-        assertEquals(now.getYear(), ((OffsetDateTime) dateTimeProvider.get()).getYear());
-        assertEquals(now.getMonth(), ((OffsetDateTime) dateTimeProvider.get()).getMonth());
-        assertEquals(now.getDayOfMonth(), ((OffsetDateTime) dateTimeProvider.get()).getDayOfMonth());
-        assertEquals(now.getHour(), ((OffsetDateTime) dateTimeProvider.get()).getHour());
-        assertEquals(now.getMinute(), ((OffsetDateTime) dateTimeProvider.get()).getMinute());
+        assertEquals(now.getYear(), ((OffsetDateTime) dateTimeProvider.orElseThrow()).getYear());
+        assertEquals(now.getMonth(), ((OffsetDateTime) dateTimeProvider.orElseThrow()).getMonth());
+        assertEquals(now.getDayOfMonth(), ((OffsetDateTime) dateTimeProvider.orElseThrow()).getDayOfMonth());
+        assertEquals(now.getHour(), ((OffsetDateTime) dateTimeProvider.orElseThrow()).getHour());
+        assertEquals(now.getMinute(), ((OffsetDateTime) dateTimeProvider.orElseThrow()).getMinute());
     }
 
 }

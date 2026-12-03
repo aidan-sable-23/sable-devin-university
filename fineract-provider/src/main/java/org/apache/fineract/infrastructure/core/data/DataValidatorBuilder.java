@@ -26,6 +26,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -300,7 +301,7 @@ public class DataValidatorBuilder {
         }
 
         final List<Object> valuesList = Arrays.asList(values);
-        final String valuesListStr = StringUtils.join(valuesList, ", ");
+        final String valuesListStr = valuesList.stream().map(v -> Objects.toString(v, "")).collect(Collectors.joining(", "));
 
         if (this.value == null || !valuesList.contains(this.value)) {
             final StringBuilder validationErrorCode = new StringBuilder("validation.msg.").append(this.resource).append(".")
@@ -328,7 +329,7 @@ public class DataValidatorBuilder {
         }
 
         final List<Object> valuesList = Arrays.asList(values);
-        final String valuesListStr = StringUtils.join(valuesList, ", ");
+        final String valuesListStr = valuesList.stream().map(v -> Objects.toString(v, "")).collect(Collectors.joining(", "));
 
         if (this.value == null || !valuesList.contains(this.value.toString().toLowerCase())) {
             final StringBuilder validationErrorCode = new StringBuilder("validation.msg.").append(this.resource).append(".")
@@ -350,7 +351,7 @@ public class DataValidatorBuilder {
             return this;
         }
 
-        final String valuesListStr = StringUtils.join(valuesList, ", ");
+        final String valuesListStr = String.join(", ", valuesList);
 
         List<String> valuesListLowercase = valuesList.stream().map(String::toLowerCase).collect(Collectors.toList());
 
@@ -376,7 +377,7 @@ public class DataValidatorBuilder {
 
         if (this.value != null) {
             final List<Object> valuesList = Arrays.asList(values);
-            final String valuesListStr = StringUtils.join(valuesList, ", ");
+            final String valuesListStr = valuesList.stream().map(v -> Objects.toString(v, "")).collect(Collectors.joining(", "));
 
             if (valuesList.contains(this.value)) {
                 final StringBuilder validationErrorCode = new StringBuilder("validation.msg.").append(this.resource).append(".")

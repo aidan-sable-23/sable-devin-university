@@ -163,7 +163,7 @@ public class SavingsSchedularInterestPoster implements Callable<Void> {
         }
 
         long end = System.currentTimeMillis();
-        LOG.info("Time To Finish the batch {} by thread {} for accounts {}", end - start, Thread.currentThread().getId(),
+        LOG.info("Time To Finish the batch {} by thread {} for accounts {}", end - start, Thread.currentThread().threadId(),
                 savingAccounts.size());
         return null;
     }

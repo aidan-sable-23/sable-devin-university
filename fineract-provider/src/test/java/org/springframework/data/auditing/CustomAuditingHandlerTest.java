@@ -58,11 +58,11 @@ public class CustomAuditingHandlerTest {
         OffsetDateTime now = OffsetDateTime.now(DateUtils.getDateTimeZoneOfTenant());
 
         assertTrue(targetObject.getCreatedDate().isPresent());
-        assertEquals(now.getYear(), targetObject.getCreatedDate().get().getYear());
-        assertEquals(now.getMonth(), targetObject.getCreatedDate().get().getMonth());
-        assertEquals(now.getDayOfMonth(), targetObject.getCreatedDate().get().getDayOfMonth());
-        assertEquals(now.getHour(), targetObject.getCreatedDate().get().getHour());
-        assertEquals(now.getMinute(), targetObject.getCreatedDate().get().getMinute());
+        assertEquals(now.getYear(), targetObject.getCreatedDate().orElseThrow().getYear());
+        assertEquals(now.getMonth(), targetObject.getCreatedDate().orElseThrow().getMonth());
+        assertEquals(now.getDayOfMonth(), targetObject.getCreatedDate().orElseThrow().getDayOfMonth());
+        assertEquals(now.getHour(), targetObject.getCreatedDate().orElseThrow().getHour());
+        assertEquals(now.getMinute(), targetObject.getCreatedDate().orElseThrow().getMinute());
     }
 
     @Test
@@ -75,11 +75,11 @@ public class CustomAuditingHandlerTest {
         OffsetDateTime now = OffsetDateTime.now(DateUtils.getDateTimeZoneOfTenant());
 
         assertTrue(targetObject.getLastModifiedDate().isPresent());
-        assertEquals(now.getYear(), targetObject.getLastModifiedDate().get().getYear());
-        assertEquals(now.getMonth(), targetObject.getLastModifiedDate().get().getMonth());
-        assertEquals(now.getDayOfMonth(), targetObject.getLastModifiedDate().get().getDayOfMonth());
-        assertEquals(now.getHour(), targetObject.getLastModifiedDate().get().getHour());
-        assertEquals(now.getMinute(), targetObject.getLastModifiedDate().get().getMinute());
+        assertEquals(now.getYear(), targetObject.getLastModifiedDate().orElseThrow().getYear());
+        assertEquals(now.getMonth(), targetObject.getLastModifiedDate().orElseThrow().getMonth());
+        assertEquals(now.getDayOfMonth(), targetObject.getLastModifiedDate().orElseThrow().getDayOfMonth());
+        assertEquals(now.getHour(), targetObject.getLastModifiedDate().orElseThrow().getHour());
+        assertEquals(now.getMinute(), targetObject.getLastModifiedDate().orElseThrow().getMinute());
     }
 
     @Test
@@ -92,11 +92,11 @@ public class CustomAuditingHandlerTest {
         LocalDateTime now = LocalDateTime.now(ZoneId.systemDefault());
 
         assertTrue(targetObject.getLastModifiedDate().isPresent());
-        assertEquals(now.getYear(), targetObject.getLastModifiedDate().get().getYear());
-        assertEquals(now.getMonth(), targetObject.getLastModifiedDate().get().getMonth());
-        assertEquals(now.getDayOfMonth(), targetObject.getLastModifiedDate().get().getDayOfMonth());
-        assertEquals(now.getHour(), targetObject.getLastModifiedDate().get().getHour());
-        assertEquals(now.getMinute(), targetObject.getLastModifiedDate().get().getMinute());
+        assertEquals(now.getYear(), targetObject.getLastModifiedDate().orElseThrow().getYear());
+        assertEquals(now.getMonth(), targetObject.getLastModifiedDate().orElseThrow().getMonth());
+        assertEquals(now.getDayOfMonth(), targetObject.getLastModifiedDate().orElseThrow().getDayOfMonth());
+        assertEquals(now.getHour(), targetObject.getLastModifiedDate().orElseThrow().getHour());
+        assertEquals(now.getMinute(), targetObject.getLastModifiedDate().orElseThrow().getMinute());
     }
 
     @Test
@@ -109,11 +109,11 @@ public class CustomAuditingHandlerTest {
         LocalDateTime now = LocalDateTime.now(ZoneId.systemDefault());
 
         assertTrue(targetObject.getCreatedDate().isPresent());
-        assertEquals(now.getYear(), targetObject.getCreatedDate().get().getYear());
-        assertEquals(now.getMonth(), targetObject.getCreatedDate().get().getMonth());
-        assertEquals(now.getDayOfMonth(), targetObject.getCreatedDate().get().getDayOfMonth());
-        assertEquals(now.getHour(), targetObject.getCreatedDate().get().getHour());
-        assertEquals(now.getMinute(), targetObject.getCreatedDate().get().getMinute());
+        assertEquals(now.getYear(), targetObject.getCreatedDate().orElseThrow().getYear());
+        assertEquals(now.getMonth(), targetObject.getCreatedDate().orElseThrow().getMonth());
+        assertEquals(now.getDayOfMonth(), targetObject.getCreatedDate().orElseThrow().getDayOfMonth());
+        assertEquals(now.getHour(), targetObject.getCreatedDate().orElseThrow().getHour());
+        assertEquals(now.getMinute(), targetObject.getCreatedDate().orElseThrow().getMinute());
     }
 
 }

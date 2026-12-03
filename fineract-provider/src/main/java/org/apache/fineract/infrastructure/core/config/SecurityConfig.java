@@ -34,6 +34,7 @@ import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.ProviderManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
@@ -70,7 +71,8 @@ public class SecurityConfig {
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http //
                 .securityMatcher("/api/**") //
-                .csrf(AbstractHttpConfigurer::disable) // NOSONAR only creating a service that is used by non-browser clients
+                .csrf(AbstractHttpConfigurer::disable) // NOSONAR only creating a service that is used by non-browser
+                                                       // clients
                 .authorizeHttpRequests(auth -> auth //
                         .requestMatchers(HttpMethod.OPTIONS, "/api/**").permitAll() //
                         .requestMatchers(HttpMethod.POST, "/api/*/echo").permitAll() //
@@ -82,7 +84,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/*/twofactor/validate").fullyAuthenticated() //
                         .requestMatchers("/api/*/twofactor").fullyAuthenticated() //
                         .requestMatchers("/api/**")
-                        .access(new WebExpressionAuthorizationManager("isFullyAuthenticated() and hasAuthority('TWOFACTOR_AUTHENTICATED')"))) //
+                        .access(new WebExpressionAuthorizationManager(
+                                "isFullyAuthenticated() and hasAuthority('TWOFACTOR_AUTHENTICATED')"))) //
                 .httpBasic(hb -> hb.authenticationEntryPoint(basicAuthenticationEntryPoint())) //
                 .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS)) //
                 .addFilterAfter(fineractInstanceModeApiFilter, SecurityContextHolderFilter.class) //
@@ -90,7 +93,7 @@ public class SecurityConfig {
                 .addFilterAfter(twoFactorAuthenticationFilter, BasicAuthenticationFilter.class); //
 
         if (serverProperties.getSsl() != null && serverProperties.getSsl().isEnabled()) {
-            http.redirectToHttps(https -> {});
+            http.redirectToHttps(Customizer.withDefaults());
         }
 
         return http.build();
