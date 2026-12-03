@@ -43,6 +43,13 @@ def start_task(task_id):
     return jsonify(tasks.set_status(task_id, "in_progress"))
 
 
+@bp.post("/<int:task_id>/done")
+def complete_task(task_id):
+    if tasks.get_task(task_id) is None:
+        return jsonify({"error": "not found"}), 404
+    return jsonify(tasks.set_status(task_id, "done"))
+
+
 @bp.get("/export.csv")
 def export_csv():
     project_id = request.args.get("project_id", type=int)
