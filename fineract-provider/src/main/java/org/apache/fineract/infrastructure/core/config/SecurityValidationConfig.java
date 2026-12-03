@@ -20,10 +20,18 @@
 package org.apache.fineract.infrastructure.core.config;
 
 import javax.annotation.PostConstruct;
+import org.apache.fineract.useradministration.domain.AppUser;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.authorization.AuthorizationDecision;
+import org.springframework.security.authorization.AuthorizationManager;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.web.access.intercept.RequestAuthorizationContext;
 
 @Configuration
+@EnableMethodSecurity
 public class SecurityValidationConfig {
 
     @Value("${fineract.security.basicauth.enabled}")
@@ -46,5 +54,36 @@ public class SecurityValidationConfig {
             throw new IllegalArgumentException(
                     "Too many authentication schemes selected. Please decide if you want to use basic OR OAuth2 authentication.");
         }
+    }
+
+    @Bean
+    public AuthorizationManager<RequestAuthorizationContext> selfServiceUserAccessAuthorizationManager() {
+        return (authentication, context) -> {
+            if ("OPTIONS".equalsIgnoreCase(context.getRequest().getMethod())) {
+                return new AuthorizationDecision(true);
+            }
+            Authentication auth = authentication.get();
+            if (auth == null || !(auth.getPrincipal() instanceof AppUser)) {
+                return new AuthorizationDecision(false);
+            }
+            AppUser user = (AppUser) auth.getPrincipal();
+            String pathURL = context.getRequest().getRequestURI();
+            boolean isSelfServiceRequest = pathURL != null && pathURL.contains("/self/");
+            boolean notAllowed = (isSelfServiceRequest && !user.isSelfServiceUser()) || (!isSelfServiceRequest && user.isSelfServiceUser());
+            return new AuthorizationDecision(!notAllowed);
+        };
+    }
+
+    @SafeVarargs
+    public static AuthorizationManager<RequestAuthorizationContext> allOf(AuthorizationManager<RequestAuthorizationContext>... managers) {
+        return (authentication, context) -> {
+            for (AuthorizationManager<RequestAuthorizationContext> manager : managers) {
+                AuthorizationDecision decision = manager.check(authentication, context);
+                if (decision == null || !decision.isGranted()) {
+                    return new AuthorizationDecision(false);
+                }
+            }
+            return new AuthorizationDecision(true);
+        };
     }
 }
