@@ -106,6 +106,9 @@ public class ClasspathDuplicatesStepDefinitions implements En {
                 // Spring Framework knows what they are do..
                 || resourcePath.startsWith("META-INF/spring") || resourcePath.startsWith("META-INF/additional-spring")
                 || resourcePath.startsWith("META-INF/terracotta")
+                // metadata files bundled by several unrelated JARs
+                || resourcePath.equals("OSGI-INF/MANIFEST.MF") || resourcePath.equals("META-INF/COPYRIGHT")
+                || resourcePath.equals("META-INF/mime.types") || resourcePath.startsWith("META-INF/proguard/")
                 // Groovy is groovy
                 || resourcePath.startsWith("META-INF/groovy")
                 // Something doesn't to be a perfectly clean in Maven Surefire:
